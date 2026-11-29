@@ -1,0 +1,161 @@
+"""지하철 히어로 회귀 테스트 (station.html)
+
+Three.js 대신 가짜 THREE(STUB)를 넣고 게임 로직만 돌립니다. 화면은 그리지 않아요.
+게임 내부는 window.__g 로 열려 있습니다 (G, P, enemies, newGame, tick, mkBoss ...).
+
+준비:  pip install playwright && python -m playwright install chromium
+실행:  python tests/run_tests.py            # 저장소 루트의 station.html
+       python tests/run_tests.py 경로.html  # 다른 파일
+       python tests/run_tests.py station.html guard save_resume   # 일부만
+수정할 때마다 전부 통과하는지 확인하고 커밋하세요.
+"""
+import asyncio, os, sys
+from playwright.async_api import async_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ARGS = sys.argv[1:]
+FILE = ARGS.pop(0) if ARGS and ARGS[0].endswith('.html') else os.path.join(HERE, '..', 'station.html')
+ONLY = set(ARGS)
+STUB = ("(()=>{const mk=()=>{const f=function(){};return new Proxy(f,{get:(t,k)=>{if(k===Symbol.toPrimitive)return()=>0;"
+        "if(k==='then')return undefined;if(!(k in t))t[k]=mk();return t[k]},set:(t,k,v)=>{t[k]=v;return true},"
+        "apply:()=>mk(),construct:()=>mk()})};window.THREE=mk()})();")
+TIPS = "localStorage.setItem('danso3d-tips','{\"bin\":1,\"bench\":1,\"vend\":1,\"fire\":1,\"gd\":1}');"
+# 공통 JS 도우미: 새 게임 시작, 첫 웨이브 정리, 키 입력, 프레임 진행
+PRE = TIPS + """const g=__g,P=g.P,G=g.G;const run=n=>{for(let i=0;i<n;i++)g.tick(1/60)};
+const kd=c=>window.dispatchEvent(new KeyboardEvent('keydown',{code:c})),ku=c=>window.dispatchEvent(new KeyboardEvent('keyup',{code:c}));
+const tap=c=>{kd(c);g.tick(1/60);ku(c)};const idx=f=>g.LOOKS.findIndex(f);
+const start=()=>{G.pick='d';g.newGame();G.state='play';run(20);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(100);G.ptr=null;G.phase='fight';G.arrFn=null;for(const q of g.props)if(q.type==='bin')q.x=999};
+const boss=bk=>{const e=g.mkBoss(idx(l=>l.bk===bk),21.1,0);e.hp=e.max=2000;e.awake=true;e.intro=0;e.cd=99;e.ubT=99;e.said=1;e.bip=0;e.tkT=99;e.ang=-Math.PI/2;return e};
+const face=e=>{e.x=21.1;e.z=0;P.x=20;P.z=0;P.ang=Math.PI/2;P.vx=P.vz=0};"""
+
+TESTS = {}
+def test(name):
+    def d(f): TESTS[name] = f; return f
+    return d
+
+async def ev(pg, body, arg=None):
+    return await pg.evaluate("async (A)=>{" + PRE + body + "}", arg)
+
+@test('load')
+async def t_load(pg):
+    r = await ev(pg, "start();run(120);return [P.hp>0, g.enemies.length>=0]")
+    return all(r), r
+
+@test('level_persist')
+async def t_level(pg, reload):
+    lv = await ev(pg, "start();g.addXp(700);run(10);return P.lv")
+    pg2 = await reload()
+    lv2 = await ev(pg2, "G.pick='d';g.newGame();return P.lv")
+    return lv > 1 and lv2 == lv, [lv, lv2]
+
+@test('gear_persist')
+async def t_gear(pg, reload):
+    a = await ev(pg, "start();g.gainGear({id:500,s:'hat',b:4,g:4,lv:3});P.mat.tok=7;g.recalc();run(120);return [P.eq.hat&&P.eq.hat.b,P.mat.tok]")
+    pg2 = await reload()
+    b = await ev(pg2, "G.pick='d';g.newGame();return [P.eq.hat&&P.eq.hat.b,P.mat.tok]")
+    return a == [4, 7] and b == [4, 7], [a, b]
+
+@test('guard')
+async def t_guard(pg):
+    # 보스가 막는 동안 데미지 0, 3번째 막힌 타격에 반격, 발차기로 가드 해제(기절 없음)
+    r = await ev(pg, """start();P.hp=P.max;const e=boss('lady');g.gdStart(e);const o=[e.st];
+      for(let i=0;i<2;i++){e.gdT=99;face(e);tap('KeyJ');run(30);P.atk=0;run(10);o.push(e.st+':'+e.gh+':'+(2000-e.hp))}
+      const e2=boss('umb');e.hp=0;e.st='dead';g.gdStart(e2);e2.gdT=99;face(e2);run(70);face(e2);tap('KeyC');run(30);o.push('kick:'+e2.st);
+      run(70);const e3=boss('flora');e2.hp=0;e2.st='dead';g.gdStart(e3);for(let i=0;i<3;i++){e3.gdT=99;face(e3);tap('KeyJ');run(30);P.atk=0;run(10)}o.push('3rd:'+e3.st);return o""")
+    ok = r[0] == 'guard' and r[1] == 'guard:1:0' and r[2] == 'guard:2:0' and r[3] not in ('kick:guard', 'kick:stun') and r[4] != '3rd:guard'
+    return ok, r
+
+@test('kick_interrupt')
+async def t_kick(pg):
+    r = await ev(pg, """start();const e=g.mkBoss(1,21,0);e.hp=e.max=500;e.awake=true;e.st='wind';e.stT=3;e.atkKind='smash';face(e);e.ang=-Math.PI/2;tap('KeyC');run(30);return e.st""")
+    return r != 'wind', r
+
+@test('difficulty')
+async def t_diff(pg):
+    # 고수 1번째 역 빌런이 초보 마지막(10번째) 역 빌런보다 확실히 강해야 함
+    r = await ev(pg, """start();const o={};for(const [m,w] of [['e',10],['h',1]]){G.mode=m;G.wave=w;G.bn=0;const n0=g.enemies.length;g.spawnWave();
+      const e=g.enemies.slice(n0).find(e=>!e.boss&&!e.mid&&e.st!=='dead');o[m+w]=[e.max,+e.dm.toFixed(2)];g.enemies.forEach(e=>{e.hp=0;e.st='dead'})}G.mode='e';return o""")
+    ok = r['h1'][0] > r['e10'][0] * 1.5 and r['h1'][1] > r['e10'][1] * 2
+    return ok, r
+
+@test('drop_caps')
+async def t_drop(pg):
+    # 전설(4)은 회장전(G.finalOn) 이후에만
+    r = await ev(pg, """start();const mx=()=>{let m=0;for(let i=0;i<4000;i++)for(const s of['n','v','m','b'])m=Math.max(m,g.rollG(s,s==='b'?1:0).g);return m};
+      const o={};for(const bn of[0,2,4]){G.bn=bn;G.finalOn=false;o['bn'+bn]=mx()}G.finalOn=true;o.final=mx();G.finalOn=false;o.table=g.dropHtml().includes('table');return o""")
+    ok = r['bn0'] <= 2 and r['bn4'] <= 3 and r['final'] == 4 and r['table']
+    return ok, r
+
+@test('save_resume')
+async def t_save(pg, reload):
+    await ev(pg, "localStorage.setItem('danso3d-prog',JSON.stringify({d:null,j:null,seen:[],al:[0,0],loc:{w:3,bn:2,mx:3,rd:0,fd:0,c:1,t:Date.now(),sc:100}}));localStorage.setItem('danso3d-mode','e');return 1")
+    pg2 = await reload()
+    t = await pg2.evaluate("document.getElementById('ovs').textContent")
+    await pg2.evaluate("document.getElementById('ov').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+    await pg2.wait_for_timeout(300)
+    r = await pg2.evaluate("[__g.G.wave,__g.G.station,__g.enemies.some(e=>e.boss&&e.st!=='dead')]")
+    s = await ev(pg2, "document.getElementById('svb').click();return document.getElementById('svb').textContent")
+    ok = '저장된 곳' in t and r[0] == 3 and not r[2] and '저장됨' in s
+    return ok, [t, r, s]
+
+@test('ally_persist')
+async def t_ally(pg, reload):
+    a = await ev(pg, """start();G.wave=2;G.bn=1;g.setZone('plat');g.spawnWave();const AL=g.allies;const st0=AL[0]&&AL[0].st;if(AL[0]&&AL[0].st==='captive')g.allyJoin(AL[0]);return [st0,AL[0]&&AL[0].st]""")
+    pg2 = await reload()
+    b = await ev(pg2, "start();return g.allies[0]&&g.allies[0].st")
+    return a == ['captive', 'free'] and b == 'free', [a, b]
+
+@test('equip_toggle')
+async def t_eq(pg):
+    r = await ev(pg, """start();G.bn=2;g.gainGear(Object.assign(g.rollG('b',1),{s:'hat'}));G.tab='eq';const st=document.getElementById('stw');g.drawStats();st.hidden=false;
+      const ic=st.querySelectorAll('[data-ui]')[1],id=ic.dataset.ui;const k0=Object.keys(P.eq).filter(k=>P.eq[k]).length;ic.click();const k1=Object.keys(P.eq).filter(k=>P.eq[k]).length;
+      const bag=st.querySelector('[data-eq="'+id+'"]');bag&&bag.click();const k2=Object.keys(P.eq).filter(k=>P.eq[k]).length;return [k0,k1,k2]""")
+    return r[1] == r[0] - 1 and r[2] == r[0], r
+
+@test('train_choice')
+async def t_train(pg):
+    # 1번째 역 정리 후 열차 선택창: '이전 역' 버튼은 숨김
+    r = await ev(pg, """G.pick='d';g.newGame();G.state='play';run(30);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});G.rally=0;run(300);await new Promise(r=>setTimeout(r,1200));
+      return [document.getElementById('trc').hidden,document.querySelector('[data-tr=back]').hidden]""")
+    return r == [False, True], r
+
+@test('reset')
+async def t_reset(pg, reload):
+    await ev(pg, "start();g.addXp(3000);g.gainGear(g.rollG('b',1));P.mat.tok=40;document.getElementById('svb').click();G.state='title';return 1")
+    for _ in range(2):
+        await pg.evaluate("document.getElementById('rsb').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+        await pg.wait_for_timeout(200)
+    await pg.wait_for_timeout(1200)
+    r = await pg.evaluate("[__g.P.lv,__g.P.gear.length,__g.P.mat.tok,JSON.parse(localStorage.getItem('danso3d-prog')).loc]")
+    return r[:3] == [1, 0, 0] and r[3] is None, r
+
+async def main():
+    html = open(FILE, encoding='utf-8').read()
+    async with async_playwright() as p:
+        kw = {'args': ['--no-sandbox']}
+        if os.environ.get('CHROME'): kw['executable_path'] = os.environ['CHROME']
+        b = await p.chromium.launch(**kw)
+        fails = 0
+        for name, fn in TESTS.items():
+            if ONLY and name not in ONLY: continue
+            ctx = await b.new_context(viewport={'width': 844, 'height': 390}); errs = []
+            await ctx.route('**/three.min.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=STUB))
+            await ctx.route('**/fonts.googleapis.com/**', lambda r: r.fulfill(status=200, content_type='text/css', body=''))
+            await ctx.route('http://t.local/**', lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html))
+            async def page():
+                pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+                await pg.goto('http://t.local/a'); await pg.wait_for_timeout(300); return pg
+            pg = await page()
+            try:
+                ok, info = await (fn(pg, page) if fn.__code__.co_argcount == 2 else fn(pg))
+            except Exception as e:
+                ok, info = False, 'EXC ' + str(e)[:300]
+            if errs: ok = False; info = [info, 'page errors:', errs[:3]]
+            fails += not ok
+            print(('PASS ' if ok else 'FAIL ') + name, info)
+            await ctx.close()
+        await b.close()
+    print('\n' + ('모두 통과' if not fails else f'{fails}개 실패'))
+    sys.exit(1 if fails else 0)
+
+asyncio.run(main())
