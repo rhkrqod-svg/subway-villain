@@ -754,14 +754,14 @@ const CMX=()=>P.lv>=12?8:P.lv>=8?4:P.lv>=3?3:2,MIX=()=>P.lv>=5||!P.ch.h||P.ch.h[
 function PWR(){return Math.min(1,.7+.03*((P.lv||1)-1))*(P.atk===4&&!(P.cast>0)&&P.lv>=15?1.3:1)*(P.cast>0&&P.lv>=20?1.3:1)}
 const UNL={3:['3연타 해금','기본 공격을 3번까지 이어 칠 수 있어요'],8:['4연타 해금','4번까지 이어 칠 수 있어요'],12:['5연타 피니셔 해금','연타 마지막 타에 적이 넘어져요'],15:['대시 공격 강화','대시 공격 피해 +30%'],20:['광역기 2단계','광역 공격 피해 +30% · 범위 +15%']};
 function lvUnlock(l){const u=UNL[l];setTimeout(()=>{if(G.state==='play')notice(u?'🔓 Lv.'+l+' '+u[0]:'⭐ 레벨업! Lv.'+l,(u?u[1]+' · ':'')+'능력치 포인트 +3 · 스킬 포인트 +1 — 올려서 강해지세요',true)},400)}
-const SKT=[['⚔ 공격',[['a1','날카로운 연타',5,'단소·검 공격 피해 +7%'],['a2','급소 찌르기',3,'치명타 확률 +5%'],['a3','마무리 일격',3,'연타 마지막 타 피해 +18%']]],['⚡ 기강 전술',[['k1','방어 파쇄',5,'가드 파괴 기술 피해 +10%'],['k2','밀어내기 전문가',3,'포위 탈출 밀치기 +15% · 기절 +0.15초'],['k3','흐름 끊기',3,'가드 파괴 기술로 공격 준비를 끊으면 기절 +0.3초']]],['🛡 막기·패링',[['p1','완벽한 타이밍',3,'패링 판정 시간 +0.01초 (총 최대 0.10초)'],['p2','되받아치기',3,'패링 성공 후 2초간 공격 피해 +20%'],['p3','반격의 기강',3,'패링 성공 시 기강 충전 +50% · 적 기절 +0.3초']]],['🗑 지형지물',[['o1','강견',3,'던진 물건 피해 +20%'],['o2','폭발물 취급',3,'쓰레기통 폭발 범위 +20%'],['o3','자판기 털이',2,'자판기에서 체력 회복이 나올 때 김밥 확률 +25%p']]],['🌀 몸과 기',[['s1','단단한 몸',5,'최대 체력 +5%'],['s2','기 수련',3,'기강 충전 +15%'],['s3','필살 수련',3,'광역 공격 피해 +12%']]]];
+const SKT=[['⚔ 공격',[['a1','날카로운 연타',5,'단소·검 공격 피해 +7%'],['a2','급소 찌르기',3,'치명타 확률 +5%'],['a3','마무리 일격',3,'연타 마지막 타 피해 +18%']]],['⚡ 기강 전술',[['k1','방어 파쇄',5,'가드 파괴 기술 피해 +10% · 기절 +0.15초'],['k2','밀어내기 전문가',5,'포위 탈출 피해 +12% · 일반 적·중간 보스 기절 +0.2초'],['k3','흐름 끊기',5,'가드 파괴 기술로 공격 준비를 끊으면 기절 +0.15초']]],['🛡 막기·패링',[['p1','완벽한 타이밍',3,'패링 판정 시간 +0.01초 (총 최대 0.10초)'],['p2','되받아치기',3,'패링 성공 후 2초간 공격 피해 +20%'],['p3','반격의 기강',3,'패링 성공 시 기강 충전 +50% · 적 기절 +0.3초']]],['🗑 지형지물',[['o1','강견',3,'던진 물건 피해 +20%'],['o2','폭발물 취급',3,'쓰레기통 폭발 범위 +20%'],['o3','자판기 털이',2,'자판기에서 체력 회복이 나올 때 김밥 확률 +25%p']]],['🌀 몸과 기',[['s1','단단한 몸',5,'최대 체력 +5%'],['s2','기 수련',3,'기강 충전 +15%'],['s3','필살 수련',5,'광역 공격 총피해 +12% · 지속시간 +0.3초']]]];
 function SKB(){return SKT.concat([['👑 '+(PCH==='j'?'자르반':'단소아저씨')+' 전용',[PCH==='j'?['xj','돌진 베기',1,'대시로 지나가는 적을 베고 옆으로 밀쳐내요']:['xd','음파 연주',1,'5연타 마지막 타에 관통 음파 3줄 발사']]]])}
 function SKL(k){return (P.sk&&P.sk[k])|0}
 const SKQ=[[0,1],[2,5],[5,10]];function skBP(bi){return SKB()[bi][1].reduce((a,s)=>a+SKL(s[0]),0)}function skTot(){let t=0;for(const k in P.sk||{})t+=P.sk[k]|0;return t}
 function skReq(bi,ti){return bi===SKT.length?[0,15,10]:[SKQ[ti][0],SKQ[ti][1],0]}
 function skCan(bi,ti){const s=SKB()[bi][1][ti],[bp,lv,tt]=skReq(bi,ti);return (P.spt|0)>0&&SKL(s[0])<s[2]&&skBP(bi)>=bp&&P.lv>=lv&&skTot()>=tt}
 function skUp(id){const B=SKB();for(let bi=0;bi<B.length;bi++)for(let ti=0;ti<B[bi][1].length;ti++)if(B[bi][1][ti][0]===id&&skCan(bi,ti)){P.sk=P.sk||{};P.sk[id]=SKL(id)+1;P.spt--;recalc();hud();drawLv();drawStats();sfx.chime();progSave();return}}
-function SKD(A){if(A.aoe)return P.cast>0?1+.12*SKL('s3'):1;let m=A.kick?1+.1*SKL('k1'):1+.07*SKL('a1');if(!A.kick&&P.ch&&(P.ch.fin||P.ch.n>=CMX()))m*=1+.18*SKL('a3');if(G.t<(P.rpT||0))m*=1+.2*SKL('p2');return m}
+function SKD(A){if(A.aoe)return A.areaSkill?1+.12*SKL('s3'):1;if(A.kiSkill)return 1;let m=A.kick?1+.1*SKL('k1'):1+.07*SKL('a1');if(!A.kick&&P.ch&&(P.ch.fin||P.ch.n>=CMX()))m*=1+.18*SKL('a3');if(G.t<(P.rpT||0))m*=1+.2*SKL('p2');return m}
 function kiSkillGuide(){
   const bindings={guardBreak:'T',escape:'G',sp:'R'};
   const effects={
@@ -1321,7 +1321,7 @@ function duelTick(dt){if(!O)return;if(DU.pause>0){DU.pause-=dt;P.inv=Math.max(P.
   const c=$('carl'),tx='⚔ '+DU.opp+' · 라운드 '+DU.rnd+' · 나 '+DU.sc[0]+':'+DU.sc[1]+' · '+Math.max(0,Math.ceil(DU.rt||0))+'초';if(c.textContent!==tx)c.textContent=tx}
 function duelDmg(base,crit){return Math.max(1,Math.round(base*(P.pow>0?1.5:1)*HB.atk*(1+LVG.atk*P.st.str)*(1+(P.S.atk||0))*(crit?(P.S.critM||1.8):1)*1.2))}
 function duelMelee(A,pf){if(!O||!DU.on||DU.rp||DU.pause>0)return;const dx=O.x-P.x,dz=O.z-P.z,d=Math.hypot(dx,dz)||1e-3;if(d<A.r&&(A.all||d<.55||(pf[0]*dx+pf[1]*dz)/d>.3)&&abs(O.y-P.y)<1.4){const crit=Math.random()<(P.S.crit||0),dm=duelDmg(A.dmg,crit);duelSend({t:'hit',d:dm,x:P.x,z:P.z,kd:A.kd?1:0});spark(O.x,1.2,O.z,8,crit?0xffd166:0xfff3b0,4);ftext(O.x,2.2,O.z,(crit?'치명타 ':'')+dm,crit?'crit':'');sfx.hit(crit);G.hitstop=Math.max(G.hitstop,.05)}}
-function duelSp(fin){if(!O||!DU.on||DU.rp)return;const JW=PCH==='j';if(Math.hypot(O.x-P.x,O.z-P.z)<(JW?3.8:6.5)){const dm=Math.round(areaBase(fin)*HB.atk*(1+LVG.sp*P.st.ki)*(P.S.sp||1));duelSend({t:'hit',d:dm,x:P.x,z:P.z,kd:fin?1:0,ub:fin?1:0});ftext(O.x,2.4,O.z,dm,'crit')}}
+function duelSp(fin){if(!O||!DU.on||DU.rp)return;const JW=PCH==='j';if(Math.hypot(O.x-P.x,O.z-P.z)<(JW?3.8:6.5)){const dm=Math.round(areaBase(fin)*(1+.12*SKL('s3'))*HB.atk*(1+LVG.sp*P.st.ki)*(P.S.sp||1));duelSend({t:'hit',d:dm,x:P.x,z:P.z,kd:fin?1:0,ub:fin?1:0});ftext(O.x,2.4,O.z,dm,'crit')}}
 
 function kName(){const m=sbUser&&sbUser.user_metadata||{};return m.name||m.full_name||m.nickname||m.preferred_username||'카카오 사용자'}
 function kakaoInit(){if(!PUB)return;const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
@@ -1586,7 +1586,7 @@ function useKiSkill(){
     if(interrupted){target.st='hurt';target.atkKind='';target.bang.visible=false}
     hitEnemy(target,{dmg:32*(1+.1*SKL('k1')),kiSkill:true,nb:1},1);
     if(target.st!=='dead'){
-      const duration=(target.boss?.85:1.2)+(interrupted?.3*SKL('k3'):0);
+      const duration=(target.boss?.85:1.2)+.15*SKL('k1')+(interrupted?.15*SKL('k3'):0);
       target.stT=Math.max(target.st==='stun'?target.stT:0,duration);
       target.st='stun';target.atkKind='';target.slam=false;target.bang.visible=false;
     }
@@ -1603,19 +1603,19 @@ function useKiSkill(){
     for(const e of enemies){
       const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||.001;
       if(d>4||Math.abs(e.y-P.y)>1.5||e.st==='dead'||e.st==='guard'||e.robo||e.core||e.atkKind==='ub')continue;
-      hitEnemy(e,{dmg:24,aoe:1,kiSkill:true,nb:1},1);
+      hitEnemy(e,{dmg:24*(1+.12*SKL('k2')),aoe:1,kiSkill:true,nb:1},1);
       if(e.st==='dead')continue;
-      const force=(e.boss?3:8)*(1+.15*SKL('k2'));
+      const force=e.boss?3:8;
       e.kx=dx/d*force;e.kz=dz/d*force;
       spark(e.x,1.15,e.z,8,color,5);
-      if(!e.boss){e.st='stun';e.stT=Math.max(e.stT,.9+.15*SKL('k2'));e.bang.visible=false}
+      if(!e.boss){e.st='stun';e.stT=Math.max(e.stT,.9+.2*SKL('k2'));e.bang.visible=false}
     }
     P.inv=Math.max(P.inv,.35);P.throwT=.32;
     waveFx(P.x,P.z);dust(P.x,P.z,10);
     ringFx(P.x,.5,P.z,color,4.5);ringFx(P.x,1.1,P.z,color,3.2);
     G.hitstop=Math.max(G.hitstop,.07);G.shake=Math.max(G.shake,.19);sfx.hit(true);
     ftext(P.x,2.2,P.z,kiSkillName(key),'crit');
-  }else {P.cast=PCH==='j'?2.6:1.25;P.castN=0;P.atk=0;P.dashT=0;P.guard=false;P.buf=0;$('spf').firstElementChild.textContent=kiSkillName(key);if(PCH==='j'){spFlash('',700);noise(.3,.25,300)}else{fluteSfx();pillarFx(P.x,P.z);noteFx(P.x,P.z);spFlash('',900)}ringFx(P.x,1.2,P.z,0xffd23a,3);G.hitstop=Math.max(G.hitstop,.22);G.shake=Math.max(G.shake,.12);tone(220,.5,'triangle',.12,440)}
+  }else {P.castStep=.3*(1+.3*SKL('s3')/(PCH==='j'?2.6:1.25));P.castTotal=(PCH==='j'?2.6:1.25)+.3*SKL('s3');P.cast=P.castTotal;P.castN=0;P.atk=0;P.dashT=0;P.guard=false;P.buf=0;$('spf').firstElementChild.textContent=kiSkillName(key);if(PCH==='j'){spFlash('',700);noise(.3,.25,300)}else{fluteSfx();pillarFx(P.x,P.z);noteFx(P.x,P.z);spFlash('',900)}ringFx(P.x,1.2,P.z,0xffd23a,3);G.hitstop=Math.max(G.hitstop,.22);G.shake=Math.max(G.shake,.12);tone(220,.5,'triangle',.12,440)}
 }
 function updPlayer(dt){tipTick(dt);
   P.sinceDash=(P.sinceDash||0)+dt;P.inv-=dt;P.hurtT-=dt;P.dashCd-=dt;P.buf-=dt;P.comboWin-=dt;P.animT+=dt*(P.atk>0?aspd():1);
@@ -1624,8 +1624,8 @@ function updPlayer(dt){tipTick(dt);
   if(pressed.atk){if(P.carry)throwIt();else{P.buf=P.atk>0&&AT[P.atk]?Math.max(.22,(AT[P.atk].d*.62-P.atkE)/aspd()+.18):.22;P.bufT='d'}}
   P.kiCd=Math.max(0,(P.kiCd||0)-dt);
   useKiSkill();
-  if(P.cast>0){P.cast-=dt;if(PCH==='j')P.ang+=dt*24;P.vx=P.vz=0;P.inv=Math.max(P.inv,.25);const JW=PCH==='j';if(JW){let ix=(K.right?1:0)-(K.left?1:0)+joy.x,iy=(K.up?1:0)-(K.down?1:0)+joy.y;const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}const cf=fwd(camYaw),sv=4*(1+(P.S.spd||0))*(P.slowT>0?.5:1);P.vx=(cf[0]*iy-cf[1]*ix)*sv;P.vz=(cf[1]*iy+cf[0]*ix)*sv;P.x+=P.vx*dt;P.z+=P.vz*dt;collide(P,.3);if(Math.random()<dt*28){const a=P.ang;spark(P.x+Math.sin(a)*1.3,1,P.z+Math.cos(a)*1.3,2,0xffe08a,3)}}const k=Math.floor(((JW?2.6:1.25)-P.cast)/.3);if(k>P.castN&&P.castN<(JW?8:3)){P.castN++;if(P.castN===1)mSet('special',enemies.filter(e=>e.st!=='dead'&&Math.hypot(e.x-P.x,e.z-P.z)<7.5).length);const fin=P.castN===(JW?8:3);if(G.duelMode)duelSp(fin);if(JW){ringFx(P.x,.6,P.z,0xffd23a,3.6);spark(P.x,1.1,P.z,10,0xffd23a,5);G.shake=Math.max(G.shake,.12);noise(.15,.2,700)}else if(fin)bigBoom(P.x,P.z);else{waveFx(P.x,P.z);ringFx(P.x,.4,P.z,0x9fe8ff,4.5);noteFx(P.x,P.z);G.shake=Math.max(G.shake,.18);noise(.25,.2,500)}
-      for(const e of enemies){if(e.st==='dead'||e.core&&!fin&&0)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1e-3;if(d<(JW?3.8:6.5)*(P.lv>=20?1.15:1)){hitEnemy(e,{dmg:Math.round(areaBase(fin)*(1+LVG.sp*P.st.ki)*(P.S.sp||1)*(e.boss?.7:1)),aoe:1,nb:1},1);if(e.st==='dead'||e.st==='guard'||e.core)continue;
+  if(P.cast>0){P.cast-=dt;if(PCH==='j')P.ang+=dt*24;P.vx=P.vz=0;const JW=PCH==='j';if(P.castTotal-P.cast<(JW?2.6:1.25))P.inv=Math.max(P.inv,.25);if(JW){let ix=(K.right?1:0)-(K.left?1:0)+joy.x,iy=(K.up?1:0)-(K.down?1:0)+joy.y;const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}const cf=fwd(camYaw),sv=4*(1+(P.S.spd||0))*(P.slowT>0?.5:1);P.vx=(cf[0]*iy-cf[1]*ix)*sv;P.vz=(cf[1]*iy+cf[0]*ix)*sv;P.x+=P.vx*dt;P.z+=P.vz*dt;collide(P,.3);if(Math.random()<dt*28){const a=P.ang;spark(P.x+Math.sin(a)*1.3,1,P.z+Math.cos(a)*1.3,2,0xffe08a,3)}}const k=Math.floor((P.castTotal-P.cast)/P.castStep);if(k>P.castN&&P.castN<(JW?8:3)){P.castN++;if(P.castN===1)mSet('special',enemies.filter(e=>e.st!=='dead'&&Math.hypot(e.x-P.x,e.z-P.z)<7.5).length);const fin=P.castN===(JW?8:3);if(G.duelMode)duelSp(fin);if(JW){ringFx(P.x,.6,P.z,0xffd23a,3.6);spark(P.x,1.1,P.z,10,0xffd23a,5);G.shake=Math.max(G.shake,.12);noise(.15,.2,700)}else if(fin)bigBoom(P.x,P.z);else{waveFx(P.x,P.z);ringFx(P.x,.4,P.z,0x9fe8ff,4.5);noteFx(P.x,P.z);G.shake=Math.max(G.shake,.18);noise(.25,.2,500)}
+      for(const e of enemies){if(e.st==='dead'||e.core&&!fin&&0)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1e-3;if(d<(JW?3.8:6.5)*(P.lv>=20?1.15:1)){hitEnemy(e,{dmg:Math.round(areaBase(fin)*(1+LVG.sp*P.st.ki)*(P.S.sp||1)*(e.boss?.7:1)),aoe:1,areaSkill:true,nb:1},1);if(e.st==='dead'||e.st==='guard'||e.core)continue;
         if(e.boss){if(fin){e.st='stun';e.stT=1.2;e.bang.visible=false}}else if(fin){e.st='down';e.stT=1.9;e.vy=5.2;e.kx=dx/d*7.5;e.kz=dz/d*7.5;e.bang.visible=false;spark(e.x,1.2,e.z,8,0xfff3b0,5)}else{const kb=JW?.7:3;e.kx=dx/d*kb;e.kz=dz/d*kb;e.vy=Math.max(e.vy,JW?1.2:2.2)}}}}setAnim(P,JW?'atk3':'flute');return}
   let ix=(K.right?1:0)-(K.left?1:0)+joy.x,iy=(K.up?1:0)-(K.down?1:0)+joy.y;const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}
   if(P.dead)ix=iy=0;
