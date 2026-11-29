@@ -747,7 +747,7 @@ function addKi(n){P.ki=Math.min(KI_MAX,(P.ki||0)+n*(G.duelMode?.14:.5)*(1+LVG.ki
 const PRK='danso3d-prog';let PR={d:null,j:null};try{const o=JSON.parse(localStorage.getItem(PRK)||'null');if(o&&typeof o==='object')PR={d:o.d||null,j:o.j||null,seen:Array.isArray(o.seen)?o.seen.slice(0,200):[],al:Array.isArray(o.al)?[o.al[0]?1:0,o.al[1]?1:0]:[0,0],a1g:o.a1g?1:0,loc:o.loc&&typeof o.loc==='object'?o.loc:null,locH:o.locH&&typeof o.locH==='object'?o.locH:null,rs:+o.rs||0}}catch(e){}
 function stageMark(z){const k=z+':'+(G.wave|0);PR.seen=PR.seen||[];G.quiet=PR.seen.includes(k)&&!G.inf;if(!G.quiet){PR.seen.push(k);try{localStorage.setItem(PRK,JSON.stringify(PR))}catch(e){}if(PUB&&sbUser)gearSave()}}
 function prOk(o){return o&&o.lv>=1&&o.lv<=50&&o.st&&typeof o.st==='object'?o:null}
-function progLoad(c){const o=prOk(PR[c]);P.lv=o?o.lv|0:1;P.xp=o?Math.max(0,+o.xp||0):0;P.pts=o?Math.max(0,o.pts|0):0;P.st=o?{str:o.st.str|0,vit:o.st.vit|0,ki:o.st.ki|0}:{str:0,vit:0,ki:0};P.sk=o&&o.sk&&typeof o.sk==='object'?Object.assign({},o.sk):{};let su=0;for(const k in P.sk){P.sk[k]=Math.max(0,P.sk[k]|0);su+=P.sk[k]}P.spt=o&&o.spt!=null?Math.max(0,o.spt|0):Math.max(0,P.lv-1-su);const okb=x=>{const r={};if(x&&typeof x==='object')for(const k in x)if(BUFF[k])r[k]=Math.max(0,Math.min(10,x[k]|0));return r};P.bf=okb(o&&o.bf);P.bfi=okb(o&&o.bfi)}
+function progLoad(c){const o=prOk(PR[c]);P.lv=o?o.lv|0:1;P.xp=o?Math.max(0,+o.xp||0):0;P.pts=o?Math.max(0,o.pts|0):0;P.st=o?{str:o.st.str|0,vit:o.st.vit|0,ki:o.st.ki|0}:{str:0,vit:0,ki:0};P.sk=o&&o.sk&&typeof o.sk==='object'?Object.assign({},o.sk):{};let su=0;for(const k in P.sk){P.sk[k]=Math.max(0,P.sk[k]|0);su+=P.sk[k]}P.spt=o&&o.spt!=null?Math.max(0,o.spt|0):Math.max(0,P.lv-1-su);for(const key of ['xd','xj']){P.spt+=P.sk[key]||0;delete P.sk[key]}const okb=x=>{const r={};if(x&&typeof x==='object')for(const k in x)if(BUFF[k])r[k]=Math.max(0,Math.min(10,x[k]|0));return r};P.bf=okb(o&&o.bf);P.bfi=okb(o&&o.bfi)}
 function progSave(){if(G.duelMode||G.state==='gallery')return;PR[PCH]={lv:P.lv,xp:Math.floor(P.xp),pts:P.pts,st:{str:P.st.str,vit:P.st.vit,ki:P.st.ki},sk:Object.assign({},P.sk||{}),spt:P.spt|0,bf:Object.assign({},P.bf||{}),bfi:Object.assign({},P.bfi||{})};try{localStorage.setItem(PRK,JSON.stringify(PR))}catch(e){}if(PUB&&sbUser)gearSave()}
 function progMerge(o){if(!o)return;const ors=+o.rs||0,lrs=+PR.rs||0;if(lrs>ors)return;if(ors>lrs){PR={d:null,j:null,seen:[],al:[0,0],a1g:0,loc:null,locH:null,rs:ors};progLoad(PCH)}if(Array.isArray(o.al)){PR.al=PR.al||[0,0];for(let i=0;i<2;i++)if(o.al[i])PR.al[i]=1}if(o.a1g)PR.a1g=1;for(const k of['loc','locH'])if(o[k]&&typeof o[k]==='object'&&(!PR[k]||(+o[k].t||0)>(+PR[k].t||0)))PR[k]=o[k];setTimeout(ttlInfo,0);if(Array.isArray(o.seen))PR.seen=[...new Set([...(PR.seen||[]),...o.seen])].slice(0,200);for(const c of['d','j']){const a=prOk(PR[c]),b=prOk(o[c]);if(b&&(!a||b.lv>a.lv||b.lv===a.lv&&b.xp>a.xp))PR[c]=b}try{localStorage.setItem(PRK,JSON.stringify(PR))}catch(e){}}
 const CMX=()=>P.lv>=12?8:P.lv>=8?4:P.lv>=3?3:2,MIX=()=>P.lv>=5||!P.ch.h||P.ch.h[0]===P.bufT;
@@ -760,12 +760,12 @@ function activeSkillBranches(){return [
   ['G · '+kiSkillName('escape'),[['k2','밀어내기 전문가',5,'포위 탈출 피해 +12% · 일반 적·중간 보스 기절 +0.2초']]],
   ['R · '+kiSkillName('sp'),[['s3','필살 수련',5,'광역 공격 총피해 +12% · 지속시간 +0.3초']]]
 ]}
-function SKB(){return activeSkillBranches().concat(SKT,[['👑 '+(PCH==='j'?'자르반':'단소히어로')+' 전용',[PCH==='j'?['xj','돌진 베기',1,'대시로 지나가는 적을 베고 옆으로 밀쳐내요']:['xd','음파 연주',1,'5연타 마지막 타에 관통 음파 3줄 발사']]]])}
+function SKB(){return activeSkillBranches().concat(SKT)}
 function SKL(k){return (P.sk&&P.sk[k])|0}
 const SKQ=[[0,1],[2,5],[5,10]];function skBP(bi){return SKB()[bi][1].reduce((a,s)=>a+SKL(s[0]),0)}function skTot(){let t=0;for(const k in P.sk||{})t+=P.sk[k]|0;return t}
 function skReq(bi,ti){
   if(bi<3)return bi===0&&ti===1?[5,10,0]:[0,[1,5,10][bi],0];
-  return bi===SKT.length+3?[0,15,10]:[SKQ[ti][0],SKQ[ti][1],0];
+  return [SKQ[ti][0],SKQ[ti][1],0];
 }
 function skCan(bi,ti){const s=SKB()[bi][1][ti],[bp,lv,tt]=skReq(bi,ti);return (P.spt|0)>0&&SKL(s[0])<s[2]&&skBP(bi)>=bp&&P.lv>=lv&&skTot()>=tt}
 function skUp(id){const B=SKB();for(let bi=0;bi<B.length;bi++)for(let ti=0;ti<B[bi][1].length;ti++)if(B[bi][1][ti][0]===id&&skCan(bi,ti)){P.sk=P.sk||{};P.sk[id]=SKL(id)+1;P.spt--;recalc();hud();drawLv();drawStats();sfx.chime();progSave();return}}
@@ -781,7 +781,7 @@ function kiSkillGuide(){
   for(const [,key,cost] of KI_SKILLS)h+='<tr><td>'+kiSkillName(key)+'</td><td>'+bindings[key]+'</td><td>'+cost+'</td><td>'+effects[key]+'</td></tr>';
   return h+'</table></div>';
 }
-function drawSkTab(){let h=kiSkillGuide()+'<h3>액티브 스킬 트리 <small>남은 스킬 포인트 '+(P.spt|0)+' · 레벨업마다 +1 · 쓴 포인트 '+skTot()+'</small></h3><div class="skt">';SKB().forEach(([bn,L],bi)=>{if(bi===3)h+='</div><h3>패시브 · 전용 스킬 트리</h3><div class="skt">';h+='<div class="skb"><b>'+bn+' <em>'+skBP(bi)+'</em></b>';L.forEach((s,ti)=>{const r=SKL(s[0]),[bp,lv,tt]=skReq(bi,ti),lk=P.lv<lv||skBP(bi)<bp||skTot()<tt,c=skCan(bi,ti);h+='<button type="button" class="skn'+(r?' got':'')+(lk?' lock':'')+(c?' can':'')+'" data-sk="'+s[0]+'"'+(c?'':' disabled')+'><b>'+s[1]+' <em>'+r+'/'+s[2]+'</em></b><span>'+(s[2]>1?'포인트마다 ':'')+s[3]+'</span>'+(lk?'<i>🔒 '+[P.lv<lv?'Lv.'+lv:'',skBP(bi)<bp?'이 계열에 '+bp+'포인트':'',skTot()<tt?'스킬 포인트 '+tt+'개 사용':''].filter(Boolean).join(' · ')+' 필요</i>':'')+'</button>'});h+='</div>'});return h+'</div><p>레벨업마다 스킬 포인트 1개를 받아요. 액티브와 패시브는 같은 스킬 포인트를 사용합니다. 전용 스킬은 Lv.15에 스킬 포인트 10개를 쓰면 열려요. 스킬도 레벨처럼 저장돼요.</p>'}
+function drawSkTab(){let h=kiSkillGuide()+'<h3>액티브 스킬 트리 <small>남은 스킬 포인트 '+(P.spt|0)+' · 레벨업마다 +1 · 쓴 포인트 '+skTot()+'</small></h3><div class="skt">';SKB().forEach(([bn,L],bi)=>{if(bi===3)h+='</div><h3>패시브 스킬 트리</h3><div class="skt">';h+='<div class="skb"><b>'+bn+' <em>'+skBP(bi)+'</em></b>';L.forEach((s,ti)=>{const r=SKL(s[0]),[bp,lv,tt]=skReq(bi,ti),lk=P.lv<lv||skBP(bi)<bp||skTot()<tt,c=skCan(bi,ti);h+='<button type="button" class="skn'+(r?' got':'')+(lk?' lock':'')+(c?' can':'')+'" data-sk="'+s[0]+'"'+(c?'':' disabled')+'><b>'+s[1]+' <em>'+r+'/'+s[2]+'</em></b><span>'+(s[2]>1?'포인트마다 ':'')+s[3]+'</span>'+(lk?'<i>🔒 '+[P.lv<lv?'Lv.'+lv:'',skBP(bi)<bp?'이 계열에 '+bp+'포인트':'',skTot()<tt?'스킬 포인트 '+tt+'개 사용':''].filter(Boolean).join(' · ')+' 필요</i>':'')+'</button>'});h+='</div>'});return h+'</div><p>레벨업마다 스킬 포인트 1개를 받아요. 액티브와 패시브는 같은 스킬 포인트를 사용합니다. 스킬도 레벨처럼 저장돼요.</p>'}
 function trAsk(){if(G.state!=='play'||G.zone!=='plat'||G.phase!=='open')return;if(G.bint||G.note||G.pause){setTimeout(trAsk,600);return}{const pv=prevOK();$('trc').querySelector('[data-tr=back]').hidden=!pv;$('trc').querySelector('span').textContent=pv?'다음 역으로 갈까요, 이전 역('+STATIONS[(G.wave-2)%STATIONS.length]+')으로 돌아갈까요, 남아서 빌런을 더 처치할까요?':'다음 역으로 갈까요, 남아서 빌런을 더 처치할까요?'}$('trc').hidden=false;G.trc=1;G.trcS=performance.now();G.pause=true}
 function trPick(k){if(!G.trc||performance.now()-(G.trcS||0)<350)return;$('trc').hidden=true;G.trc=0;G.pause=false;last=performance.now();if(k==='go'||k==='back'&&prevOK()){const D=[12,30,48];G.dir=k==='back'?-1:1;G.autoB=D.reduce((a,b)=>abs(b-P.x)<abs(a-P.x)?b:a);G.autoT=6;banner(G.dir<0?'이전 역으로!':'다음 역으로!',(G.dir<0?STATIONS[(G.wave-2)%STATIONS.length]:STATIONS[G.wave%STATIONS.length])+'역행 열차에 탑승합니다',2)}else stayWave()}
 function prevOK(){return G.wave>1&&!G.inf&&!(G.rallyDone&&!G.finalOn)}
@@ -1642,7 +1642,7 @@ function updPlayer(dt){tipTick(dt);
     if(K.guard&&P.onG&&P.atk>0&&!(P.cast>0)&&P.hurtT<=0){P.atk=0;P.buf=0;P.anim=''}
     const busy=P.atk>0||P.hurtT>0||P.dashT>0;
     if(K.guard&&P.onG&&!busy){if(!P.guard)P.guardT=0;P.guard=true;P.guardT+=dt}else P.guard=false;
-    if(pressed.dash&&P.dashCd<=0&&P.hurtT<=0&&!P.guard){P.dashT=.3;P.sinceDash=0;P.dhs=new Set();P.dashCd=.65;P.inv=Math.max(P.inv,.36);if(mang!==null)P.ang=mang;P.atk=0;dust(P.x,P.z,5);sfx.dash()}
+    if(pressed.dash&&P.dashCd<=0&&P.hurtT<=0&&!P.guard){P.dashT=.3;P.sinceDash=0;P.dashCd=.65;P.inv=Math.max(P.inv,.36);if(mang!==null)P.ang=mang;P.atk=0;dust(P.x,P.z,5);sfx.dash()}
     if(P.buf>0&&P.hurtT<=0&&P.atk===0&&P.sinceDash>.05&&(P.dashT>0||P.sinceDash<.52)){P.dashT=0;P.sinceDash=9;P.atk=4;P.last=3;P.ch={d:0,k:0,n:0,fin:true};P.atkE=0;P.atkHit=false;P.buf=0;P.anim='';setAnim(P,'datk');sfx.swing();sfx.dash();ftext(P.x,2.05,P.z,'대시 공격!','sys')}
     if(P.buf>0&&!P.guard&&P.hurtT<=0&&P.dashT<=0){
       let nx=0;const T=P.bufT,nextMv=()=>{const c=P.ch,l3=((c.h||'')+T).slice(-3);return T==='k'?15:DMV[Math.min(c.d,4)]};
@@ -1654,7 +1654,7 @@ function updPlayer(dt){tipTick(dt);
         P.anim='';setAnim(P,nx===5?'atk3':AT[nx].anim);if(nx===5){P.animT=.2;P.airAtk=true;P.ch.fin=true}else{const c=P.ch;c.h=(c.h||'')+T;if(nx!==9&&nx!==10){if(T==='k')c.k++;else c.d++}c.n++;if(nx===3||nx===8)c.fin=true;if(nx===15){c.n=99;P.kickCd=1.1}if(AT[nx].name)ftext(P.x,2.25,P.z,AT[nx].name,'crit')}sfx.swing()}
     }
     if(P.atk>0){const A=AT[P.atk];P.atkE+=dt*aspd();
-      if(!P.atkHit&&P.atkE>=A.h){P.atkHit=true;slashFx(P,P.atk===5?3:A.fx||P.atk,!!A.kick);const pf=fwd(P.ang);if(P.atk===3&&PCH==='d'&&SKL('xd'))for(const o of[-.25,0,.25]){const c=Math.cos(o),s=Math.sin(o);noteWave({dmg:A.dmg*3},[pf[0]*c+pf[1]*s,-pf[0]*s+pf[1]*c])}
+      if(!P.atkHit&&P.atkE>=A.h){P.atkHit=true;slashFx(P,P.atk===5?3:A.fx||P.atk,!!A.kick);const pf=fwd(P.ang);
         if(P.eq.danso&&gB(P.eq.danso).note&&!A.kick&&P.atk!==5&&Math.random()<.05+.01*(P.eq.danso.lv|0))noteWave(A,pf);
         if(P.S.sonic&&!A.kick){ringFx(P.x+pf[0]*1.6,1.1,P.z+pf[1]*1.6,0x9fe8ff,1.6);for(const e of enemies){if(e.st==='dead')continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);if(d>=A.r&&d<A.r+2.6&&(pf[0]*dx+pf[1]*dz)/d>.5)hitEnemy(e,{dmg:Math.round(A.dmg*.6),aoe:1},1)}}
         for(const e of enemies){if(e.st==='dead')continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);if(d<A.r&&(A.all||d<.55||(pf[0]*dx+pf[1]*dz)/d>.3)&&abs(e.y-P.y)<1.4)hitEnemy(e,A,A.kd?3:1)}
@@ -1665,7 +1665,7 @@ function updPlayer(dt){tipTick(dt);
     if(pressed.jump&&P.onG&&!P.guard&&P.hurtT<=0&&P.atk===0){P.vy=6.4;P.onG=false;sfx.jump()}
   }
   const pf=fwd(P.ang);
-  if(P.dashT>0){P.dashT-=dt;P.vx=pf[0]*9.5;P.vz=pf[1]*9.5;if(PCH==='j'&&SKL('xj')&&P.dhs)for(const e of enemies){if(e.st==='dead'||e.robo||P.dhs.has(e)||Math.hypot(e.x-P.x,e.z-P.z)>1.15)continue;P.dhs.add(e);hitEnemy(e,{dmg:14,aoe:1,nb:1},1);spark(e.x,1.1,e.z,8,0xffe08a,5);if(e.st!=='dead'&&!e.boss){const sx=-pf[1],sz=pf[0],sd=(e.x-P.x)*sx+(e.z-P.z)*sz>=0?1:-1;e.kx=sx*sd*5;e.kz=sz*sd*5}}}
+  if(P.dashT>0){P.dashT-=dt;P.vx=pf[0]*9.5;P.vz=pf[1]*9.5;}
   else if(P.atk>0&&P.atk!==5){const v=P.atk===4?(P.atkE<.16?8.5:.6):P.atkE<AT[P.atk].h?2.6:.3+2.3*Math.exp(-(P.atkE-AT[P.atk].h)*18);P.vx=pf[0]*v;P.vz=pf[1]*v}
   else if(P.hurtT>0||P.dead){const k=Math.pow(.02,dt);P.vx*=k;P.vz*=k}
   else if(P.guard){const k=Math.pow(.001,dt);P.vx*=k;P.vz*=k}
