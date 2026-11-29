@@ -1053,7 +1053,7 @@ function robotStart(){G.aiWait=false;G.aiOn=true;hideParked();const b=robotBuild
   st(pp[0],0,-1.4,0,0,0,0);st(pp[1],0,.1,0,-PI/2,0,0);st(pp[2],0,1.2,0,0,0,0);st(pp[3],-9.5,1.6,0,0,0,PI/2);st(pp[4],-9.5,1.75,0,0,0,0);st(pp[5],9.5,1.6,0,0,0,-PI/2);st(pp[6],9.5,1.75,0,0,0,0);
   for(const p of pp){p.position.copy(p.userData.sp);p.rotation.copy(p.userData.sr)}
   const e=mkEnemy('brawler',RB.x,-ZZ+.6,LOOKS[0]);G.robX=RB.x;const r=e.rig.root;while(r.children.length)r.remove(r.children[0]);e.core=true;e.robo=true;e.boss=true;e.awake=true;e.look=Object.assign({},LOOKS[0],{name:'칠호 (변신 로봇)',bk:'robo',boss:true});
-  e.hp=e.max=Math.round(4200*(1+.06*((G.wave||1)-1+HO()))*(1+.06*(AL()-1))*(G.mode==='h'?1.2:.7));RB.fx=new T.Group();scene.add(RB.fx);RB.ubT=12;RB.ubHp=[.7,.4,.15];e.cx=RB.x;e.cz=-ZZ+.6;e.cy=7;RB.hit=e;G.bossName=e.look.name;
+  e.hp=e.max=Math.round(3570*(1+.06*((G.wave||1)-1+HO()))*(1+.06*(AL()-1))*(G.mode==='h'?1.2:.7));RB.fx=new T.Group();scene.add(RB.fx);RB.ubT=12;RB.ubHp=[.7,.4,.15];e.cx=RB.x;e.cz=-ZZ+.6;e.cy=7;RB.hit=e;G.bossName=e.look.name;
   startMis([mkMis('boss',{g:1,text:'변신한 칠호 쓰러뜨리기 · 내리찍은 주먹이 약점'})]);G.ms[0].giver='칠호';
   hud()}
 const RTALK=['손상률 34%. 출력을 올립니다.','경고. 승객이… 너무… 끈질깁니다.'];
