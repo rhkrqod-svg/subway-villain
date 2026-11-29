@@ -1156,7 +1156,7 @@ function gDesc(g){const b=gB(g),t=[],g0=Object.assign({},g,{lv:0}),U=g.lv>0,pl=(
 function gScore(g){let v=0;for(const k in SN)v+=gVal(g,k)*(k==='hp'?.006:k==='def'?.004:k==='agi'?.006:1);return v+(gB(g).t?.04:0)}
 function gDrop(x,z,g){dropItem('gear',x,z,g)}
 /* gear drops: chance per source, grade weights, and a grade cap that rises with progress (bosses met) */
-const GDR={n:.025,v:.08,m:.5,b:1,b2:.2},GRT={n:[70,22,6.5,1.3,.2],v:[60,28,10,2,0],m:[30,40,20,8,2],b:[0,35,35,22,8]},GCAP={n:[2,2,2,2,2,2],v:[1,1,1,1,1,1],m:[2,2,3,3,3,3],b:[2,2,2,3,3,4]},GSRC={n:'일반 빌런',v:'자판기 파괴',m:'중간 보스',b:'보스'},GSTG=['첫 역 (보스 전)','우산할아버지 구간','풍선껌녀 구간','꽃치마 구간','확성기 전도사 구간','회장전 · 엔딩 후'];
+const GDR={n:.025,v:.08,m:.5,b:1,b2:.2},GRT={n:[70,22,6.5,1.3,.2],v:[60,28,10,2,0],m:[30,40,18,10,2],b:[0,35,32,23,10]},GCAP={n:[2,2,2,2,2,2],v:[1,1,1,1,1,1],m:[2,2,3,3,3,3],b:[2,2,2,3,3,4]},GSRC={n:'일반 빌런',v:'자판기 파괴',m:'중간 보스',b:'보스'},GSTG=['첫 역 (보스 전)','우산할아버지 구간','풍선껌녀 구간','꽃치마 구간','확성기 전도사 구간','회장전 · 엔딩 후'];
 function gProg(){return G.finalOn||G.finalDone?5:Math.min(4,G.bn|0)}
 function dropGradeCap(src,p,boss){
   const cap=GCAP[src][p];
