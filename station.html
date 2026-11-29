@@ -773,7 +773,7 @@ function SKD(A){if(A.aoe)return A.areaSkill?1+.12*SKL('s3'):1;if(A.kiSkill)retur
 function kiSkillGuide(){
   const bindings={guardBreak:'T',escape:'G',sp:'R'};
   const effects={
-    guardBreak:'정면의 가드를 깨거나 공격 준비를 끊고, 적에게 피해와 기절을 줍니다.',
+    guardBreak:'정면의 적에게 피해와 기절을 줍니다. 가드와 공격 준비도 끊을 수 있습니다.',
     escape:'주변 적에게 피해를 주고 밀어냅니다. 사용 직후 잠시 무적이 됩니다.',
     sp:PCH==='j'?'이동하며 주변 적을 여러 번 베는 광역 공격입니다.':'주변에 음파를 퍼뜨리는 광역 공격입니다.'
   };
@@ -1567,13 +1567,14 @@ function hurtPlayer(e,d,ub){
 }
 const TIPS={bin:['🗑 쓰레기통','집기(F)로 집어서 공격 버튼으로 던져 보세요'],bench:['🪑 의자','집기(F) 버튼으로 집어서 빌런에게 던져보세요'],vend:['🥤 자판기','부수면 50% 확률로 체력 또는 기 회복 아이템 한 개가 나와요'],fire:['🚨 화재경보기','때려서 부숴보세요. 경보가 울려 주변 빌런이 기절해요']};let tipSeen=null,tipT=0;
 function tipTick(dt){if(G.mode!=='e'||G.zone!=='plat'||P.dead||DU.on)return;tipT-=dt;if(tipT>0)return;tipT=.3;if(!tipSeen){try{tipSeen=JSON.parse(localStorage.getItem('danso3d-tips')||'{}')}catch(e){tipSeen={}}}for(const p of props){const t=TIPS[p.type];if(!t||p.dead||tipSeen[p.type])continue;if(Math.hypot(P.x-p.x,P.z-p.z)<2.3){tipSeen[p.type]=1;try{localStorage.setItem('danso3d-tips',JSON.stringify(tipSeen))}catch(e){}notice(t[0],t[1]);ringFx(p.x,1,p.z,0xffd23a,1.4);break}}}
-function targetGuard(){
+function targetGuardBreak(){
   const [fx,fz]=fwd(P.ang);
   let target=null,closest=3;
   for(const e of enemies){
     const dx=e.x-P.x,dz=e.z-P.z,dist=Math.hypot(dx,dz);
     if(e.core||e.robo||e.st==='dead'||e.atkKind==='ub'||dist>=closest||dx*fx+dz*fz<dist*.35||Math.abs(e.y-P.y)>1.5)continue;
-    if(e.st==='guard'||e.st==='wind'||e.tier===2&&G.t>(e.gbT||0)){target=e;closest=dist}
+    if(e.st==='down'&&G.t<(e.dinvT||0))continue;
+    target=e;closest=dist;
   }
   return target;
 }
@@ -1583,13 +1584,14 @@ function useKiSkill(){
   const [,key,cost]=skill;
   if(G.duelMode&&key!=='sp')return;
   if(P.ki<cost){ftext(P.x,2.2,P.z,'기강 '+cost+' 필요','sys');return}
-  const target=key==='guardBreak'?targetGuard():null;
-  if(key==='guardBreak'&&!target){ftext(P.x,2.2,P.z,'정면에 가드·공격 준비 중인 적이 없어요','sys');return}
+  const target=key==='guardBreak'?targetGuardBreak():null;
+  if(key==='guardBreak'&&!target){ftext(P.x,2.2,P.z,'정면 공격 범위에 적이 없어요','sys');return}
   P.ki-=cost;P.kiCd=.55;
   P.atk=0;P.dashT=0;P.guard=false;P.buf=0;
   if(target){
-    if(target.st==='guard')gdHit(target,{kick:1},fwd(P.ang));
-    else if(target.tier===2)target.gbT=G.t+4;
+    const wasGuarding=target.st==='guard',shielded=target.tier===2&&G.t>(target.gbT||0);
+    if(wasGuarding)gdHit(target,{kick:1},fwd(P.ang));
+    if(shielded)target.gbT=G.t+4;
     const interrupted=target.st==='wind';
     if(interrupted){target.st='hurt';target.atkKind='';target.bang.visible=false}
     hitEnemy(target,{dmg:32*(1+.1*SKL('k1')),kiSkill:true,nb:1},1);
@@ -1598,7 +1600,7 @@ function useKiSkill(){
       target.stT=Math.max(target.st==='stun'?target.stT:0,duration);
       target.st='stun';target.atkKind='';target.slam=false;target.bang.visible=false;
     }
-    mEv('guardBreak',1);
+    if(wasGuarding||shielded||interrupted)mEv('guardBreak',1);
     P.throwT=.32;
     const color=PCH==='j'?0xffd23a:0x9fe8ff;
     ringFx(target.x,1.25,target.z,0xffffff,1.25);
