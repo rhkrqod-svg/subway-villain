@@ -1165,7 +1165,21 @@ function dropGradeCap(src,p,boss){
 }
 function gEff(src,p){const t=GRT[src],cap=GCAP[src][p],o=[0,0,0,0,0];t.forEach((w,g)=>{o[Math.min(g,cap)]+=w});return o}
 function rollG(src,minG,boss){const t=GRT[src],cap=dropGradeCap(src,gProg(),boss);let r=Math.random()*100,g=0;for(;g<4;g++){r-=t[g];if(r<0)break}g=Math.min(cap,Math.max(g,minG||0));const s0=pick(Object.keys(GB));return PCH==='j'?{id:gid++,s:s0,b:g,g,lv:0,c:'j'}:{id:gid++,s:s0,b:s0==='danso'&&g===4?5:g,g,lv:0}}
-function dropHtml(){const p=gProg(),pc=v=>v>=10?Math.round(v)+'%':v>=1?v.toFixed(1)+'%':v>0?v.toFixed(2)+'%':'–';let h='<h4 class="eqh">📊 장비 드랍 조건 · 확률 (지금: '+GSTG[p]+')</h4><div class="dtw"><table class="dt"><tr><th>얻는 곳</th><th>드랍</th>'+GR.map(r=>'<th style="color:'+hexs(r.c)+'">'+r.n+'</th>').join('')+'</tr>';for(const k of['n','v','m','b']){const e=gEff(k,p),ch=k==='b'?'100% (+20% 1개 더)':Math.round(GDR[k]*1000)/10+'%';h+='<tr><td>'+GSRC[k]+'</td><td>'+ch+'</td>'+e.map(v=>'<td>'+pc(v)+'</td>').join('')+'</tr>'}h+='</table></div><h4 class="eqh">🔓 진행에 따라 풀리는 최고 등급</h4><div class="dtw"><table class="dt"><tr><th>진행 단계</th>'+['n','v','m','b'].map(k=>'<th>'+GSRC[k]+'</th>').join('')+'</tr>';GSTG.forEach((n,i)=>{h+='<tr'+(i===p?' class="now"':'')+'><td>'+n+'</td>'+['n','v','m','b'].map(k=>'<td style="color:'+hexs(GR[GCAP[k][i]].c)+'">'+(k==='b'&&i===0?'–':GR[GCAP[k][i]].n)+'</td>').join('')+'</tr>'});h+='</table></div><p class="mt">최고 등급보다 높게 나온 장비는 최고 등급으로 내려와요. 보스는 최소 고급. 영웅은 두 번째 보스 구간부터 중간 보스에게서, 정규 보스 중에서는 꽃치마아저씨부터, 전설은 회장과 지하철 로봇 보스에게서 획득할 수 있어요. 우산·풍선껌 보스는 다시 만나도 최대 희귀예요.</p><p class="mt">그 밖: 일반 빌런 소모품 1% · 토큰 2% · 능력치 아이템 0.15% / 중간 보스 소모품 18% · 토큰 5% · 능력치 3% / 보스 소모품 35% · 토큰 50% · 황금 토큰 10% · 보호 부적 15% · 능력치 5%</p>';return h}
+function rareDropHtml(){
+  const rows=[
+    ['풍선껌녀 구간 이후 중간 보스',gEff('m',2),GDR.m,0],
+    ['꽃치마아저씨 · 확성기 전도사',gEff('b',3),GDR.b,GDR.b2],
+    ['회장 · 지하철 로봇',gEff('b',5),GDR.b,GDR.b2]
+  ];
+  const pct=v=>v?Number(v.toFixed(2))+'%':'–';
+  let h='<h4 class="eqh">영웅 · 전설 장비 획득 확률</h4><div class="dtw"><table class="dt"><tr><th>획득처</th><th>영웅 / 장비</th><th>전설 / 장비</th><th>영웅 / 처치</th><th>전설 / 처치</th></tr>';
+  for(const [name,byGrade,drop,extra] of rows){
+    const [hero,legend]=byGrade.slice(3),perKill=v=>100*(1-(1-drop*v/100)*(1-extra*v/100));
+    h+='<tr><td>'+name+'</td>'+[hero,legend,perKill(hero),perKill(legend)].map(v=>'<td>'+pct(v)+'</td>').join('')+'</tr>';
+  }
+  return h+'</table></div><p class="mt">처치당 확률은 같은 등급의 장비를 하나 이상 얻을 확률이며, 보스의 추가 드랍을 포함합니다.</p>';
+}
+function dropHtml(){const p=gProg(),pc=v=>v>=10?Math.round(v)+'%':v>=1?v.toFixed(1)+'%':v>0?v.toFixed(2)+'%':'–';let h='<h4 class="eqh">📊 장비 드랍 조건 · 확률 (지금: '+GSTG[p]+')</h4><div class="dtw"><table class="dt"><tr><th>얻는 곳</th><th>드랍</th>'+GR.map(r=>'<th style="color:'+hexs(r.c)+'">'+r.n+'</th>').join('')+'</tr>';for(const k of['n','v','m','b']){const e=gEff(k,p),ch=k==='b'?'100% (+20% 1개 더)':Math.round(GDR[k]*1000)/10+'%';h+='<tr><td>'+GSRC[k]+'</td><td>'+ch+'</td>'+e.map(v=>'<td>'+pc(v)+'</td>').join('')+'</tr>'}h+='</table></div><p class="mt">위 등급 확률은 장비가 나왔을 때의 비율입니다.</p>'+rareDropHtml()+'<h4 class="eqh">🔓 진행에 따라 풀리는 최고 등급</h4><div class="dtw"><table class="dt"><tr><th>진행 단계</th>'+['n','v','m','b'].map(k=>'<th>'+GSRC[k]+'</th>').join('')+'</tr>';GSTG.forEach((n,i)=>{h+='<tr'+(i===p?' class="now"':'')+'><td>'+n+'</td>'+['n','v','m','b'].map(k=>'<td style="color:'+hexs(GR[GCAP[k][i]].c)+'">'+(k==='b'&&i===0?'–':GR[GCAP[k][i]].n)+'</td>').join('')+'</tr>'});h+='</table></div><p class="mt">최고 등급보다 높게 나온 장비는 최고 등급으로 내려와요. 보스는 최소 고급. 영웅은 두 번째 보스 구간부터 중간 보스에게서, 정규 보스 중에서는 꽃치마아저씨부터, 전설은 회장과 지하철 로봇 보스에게서 획득할 수 있어요. 우산·풍선껌 보스는 다시 만나도 최대 희귀예요.</p><p class="mt">그 밖: 일반 빌런 소모품 1% · 토큰 2% · 능력치 아이템 0.15% / 중간 보스 소모품 18% · 토큰 5% · 능력치 3% / 보스 소모품 35% · 토큰 50% · 황금 토큰 10% · 보호 부적 15% · 능력치 5%</p>';return h}
 function dropBossGear(x,z,boss){
   if(Math.random()<GDR.b)gDrop(x,z+.6,rollG('b',1,boss));
   if(Math.random()<GDR.b2){gDrop(x+.8,z-.4,rollG('b',1,boss));ftext(x,3,z,'장비 2개!','crit')}
