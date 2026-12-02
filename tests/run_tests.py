@@ -57,18 +57,18 @@ async def t_gear(pg, reload):
 
 @test('guard')
 async def t_guard(pg):
-    # 보스가 막는 동안 데미지 0, 3번째 막힌 타격에 반격, 발차기로 가드 해제(기절 없음)
+    # 보스가 막는 동안 데미지 0, 3번째 막힌 타격에 반격, 기강 가드 파괴로 가드 해제와 피해 확인
     r = await ev(pg, """start();P.hp=P.max;const e=boss('lady');g.gdStart(e);const o=[e.st];
       for(let i=0;i<2;i++){e.gdT=99;face(e);tap('KeyJ');run(30);P.atk=0;run(10);o.push(e.st+':'+e.gh+':'+(2000-e.hp))}
-      const e2=boss('umb');e.hp=0;e.st='dead';g.gdStart(e2);e2.gdT=99;face(e2);run(70);face(e2);tap('KeyC');run(30);o.push('kick:'+e2.st);
+      const e2=boss('umb');e.hp=0;e.st='dead';g.gdStart(e2);e2.gdT=99;face(e2);run(70);face(e2);P.ki=30;tap('KeyT');run(30);o.push(e2.st==='stun'&&e2.hp<2000&&P.ki===0);
       run(70);const e3=boss('flora');e2.hp=0;e2.st='dead';g.gdStart(e3);for(let i=0;i<3;i++){e3.gdT=99;face(e3);tap('KeyJ');run(30);P.atk=0;run(10)}o.push('3rd:'+e3.st);return o""")
-    ok = r[0] == 'guard' and r[1] == 'guard:1:0' and r[2] == 'guard:2:0' and r[3] not in ('kick:guard', 'kick:stun') and r[4] != '3rd:guard'
+    ok = r[0] == 'guard' and r[1] == 'guard:1:0' and r[2] == 'guard:2:0' and r[3] is True and r[4] != '3rd:guard'
     return ok, r
 
-@test('kick_interrupt')
-async def t_kick(pg):
-    r = await ev(pg, """start();const e=g.mkBoss(1,21,0);e.hp=e.max=500;e.awake=true;e.st='wind';e.stT=3;e.atkKind='smash';face(e);e.ang=-Math.PI/2;tap('KeyC');run(30);return e.st""")
-    return r != 'wind', r
+@test('guard_break_interrupt')
+async def t_guard_break_interrupt(pg):
+    r = await ev(pg, """start();const e=g.mkBoss(1,21,0);e.hp=e.max=500;e.awake=true;e.st='wind';e.stT=3;e.atkKind='smash';face(e);e.ang=-Math.PI/2;P.ki=30;tap('KeyC');const removed=e.st==='wind'&&P.ki===30;tap('KeyT');return [removed,e.st,e.hp,P.ki]""")
+    return r[0] and r[1]=='stun' and r[2]<500 and r[3]==0, r
 
 @test('difficulty')
 async def t_diff(pg):
@@ -82,13 +82,13 @@ async def t_diff(pg):
 async def t_drop(pg):
     # 전설(4)은 회장전(G.finalOn) 이후에만
     r = await ev(pg, """start();const mx=()=>{let m=0;for(let i=0;i<4000;i++)for(const s of['n','v','m','b'])m=Math.max(m,g.rollG(s,s==='b'?1:0).g);return m};
-      const o={};for(const bn of[0,2,4]){G.bn=bn;G.finalOn=false;o['bn'+bn]=mx()}G.finalOn=true;o.final=mx();G.finalOn=false;o.table=g.dropHtml().includes('table');return o""")
-    ok = r['bn0'] <= 2 and r['bn4'] <= 3 and r['final'] == 4 and r['table']
+      const o={};for(const bn of[0,2,4]){G.bn=bn;G.finalOn=false;o['bn'+bn]=mx()}G.finalOn=true;o.final=mx();G.finalOn=false;const random=Math.random;Math.random=()=>.999;G.bn=2;o.early=[g.rollG('n').g,g.rollG('m').g];G.bn=3;o.floraMid=g.rollG('m').g;o.flora=g.rollG('b',1,'flora').g;G.bn=4;o.cultMid=g.rollG('m').g;Math.random=random;o.table=g.dropHtml().includes('table');return o""")
+    ok = r['bn0'] <= 2 and r['bn4'] <= 3 and r['final'] == 4 and r['early'] == [2, 2] and r['floraMid'] == 2 and r['cultMid'] == 3 and r['flora'] == 3 and r['table']
     return ok, r
 
 @test('save_resume')
 async def t_save(pg, reload):
-    await ev(pg, "localStorage.setItem('danso3d-prog',JSON.stringify({d:null,j:null,seen:[],al:[0,0],loc:{w:3,bn:2,mx:3,rd:0,fd:0,c:1,t:Date.now(),sc:100}}));localStorage.setItem('danso3d-mode','e');return 1")
+    await ev(pg, "localStorage.setItem('danso3d-prog',JSON.stringify({d:null,j:null,seen:[],al:[0,0],locD:{w:3,bn:2,mx:3,rd:0,fd:0,c:1,t:Date.now(),sc:100},locDJ:{w:2,bn:1,mx:2,t:Date.now()}}));localStorage.setItem('danso3d-mode','e');localStorage.setItem('danso3d-char','d');return 1")
     pg2 = await reload()
     t = await pg2.evaluate("document.getElementById('ovs').textContent")
     await pg2.evaluate("document.getElementById('ov').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
