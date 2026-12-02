@@ -1610,7 +1610,8 @@ function useItem(i){const t=BAGT[i],k=P.bag.indexOf(t);if(!t||k<0||P.dead||G.sta
 function clearItems(){for(const b of bags)scene.remove(b.m);bags.length=0;for(const w of waves)scene.remove(w.g);waves.length=0;for(const q of eprojs)scene.remove(q.m);eprojs.length=0;for(const it of items)scene.remove(it.g);items.length=0;for(const q of projs){q.p.ms[0].visible=false;q.p.dead=true}projs.length=0}
 /* ---------- input ---------- */
 const K={left:false,right:false,up:false,down:false,guard:false},pressed={},joy={x:0,y:0};
-let camYaw=PI/2,camZoom=1,moveYaw=camYaw,moveHeld=false,moveZone;
+const CAM_ZOOM_MIN=.65;
+let camYaw=PI/2,camZoom=CAM_ZOOM_MIN,moveYaw=camYaw,moveHeld=false,moveZone;
 const KM={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',KeyZ:'atk',KeyJ:'atk',Space:'jump',KeyX:'guard',KeyK:'guard',ShiftLeft:'dash',ShiftRight:'dash',KeyL:'dash',KeyF:'pick',KeyT:'guardBreak',KeyG:'escape',KeyR:'sp',KeyV:'sp'};
 let lastTap={k:'',t:0};
 function down(k){if(k in K){if(!K[k]&&(k==='left'||k==='right'||k==='up'||k==='down')){const n=performance.now();if(lastTap.k===k&&n-lastTap.t<260)pressed.dash=true;lastTap={k,t:n}}K[k]=true}else pressed[k]=true}
@@ -1636,12 +1637,12 @@ stage.addEventListener('pointerdown',e=>{
 stage.addEventListener('pointermove',e=>{
   const p=zoomTouches.get(e.pointerId);if(!p)return;
   const old=zoomTouches.size===2?pinchDistance():0;p.x=e.clientX;p.y=e.clientY;
-  if(old>0)camZoom=clamp(camZoom*pinchDistance()/old,.65,1.6);
+  if(old>0)camZoom=clamp(camZoom*pinchDistance()/old,CAM_ZOOM_MIN,1.6);
 });
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(ev,e=>zoomTouches.delete(e.pointerId));
 stage.addEventListener('wheel',e=>{
   if(G.state!=='play'||G.pause)return;e.preventDefault();
-  camZoom=clamp(camZoom*Math.exp(-.002*e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?120:1)),.65,1.6);
+  camZoom=clamp(camZoom*Math.exp(-.002*e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?120:1)),CAM_ZOOM_MIN,1.6);
 },{passive:false});
 if(matchMedia('(pointer:coarse)').matches)$('touch').classList.add('on');
 function fitVV(){try{const vv=window.visualViewport;if(!vv||!stage.classList.contains('full')||document.fullscreenElement){stage.style.top='';stage.style.height='';return}stage.style.top=Math.round(vv.offsetTop)+'px';stage.style.height=Math.round(vv.height)+'px'}catch(e){}}
@@ -2054,7 +2055,7 @@ function tick(raw){
   for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.life-=dt;if(s.life<=0){scene.remove(s.m);spool.push(s.m);sparks.splice(i,1);continue}s.vy-=9*dt;s.m.position.x+=s.vx*dt;s.m.position.y+=s.vy*dt;s.m.position.z+=s.vz*dt;const k=s.life/s.max;s.m.scale.setScalar(s.s*k+.006);s.m.material.opacity=Math.min(1,k*2)}
   for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.life-=dt;if(f.life<=0){scene.remove(f.m);(f.mat||f.m.material).dispose();fxs.splice(i,1);continue}f.up(f,dt)}
   /* third-person camera: behind the hero, kept inside the station box */
-  if(G.state==='play'&&!P.dead&&!G.trans&&!(PCH==='j'&&P.cast>0))camYaw=angTo(camYaw,P.ang,1-Math.exp(-7*raw));
+  if(G.state==='play'&&!P.dead&&!G.trans&&!(PCH==='j'&&P.cast>0))camYaw=angTo(camYaw,P.ang,1-Math.exp(-3.5*raw));
   const tr=G.zone==='train'&&G.state!=='gallery';
   const cf=fwd(camYaw),D=tr?3.3:4.7,pt=tr?.14:.22,cp=cos(pt),sp=sin(pt);
   let wx=clamp(P.x-cf[0]*D*cp,.5,ZX-.5),wz=clamp(P.z-cf[1]*D*cp,-ZZ+.45,ZZ-.45),wy=clamp(1.45+D*sp,.6,ZC-.35);if(tr)wz=clamp(wz,-.4,.4);
