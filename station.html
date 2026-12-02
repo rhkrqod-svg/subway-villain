@@ -1297,7 +1297,7 @@ function spawnRallyMid(){
   const L=G.rallyMid.shift(),side=G.rallyMid.length%2;
   const e=mkEnemy('brawler',side?3.2:ZX-3.2,side?-1.3:1.3,L);
   e.hp=e.max=Math.round(e.max*.8);e.dm*=.75;
-  G.rallyMidAt=G.infT+8;
+  G.rallyMidAt=G.infT+15;
   banner('빌런 연합 총동원령',L.name+' 등장 · 승강장 무한 모드',3);
 }
 function infQueue(){G.infWait=true}
@@ -2080,7 +2080,12 @@ function tick(raw){
   for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.life-=dt;if(s.life<=0){scene.remove(s.m);spool.push(s.m);sparks.splice(i,1);continue}s.vy-=9*dt;s.m.position.x+=s.vx*dt;s.m.position.y+=s.vy*dt;s.m.position.z+=s.vz*dt;const k=s.life/s.max;s.m.scale.setScalar(s.s*k+.006);s.m.material.opacity=Math.min(1,k*2)}
   for(let i=fxs.length-1;i>=0;i--){const f=fxs[i];f.life-=dt;if(f.life<=0){scene.remove(f.m);(f.mat||f.m.material).dispose();fxs.splice(i,1);continue}f.up(f,dt)}
   /* third-person camera: behind the hero, kept inside the station box */
-  if(G.state==='play'&&!P.dead&&!G.trans&&!(PCH==='j'&&P.cast>0))camYaw=angTo(camYaw,P.ang,1-Math.exp(-3.5*raw));
+  if(G.state==='play'&&!P.dead&&!G.trans&&!(PCH==='j'&&P.cast>0)){
+    const turn=angTo(camYaw,P.ang,1)-camYaw,dtCam=Math.min(raw,.05);
+    const follow=Math.sign(turn)*Math.max(0,abs(turn)-PI/36)*(1-Math.exp(-2.2*dtCam));
+    const limit=(PI*5/12)*dtCam;
+    camYaw+=clamp(follow,-limit,limit);
+  }
   const tr=G.zone==='train'&&G.state!=='gallery';
   const cf=fwd(camYaw),D=tr?3.3:4.7,pt=tr?.14:.22,cp=cos(pt),sp=sin(pt);
   let wx=clamp(P.x-cf[0]*D*cp,.5,ZX-.5),wz=clamp(P.z-cf[1]*D*cp,-ZZ+.45,ZZ-.45),wy=clamp(1.45+D*sp,.6,ZC-.35);if(tr)wz=clamp(wz,-.4,.4);
