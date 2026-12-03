@@ -1348,13 +1348,13 @@ const ITEMS={
   };
 const GR=[{n:'일반',c:0xe8ece9,m:1},{n:'고급',c:0x5fe08a,m:1.35},{n:'희귀',c:0x4aa8ff,m:1.75},{n:'영웅',c:0xb07cff,m:2.2},{n:'전설',c:0xffd23a,m:2.8}];
 let SLOTS=[['danso','단소'],['glove','장갑'],['hat','모자'],['vest','조끼'],['shoe','신발'],['acc','장신구']];const SLOTS_D=SLOTS,SLOTS_J=[['danso','검'],['glove','장갑'],['hat','투구'],['vest','갑옷'],['shoe','신발'],['acc','장신구']];
-const GB={danso:[{n:'대나무 단소',atk:.06},{n:'흑단 단소',atk:.07,agi:2},{n:'강철 단소',atk:.07,gb:1,agi:2,t:'기동대 방패를 무시'},{n:'청옥 단소',atk:.07,ki:.1,agi:2},{n:'국악원 명품 단소',atk:.08,sp:1,agi:2,t:'광역 공격 피해 증가'},{n:'명인의 단소',atk:.09,sp:1,note:1,agi:2,t:'기본 공격 때 확률로 음파(♪) 발사 · +0에서 5%, 강화마다 +1%p (+10에서 15%) · 단소 피해의 35% · 관통'}],
+const GB={danso:[{n:'대나무 단소',atk:.06},{n:'흑단 단소',atk:.07,agi:2},{n:'강철 단소',atk:.07,agi:2},{n:'청옥 단소',atk:.07,ki:.1,agi:2},{n:'국악원 명품 단소',atk:.08,sp:1,agi:2,t:'광역 공격 피해 증가'},{n:'명인의 단소',atk:.09,sp:1,note:1,agi:2,t:'기본 공격 때 확률로 음파(♪) 발사 · +0에서 5%, 강화마다 +1%p (+10에서 15%) · 단소 피해의 35% · 관통'}],
   hat:[{n:'하늘색 캡',hp:10},{n:'공사장 안전모',hp:8,def:4},{n:'등산모',hp:10,def:6},{n:'기관사 모자',hp:12,agi:3},{n:'명인의 백학 모자',hp:16,def:7,noto:.05}],
   vest:[{n:'남색 조끼',def:8},{n:'공사장 형광 조끼',def:7,noto:.1},{n:'등산 조끼',def:7,bullet:.1},{n:'기관사 제복 조끼',def:8,bullet:.08,hp:8},{n:'명인의 도포',def:10,ki:.09,hp:10}],
   shoe:[{n:'구두',hp:5,def:2,agi:3},{n:'공사장 안전화',hp:6,def:2,agi:5},{n:'등산화',hp:7,def:3,firm:1,agi:4,t:'맞아도 덜 밀려남'},{n:'기관사 구두',hp:8,def:3,agi:8},{n:'명인의 축지 고무신',hp:11,def:4,firm:1,agi:9,t:'맞아도 덜 밀려남'}],
   glove:[{n:'면장갑',hp:5,agi:4},{n:'공사장 목장갑',hp:6,agi:4},{n:'등산 장갑',hp:7,parry:1,agi:4,t:'패링 판정 시간 증가'},{n:'기관사 흰 장갑',hp:8,parry:1,agi:4,t:'패링 판정 시간 증가'},{n:'명인의 비단 장갑',hp:12,parry:1,agi:4,t:'패링 판정 시간 증가'}],
   acc:[{n:'교통카드',score:.1,agi:1},{n:'수련생의 염주',ki:.12,hp:3},{n:'고수의 선글라스',crit:.05,t:'치명타 피해 증가'},{n:'달인의 정기권',score:.1,ki:.06,agi:2},{n:'명인의 노리개',crit:.045,atk:.035,ki:.07,agi:2,t:'치명타 피해 증가'}]};
-const GBJ={danso:[{n:'죽도',atk:.08},{n:'녹슨 쇠검',atk:.09},{n:'강철 장검',atk:.1,gb:1,t:'기동대 방패를 무시'},{n:'은빛 기사검',atk:.1,ki:.1},{n:'명인의 황금검',atk:.12,sp:1,t:'광역 공격 피해 증가'}],
+const GBJ={danso:[{n:'죽도',atk:.08},{n:'녹슨 쇠검',atk:.09},{n:'강철 장검',atk:.1},{n:'은빛 기사검',atk:.1,ki:.1},{n:'명인의 황금검',atk:.12,sp:1,t:'광역 공격 피해 증가'}],
   hat:[{n:'냄비 투구',hp:6,def:2},{n:'양동이 투구',hp:8,def:3},{n:'철 투구',hp:9,def:5},{n:'깃털 은투구',hp:11,def:6},{n:'명인의 황금 왕관',hp:15,def:6,noto:.05}],
   vest:[{n:'골판지 갑옷',def:7},{n:'양철 갑옷',def:6,noto:.1},{n:'철판 갑옷',def:7,bullet:.1},{n:'은빛 판금갑옷',def:7,bullet:.08,hp:8},{n:'명인의 황금 꽃갑옷',def:8,ki:.09,hp:10}],
   shoe:[{n:'슬리퍼',hp:4,def:1,agi:1},{n:'장화',hp:6,def:2,agi:2},{n:'철 장화',hp:7,def:2,firm:1,t:'맞아도 덜 밀려남'},{n:'기마 장화',hp:8,def:2,agi:4},{n:'명인의 흑장화',hp:10,def:4,firm:1,agi:4,t:'맞아도 덜 밀려남'}],
@@ -1547,7 +1547,7 @@ function kakaoLogin(){if(!sbc){rmsg('카카오 로그인을 준비하지 못했�
 function loginUI(){const k=$('klog');if(!k)return;if(!PUB){k.hidden=true;return}k.hidden=false;const over=G.state==='over',n=gearCount();
   if(sbUser){$('klt').innerHTML='카카오 로그인: <b></b> · 장비와 강화가 계정에 저장돼요';$('klt').querySelector('b').textContent=kName();$('klb').textContent='로그아웃';$('klb').className='out'}
   else{$('klt').innerHTML=over&&n>0?'모은 장비 <b>'+n+'개</b>와 강화, 이대로 사라지게 둘 건가요?<br>카카오 로그인하면 <b>랭킹 등록</b>과 <b>장비 유지</b>가 돼요.':'카카오 로그인하면 <b>랭킹 등록</b>과 <b>장비 유지</b>가 돼요';$('klb').textContent='카카오로 로그인';$('klb').className=''}}
-function recalc(){rebuildHero();gearSave();const S={gb:0,sp:0,firm:0,sonic:0};for(const k in SN)S[k]=0;for(const k in P.eq){const g=P.eq[k];if(!g)continue;const b=gB(g);for(const q in SN)S[q]+=gVal(g,q);if(b.gb)S.gb=1;if(b.sp)S.sp=Math.max(S.sp,spM(g));if(b.firm)S.firm=firmK(g);if(b.crit)S.critM=critM(g);if(b.parry){S.parry=Math.max(S.parry||0,parryW(g));S.pstun=Math.max(S.pstun||0,pstunB(g))}if(g.s==='danso'&&g.lv>=10)S.sonic=1}
+function recalc(){rebuildHero();gearSave();const S={sp:0,firm:0,sonic:0};for(const k in SN)S[k]=0;for(const k in P.eq){const g=P.eq[k];if(!g)continue;const b=gB(g);for(const q in SN)S[q]+=gVal(g,q);if(b.sp)S.sp=Math.max(S.sp,spM(g));if(b.firm)S.firm=firmK(g);if(b.crit)S.critM=critM(g);if(b.parry){S.parry=Math.max(S.parry||0,parryW(g));S.pstun=Math.max(S.pstun||0,pstunB(g))}if(g.s==='danso'&&g.lv>=10)S.sonic=1}
   S.bullet=Math.min(.7,S.bullet);S.noto=Math.min(.8,S.noto);S.crit=Math.min(.4,S.crit);{const ln=Math.max(0,(P.lv||1)-1);S.lvDef=LVG.def*ln;S.def+=S.lvDef+HB.def-100+3*(P.st.def|0);S.lvAgi=LVG.agi*ln;S.agi+=S.lvAgi+2*(P.st.agi|0);S.bf={atk:0,def:0,agi:0,hp:0};for(const k in (P.bf||{})){const f=BUFF[k].f,n=P.bf[k];for(const q in S.bf)S.bf[q]+=(f[q]||0)*n}S.agi+=(HB.agi+S.agi)*S.bf.agi;S.def+=(100+S.def)*S.bf.def;S.atk+=S.bf.atk;const ag=HB.agi-100+S.agi;S.spd=ag*.006;S.aspd=Math.min(2,ag*.004)}if(SKL('p1'))S.parry=(S.parry||0)+.01*SKL('p1');P.S=S;
   const mx=Math.max(20,Math.round((HB.hp+LVG.hp*P.st.vit+S.hp)*(1+(S.bf?S.bf.hp:0))*(1+.05*SKL('s1'))));if(mx!==P.max){P.hp=Math.max(1,Math.min(mx,P.hp+(mx-P.max)));P.max=mx}
   const d=P.eq.danso,wm=P.rig.M&&P.rig.M.wood;if(wm&&wm.emissive){const on=d&&d.lv>=7;wm.emissive.setHex(on?GR[d.g].c:0);wm.emissiveIntensity=on?.3+.07*(d.lv-7):1}hud()}
@@ -1719,7 +1719,7 @@ function hitEnemy(e,A,stage){
   if(e.st==='down'&&G.t<(e.dinvT||0)&&!(P.cast>0))return;
   const pf=fwd(P.ang),ef=fwd(e.ang),back=!e.robo&&!A.nb&&pf[0]*ef[0]+pf[1]*ef[1]>.35&&e.st!=='down'&&!e.slam,crit=!A.aoe&&Math.random()<(P.S.crit||0)+.05*SKL('a2'),d=Math.round(A.dmg*(back?2:1)*(P.pow>0?1.5:1)*PWR()*SKD(A)*HB.atk*(1+LVG.atk*P.st.str)*(1+(P.S.atk||0))*(crit?(P.S.critM||1.8):1));
   if(e.st==='guard'&&gdHit(e,A,pf))return;
-  if(e.tier===2&&!(P.cast>0)&&!P.S.gb&&G.t>(e.gbT||0)&&(e.st==='walk'||e.st==='wind'||e.st==='cool')&&pf[0]*ef[0]+pf[1]*ef[1]<-.3&&A.dmg<50&&!A.aoe){
+  if(e.tier===2&&!(P.cast>0)&&G.t>(e.gbT||0)&&(e.st==='walk'||e.st==='wind'||e.st==='cool')&&pf[0]*ef[0]+pf[1]*ef[1]<-.3&&A.dmg<50&&!A.aoe){
     if(stage>=3||P.atk===4||A.kick){e.gbT=G.t+4;e.st='stun';e.stT=1.3;e.bang.visible=false;e.kx=pf[0]*2;e.kz=pf[1]*2;spark(e.x-pf[0]*.4,1.2,e.z-pf[1]*.4,14,0xbfd4ff,6);ftext(e.x,2.5,e.z,'방패 깨짐!','crit');sfx.hit(true);G.hitstop=Math.max(G.hitstop,.08);G.shake=Math.max(G.shake,.12)}
     else{e.kx=pf[0]*1.2;e.kz=pf[1]*1.2;spark(e.x-pf[0]*.4,1.2,e.z-pf[1]*.4,6,0xbfd4ff,4);ftext(e.x,2.5,e.z,'방패에 막힘','sys');sfx.block()}
     e.awake=true;return}
