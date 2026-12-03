@@ -761,7 +761,8 @@ function xpNeed(level){
 const KI_MAX=200,KI_SKILLS=[["tGB","guardBreak",30],["tES","escape",50],["tS","sp",120]];
 function kiSkillName(key){return ({guardBreak:PCH==="j"?"발도술":"헛점찌르기",escape:PCH==="j"?"일도양단":"음파밀치기",sp:PCH==="j"?"휠윈드":"단소 불기"})[key]}
 function areaBase(fin){return PCH==="j"?(fin?26:9):(fin?46:18)}
-function addKi(n){P.ki=Math.min(KI_MAX,(P.ki||0)+n*(G.duelMode?.14:.5)*(1+LVG.ki*P.st.ki)*(1+(P.S.ki||0))*(1+.15*SKL('s2')))}
+function kiMax(){return KI_MAX+2*(P.st?.ki|0)}
+function addKi(n){P.ki=Math.min(kiMax(),(P.ki||0)+n*(G.duelMode?.14:.5)*(1+LVG.ki*P.st.ki)*(1+(P.S.ki||0))*(1+.15*SKL('s2')))}
 const PRK='danso3d-prog',LOC_KEYS=['loc','locH','locD','locDJ','locHD','locHJ'];
 function locRecords(o){return Object.fromEntries(LOC_KEYS.map(k=>[k,o[k]&&typeof o[k]==='object'?o[k]:null]))}
 let PR={d:null,j:null};try{const o=JSON.parse(localStorage.getItem(PRK)||'null');if(o&&typeof o==='object')PR={d:o.d||null,j:o.j||null,seen:Array.isArray(o.seen)?o.seen.slice(0,200):[],al:Array.isArray(o.al)?[o.al[0]?1:0,o.al[1]?1:0]:[0,0],a1g:o.a1g?1:0,...locRecords(o),rs:+o.rs||0}}catch(e){}
@@ -800,7 +801,7 @@ function kiSkillGuide(){
     escape:'주변 적에게 피해를 주고 밀어냅니다. 사용 직후 잠시 무적이 됩니다.',
     sp:PCH==='j'?'이동하며 주변 적을 여러 번 베는 광역 공격입니다.':'주변에 음파를 퍼뜨리는 광역 공격입니다.'
   };
-  let h='<h3>기강 기술 <small>기강 최대 '+KI_MAX+' · 1:1 대결에서는 광역기만 사용 가능</small></h3><div class="dtw"><table class="dt"><tr><th>기술</th><th>키</th><th>기강</th><th>효과</th></tr>';
+  let h='<h3>기강 기술 <small>기강 최대 '+kiMax()+' · 1:1 대결에서는 광역기만 사용 가능</small></h3><div class="dtw"><table class="dt"><tr><th>기술</th><th>키</th><th>기강</th><th>효과</th></tr>';
   for(const [,key,cost] of KI_SKILLS)h+='<tr><td>'+kiSkillName(key)+'</td><td>'+bindings[key]+'</td><td>'+cost+'</td><td>'+effects[key]+'</td></tr>';
   return h+'</table></div>';
 }
@@ -835,7 +836,7 @@ function drawStatTab(){const S=P.S||{},st=P.st;let h='<h3>능력치 <small>Lv.'+
     ['방어력',R(HB.def+(S.lvDef||0)+3*st.def),R(100+(S.def||0)),'맷집 1포인트마다 방어력 +3'],
     ['민첩성',R(HB.agi+(S.lvAgi||0)+2*st.agi),R(HB.agi+(S.agi||0)),'이동 속도와 공격 속도에 영향을 줍니다.'],
     ['체력',HB.hp+LVG.hp*st.vit,P.max,'체력 1포인트마다 최대 체력 +'+LVG.hp+''],
-    ['기강',st.ki,st.ki,'기강 1포인트마다 충전 +3% · 광역 기술 피해 +4%']
+    ['기강',st.ki,st.ki,'기강 1포인트마다 최대 기강 +2 · 충전 +3% · 광역 기술 피해 +4%']
   ];
   for(const [n,v,f,d] of rows){const g=f-v;h+='<div class="sr"><div><b>'+n+' <em>'+v+'</em>'+(g>0?' <i class="gp">+'+g+'</i> <i class="fv">= '+f+'</i>':'')+'</b><span>'+d+(g>0?' · <i class="gp">초록 숫자</i>는 장비로 오른 몫':'')+'</span></div></div>'}
   {const b=P.bf||{},bl=Object.keys(b).filter(k=>b[k]);if(bl.length)h+='<div class="sr"><div><b>능력치 아이템 <em>영구 적용</em></b><span>'+bl.map(k=>BUFF[k].e+' '+BUFF[k].n+' ×'+b[k]+' · '+bfDesc(BUFF[k].f,b[k])).join('<br>')+'</span></div></div>'}const ex=[];if(S.parry)ex.push('패링 판정 +'+S.parry.toFixed(2)+'초');if(S.pstun)ex.push('패링 기절 +'+S.pstun.toFixed(1)+'초');if(S.crit)ex.push('치명타 확률 '+pct(S.crit));if(S.critM)ex.push('치명타 피해 x'+S.critM.toFixed(2));if(S.bullet)ex.push('총알·폭발 피해 -'+pct(S.bullet));if(S.noto)ex.push('악명 증가 -'+pct(S.noto));if(S.score)ex.push('점수 +'+pct(S.score));if(S.firm)ex.push('밀려나는 거리 -'+pct(1-S.firm));
@@ -1345,7 +1346,7 @@ const ITEMS={
   drink:{e:'🥤',n:'체력 음료',l:'체',c:0x3fd07a,d:'최대 체력의 20% 회복',wk:24,use(){if(P.hp>=P.max){ftext(P.x,2.1,P.z,'체력이 가득해요','sys');return false}const n=Math.round(P.max*.2);P.hp=Math.min(P.max,P.hp+n);ftext(P.x,2.1,P.z,'+'+n+' 체력','sys')}},
   kimbap:{e:'🍙',n:'김밥',l:'김',c:0x2a3a2e,d:'최대 체력의 40% 회복',wk:12,use(){if(P.hp>=P.max){ftext(P.x,2.1,P.z,'체력이 가득해요','sys');return false}const n=Math.round(P.max*.4);P.hp=Math.min(P.max,P.hp+n);ftext(P.x,2.1,P.z,'+'+n+' 체력','sys')}},
   power:{e:'⚡',n:'파워 음료',l:'파',c:0xffd23a,d:'10초간 공격력 1.5배',wk:14,use(){P.pow=10;ftext(P.x,2.1,P.z,'파워 업! 공격력 1.5배','crit')}},
-  ki:{e:'💧',n:'기강 음료',l:'기',c:0x4aa8ff,d:'기강 최대 50 회복 (전체 게이지의 1/4)',wk:12,use(){const restored=Math.min(50,KI_MAX-P.ki);if(restored<=0){ftext(P.x,2.1,P.z,'기강이 가득해요','sys');return false}P.ki+=restored;ftext(P.x,2.1,P.z,'기강 +'+Math.ceil(restored),'sys')}},
+  ki:{e:'💧',n:'기강 음료',l:'기',c:0x4aa8ff,d:'기강 최대 50 회복',wk:12,use(){const restored=Math.min(50,kiMax()-P.ki);if(restored<=0){ftext(P.x,2.1,P.z,'기강이 가득해요','sys');return false}P.ki+=restored;ftext(P.x,2.1,P.z,'기강 +'+Math.ceil(restored),'sys')}},
   speed:{e:'👟',n:'스피드 음료',l:'속',c:0xff8a3a,d:'20초간 이동 속도 1.4배',wk:8,use(){P.spdT=20;ftext(P.x,2.1,P.z,'스피드 업!','crit')}},
   shield:{e:'🍬',n:'무적 사탕',l:'무',c:0xf2f2ff,d:'6초간 무적',wk:5,use(){P.shield=6;ftext(P.x,2.1,P.z,'6초간 무적!','crit')}},
   ext:{e:'🧯',n:'소화기',l:'소',c:0xd9302c,d:'주변 5.5m 빌런 전원 3초 기절',wk:7,use(){dust(P.x,P.z,16);ringFx(P.x,1,P.z,0xffffff,3);for(const e of enemies)if(e.st!=='dead'&&Math.hypot(e.x-P.x,e.z-P.z)<5.5){e.st='stun';e.stT=3;e.slam=false;e.bang.visible=false;dust(e.x,e.z,4)}ftext(P.x,2.1,P.z,'소화기 분사!','crit');G.shake=.1}},
@@ -2115,7 +2116,7 @@ function tick(raw){
   G.shake=Math.max(0,G.shake-raw*.7);const sh=G.shake;
   cam.position.set(camPos.x+rnd(-sh,sh),camPos.y+rnd(-sh,sh)*.6,camPos.z+rnd(-sh,sh));cam.lookAt(camTgt);
   sun.position.set(P.x+3,9,P.z+4);sun.target.position.set(P.x,0,P.z);rim.position.set(P.x-4,3,P.z-5);rim.target.position.set(P.x,1,P.z);
-  if((G.fc=(G.fc|0)+1)%5===0){drawMap();{const bs=G.duelMode&&O?O:G.state==='play'?enemies.find(e=>e.boss&&e.awake&&e.st!=='dead'):null,bb=$('boss');bb.hidden=!bs;if(bs){$('bh').style.width=clamp(bs.hp/bs.max*100,0,100)+'%';const nm=(bs.mid?'중간 보스 · ':'')+bs.look.name+(bs.boss&&G.bn>1?'  Lv.'+G.bn:'');if($('bn').textContent!==nm)$('bn').textContent=nm}}{const kv=P.ki||0;$('ki').style.width=kv/KI_MAX*100+'%';$('ki').parentNode.classList.toggle('full',kv>=KI_SKILLS[2][2]);for(const [id,key,cost] of KI_SKILLS){const b=$(id),unlocked=kiUnlocked(key),ready=unlocked&&kv>=cost&&!(P.kiCd>0)&&!(P.cast>0)&&(!G.duelMode||key==='sp');const label=kiSkillName(key)+(unlocked?' '+cost:' [Lv.'+KI_UNLOCK[key][1]+']');if(b.textContent!==label)b.textContent=label;b.classList.toggle('on',ready);b.disabled=!ready}const ks=Math.floor(kv)+' / '+KI_MAX;if($('kis').textContent!==ks)$('kis').textContent=ks}{const nv=G.noto||0,stars=notoStars(nv),lo=NOTO_THRESHOLDS[stars],hi=NOTO_THRESHOLDS[stars+1];$('no').style.width=(stars===3?100:(nv-lo)/(hi-lo)*100)+'%';const st='★'.repeat(stars);if($('nos').textContent!==st)$('nos').textContent=st}let h='';if(G.state==='play'){if(P.carry)h='공격 버튼으로 던지기';else if(G.zone==='plat'&&props.some(p=>p.type==='bin'&&!p.dead&&Math.hypot(p.x-P.x,p.z-P.z)<1.5))h='F 키 또는 [집기] 버튼으로 쓰레기통 집기'}const he=$('hint');if(he.textContent!==h)he.textContent=h}
+  if((G.fc=(G.fc|0)+1)%5===0){drawMap();{const bs=G.duelMode&&O?O:G.state==='play'?enemies.find(e=>e.boss&&e.awake&&e.st!=='dead'):null,bb=$('boss');bb.hidden=!bs;if(bs){$('bh').style.width=clamp(bs.hp/bs.max*100,0,100)+'%';const nm=(bs.mid?'중간 보스 · ':'')+bs.look.name+(bs.boss&&G.bn>1?'  Lv.'+G.bn:'');if($('bn').textContent!==nm)$('bn').textContent=nm}}{const kv=P.ki||0,maxKi=kiMax();$('ki').style.width=kv/maxKi*100+'%';$('ki').parentNode.classList.toggle('full',kv>=KI_SKILLS[2][2]);for(const [id,key,cost] of KI_SKILLS){const b=$(id),unlocked=kiUnlocked(key),ready=unlocked&&kv>=cost&&!(P.kiCd>0)&&!(P.cast>0)&&(!G.duelMode||key==='sp');const label=kiSkillName(key)+(unlocked?' '+cost:' [Lv.'+KI_UNLOCK[key][1]+']');if(b.textContent!==label)b.textContent=label;b.classList.toggle('on',ready);b.disabled=!ready}const ks=Math.floor(kv)+' / '+maxKi;if($('kis').textContent!==ks)$('kis').textContent=ks}{const nv=G.noto||0,stars=notoStars(nv),lo=NOTO_THRESHOLDS[stars],hi=NOTO_THRESHOLDS[stars+1];$('no').style.width=(stars===3?100:(nv-lo)/(hi-lo)*100)+'%';const st='★'.repeat(stars);if($('nos').textContent!==st)$('nos').textContent=st}let h='';if(G.state==='play'){if(P.carry)h='공격 버튼으로 던지기';else if(G.zone==='plat'&&props.some(p=>p.type==='bin'&&!p.dead&&Math.hypot(p.x-P.x,p.z-P.z)<1.5))h='F 키 또는 [집기] 버튼으로 쓰레기통 집기'}const he=$('hint');if(he.textContent!==h)he.textContent=h}
   renderer.render(scene,cam);
 }
 for(let i=0;i<4;i++)mkEnemy(i%2?'brawler':'zombie',8+i*1.6,rnd(-2,2));
