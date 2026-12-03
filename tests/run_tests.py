@@ -25,6 +25,7 @@ PRE = TIPS + """const g=__g,P=g.P,G=g.G;const run=n=>{for(let i=0;i<n;i++)g.tick
 const kd=c=>window.dispatchEvent(new KeyboardEvent('keydown',{code:c})),ku=c=>window.dispatchEvent(new KeyboardEvent('keyup',{code:c}));
 const tap=c=>{kd(c);g.tick(1/60);ku(c)};const idx=f=>g.LOOKS.findIndex(f);
 const start=()=>{G.pick='d';g.newGame();G.state='play';run(20);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(100);G.ptr=null;G.phase='fight';G.arrFn=null;for(const q of g.props)if(q.type==='bin')q.x=999};
+const unlockGuard=()=>{P.lv=2;P.sk={...P.sk,uk1:1}};
 const boss=bk=>{const e=g.mkBoss(idx(l=>l.bk===bk),21.1,0);e.hp=e.max=2000;e.awake=true;e.intro=0;e.cd=99;e.ubT=99;e.said=1;e.bip=0;e.tkT=99;e.ang=-Math.PI/2;return e};
 const face=e=>{e.x=21.1;e.z=0;P.x=20;P.z=0;P.ang=Math.PI/2;P.vx=P.vz=0};"""
 
@@ -58,7 +59,7 @@ async def t_gear(pg, reload):
 @test('guard')
 async def t_guard(pg):
     # 보스가 막는 동안 데미지 0, 3번째 막힌 타격에 반격, 기강 가드 파괴로 가드 해제와 피해 확인
-    r = await ev(pg, """start();P.hp=P.max;const e=boss('lady');g.gdStart(e);const o=[e.st];
+    r = await ev(pg, """start();unlockGuard();P.hp=P.max;const e=boss('lady');g.gdStart(e);const o=[e.st];
       for(let i=0;i<2;i++){e.gdT=99;face(e);tap('KeyJ');run(30);P.atk=0;run(10);o.push(e.st+':'+e.gh+':'+(2000-e.hp))}
       const e2=boss('umb');e.hp=0;e.st='dead';g.gdStart(e2);e2.gdT=99;face(e2);run(70);face(e2);P.ki=30;tap('KeyT');run(30);o.push(e2.st==='stun'&&e2.hp<2000&&P.ki===0);
       run(70);const e3=boss('flora');e2.hp=0;e2.st='dead';g.gdStart(e3);for(let i=0;i<3;i++){e3.gdT=99;face(e3);tap('KeyJ');run(30);P.atk=0;run(10)}o.push('3rd:'+e3.st);return o""")
@@ -67,7 +68,7 @@ async def t_guard(pg):
 
 @test('guard_break_interrupt')
 async def t_guard_break_interrupt(pg):
-    r = await ev(pg, """start();const e=g.mkBoss(1,21,0);e.hp=e.max=500;e.awake=true;e.st='wind';e.stT=3;e.atkKind='smash';face(e);e.ang=-Math.PI/2;P.ki=30;tap('KeyC');const removed=e.st==='wind'&&P.ki===30;tap('KeyT');return [removed,e.st,e.hp,P.ki]""")
+    r = await ev(pg, """start();unlockGuard();const e=g.mkBoss(1,21,0);e.hp=e.max=500;e.awake=true;e.st='wind';e.stT=3;e.atkKind='smash';face(e);e.ang=-Math.PI/2;P.ki=30;tap('KeyC');const removed=e.st==='wind'&&P.ki===30;tap('KeyT');return [removed,e.st,e.hp,P.ki]""")
     return r[0] and r[1]=='stun' and r[2]<500 and r[3]==0, r
 
 @test('difficulty')
@@ -80,15 +81,26 @@ async def t_diff(pg):
 
 @test('drop_caps')
 async def t_drop(pg):
-    # 전설(4)은 회장전(G.finalOn) 이후에만
-    r = await ev(pg, """start();const mx=()=>{let m=0;for(let i=0;i<4000;i++)for(const s of['n','v','m','b'])m=Math.max(m,g.rollG(s,s==='b'?1:0).g);return m};
-      const o={};for(const bn of[0,2,4]){G.bn=bn;G.finalOn=false;o['bn'+bn]=mx()}G.finalOn=true;o.final=mx();G.finalOn=false;const random=Math.random;Math.random=()=>.999;G.bn=2;o.early=[g.rollG('n').g,g.rollG('m').g];G.bn=3;o.floraMid=g.rollG('m').g;o.flora=g.rollG('b',1,'flora').g;G.bn=4;o.cultMid=g.rollG('m').g;Math.random=random;o.table=g.dropHtml().includes('table');return o""")
-    ok = r['bn0'] <= 2 and r['bn4'] <= 3 and r['final'] == 4 and r['early'] == [2, 2] and r['floraMid'] == 2 and r['cultMid'] == 3 and r['flora'] == 3 and r['table']
-    return ok, r
+    r = await ev(pg, """start();const random=Math.random;Math.random=()=>.999;
+      const grade=(src,boss)=>g.rollG(src,0,boss).g;
+      G.wave=3;const early=[grade('n'),grade('m'),grade('b','umb')];
+      G.wave=4;const bubble=[grade('m'),grade('b','lady')];
+      G.inf=true;const endless=[grade('m'),grade('b','flora')];
+      Math.random=random;return [early,bubble,endless,g.dropHtml().includes('table')]""")
+    return r == [[2, 2, 2], [3, 3], [3, 3], True], r
+
+@test('ki_capacity')
+async def t_ki_capacity(pg):
+    r = await ev(pg, """start();G.ptr=null;G.phase='fight';const cap=()=>{
+      g.tick(1/60);g.tick(1/60);g.tick(1/60);g.tick(1/60);g.tick(1/60);
+      return +document.getElementById('kis').textContent.split('/')[1]};
+      const d0=cap();P.st.ki=2;const d2=cap();g.setChar('j');P.st.ki=0;const j0=cap();
+      P.st.ki=3;return [d0,d2,j0,cap()]""")
+    return r == [100, 120, 100, 128], r
 
 @test('save_resume')
 async def t_save(pg, reload):
-    await ev(pg, "localStorage.setItem('danso3d-prog',JSON.stringify({d:null,j:null,seen:[],al:[0,0],locD:{w:3,bn:2,mx:3,rd:0,fd:0,c:1,t:Date.now(),sc:100},locDJ:{w:2,bn:1,mx:2,t:Date.now()}}));localStorage.setItem('danso3d-mode','e');localStorage.setItem('danso3d-char','d');return 1")
+    await ev(pg, "localStorage.setItem('danso3d-prog',JSON.stringify({d:null,j:null,seen:[],al:[0,0],locD:{route:2,w:3,bn:2,mx:3,rd:0,fd:0,c:1,t:Date.now(),sc:100},locDJ:{w:2,bn:1,mx:2,t:Date.now()}}));localStorage.setItem('danso3d-mode','e');localStorage.setItem('danso3d-char','d');return 1")
     pg2 = await reload()
     t = await pg2.evaluate("document.getElementById('ovs').textContent")
     await pg2.evaluate("document.getElementById('ov').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
@@ -100,10 +112,12 @@ async def t_save(pg, reload):
 
 @test('ally_persist')
 async def t_ally(pg, reload):
-    a = await ev(pg, """start();G.wave=2;G.bn=1;g.setZone('plat');g.spawnWave();const AL=g.allies;const st0=AL[0]&&AL[0].st;if(AL[0]&&AL[0].st==='captive')g.allyJoin(AL[0]);return [st0,AL[0]&&AL[0].st]""")
+    a = await ev(pg, """start();G.wave=3;G.bn=2;g.setZone('plat');g.spawnWave();const AL=g.allies;const st0=AL[0]&&AL[0].st;if(AL[0]&&AL[0].st==='captive')g.allyJoin(AL[0]);return [st0,AL[0]&&AL[0].st]""")
     pg2 = await reload()
-    b = await ev(pg2, "start();return g.allies[0]&&g.allies[0].st")
-    return a == ['captive', 'free'] and b == 'free', [a, b]
+    b = await ev(pg2, "const key='danso3d-prog',saved=JSON.parse(localStorage.getItem(key));saved.locD={route:2,w:4,bn:3,mx:4,t:Date.now()};localStorage.setItem(key,JSON.stringify(saved));return saved.al[0]")
+    pg3 = await reload()
+    c = await ev(pg3, "G.pick='d';G.resume=true;g.newGame();return g.allies[0]&&g.allies[0].st")
+    return a == ['captive', 'free'] and b == 1 and c == 'free', [a, b, c]
 
 @test('equip_toggle')
 async def t_eq(pg):

@@ -753,10 +753,10 @@ function xpNeed(level){
   const completed=level-1, scaling=Math.max(0,level-3);
   return 60+40*completed+4*completed*completed+12*scaling+4*scaling*scaling;
 }
-const KI_MAX=200,KI_SKILLS=[["tGB","guardBreak",30],["tES","escape",50],["tS","sp",120]];
+const KI_MAX=100,KI_SKILLS=[["tGB","guardBreak",30],["tES","escape",50],["tS","sp",120]];
 function kiSkillName(key){return ({guardBreak:PCH==="j"?"발도술":"헛점찌르기",escape:PCH==="j"?"일도양단":"음파밀치기",sp:PCH==="j"?"휠윈드":"단소 불기"})[key]}
 function areaBase(fin){return PCH==="j"?(fin?26:9):(fin?46:18)}
-function kiMax(){return KI_MAX+2*(P.st?.ki|0)}
+function kiMax(){return Math.round(KI_MAX*(1+LVG.hp/HB.hp*(P.st?.ki|0)))}
 function addKi(n){P.ki=Math.min(kiMax(),(P.ki||0)+n*(G.duelMode?.14:.5)*(1+LVG.ki*P.st.ki)*(1+(P.S.ki||0))*(1+.15*SKL('s2')))}
 const PRK='danso3d-prog',LOC_KEYS=['loc','locH','locD','locDJ','locHD','locHJ'];
 function locRecords(o){return Object.fromEntries(LOC_KEYS.map(k=>[k,o[k]&&typeof o[k]==='object'?o[k]:null]))}
@@ -831,7 +831,7 @@ function drawStatTab(){const S=P.S||{},st=P.st;let h='<h3>능력치 <small>Lv.'+
     ['방어력',R(HB.def+(S.lvDef||0)+3*st.def),R(100+(S.def||0)),'맷집 1포인트마다 방어력 +3'],
     ['민첩성',R(HB.agi+(S.lvAgi||0)+2*st.agi),R(HB.agi+(S.agi||0)),'이동 속도와 공격 속도에 영향을 줍니다.'],
     ['체력',HB.hp+LVG.hp*st.vit,P.max,'체력 1포인트마다 최대 체력 +'+LVG.hp+''],
-    ['기강',st.ki,st.ki,'기강 1포인트마다 최대 기강 +2 · 충전 +3% · 광역 기술 피해 +4%']
+    ['기강',st.ki,kiMax(),'기강 1포인트마다 기본 최대 기강의 '+(100*LVG.hp/HB.hp).toFixed(1).replace(/\.0$/,'')+'% 증가 · 충전 +3% · 광역 기술 피해 +4%']
   ];
   for(const [n,v,f,d] of rows){const g=f-v;h+='<div class="sr"><div><b>'+n+' <em>'+v+'</em>'+(g>0?' <i class="gp">+'+g+'</i> <i class="fv">= '+f+'</i>':'')+'</b><span>'+d+(g>0?' · <i class="gp">초록 숫자</i>는 장비로 오른 몫':'')+'</span></div></div>'}
   {const b=P.bf||{},bl=Object.keys(b).filter(k=>b[k]);if(bl.length)h+='<div class="sr"><div><b>능력치 아이템 <em>영구 적용</em></b><span>'+bl.map(k=>BUFF[k].e+' '+BUFF[k].n+' ×'+b[k]+' · '+bfDesc(BUFF[k].f,b[k])).join('<br>')+'</span></div></div>'}const ex=[];if(S.parry)ex.push('패링 판정 +'+S.parry.toFixed(2)+'초');if(S.pstun)ex.push('패링 기절 +'+S.pstun.toFixed(1)+'초');if(S.crit)ex.push('치명타 확률 '+pct(S.crit));if(S.critM)ex.push('치명타 피해 x'+S.critM.toFixed(2));if(S.bullet)ex.push('총알·폭발 피해 -'+pct(S.bullet));if(S.noto)ex.push('악명 증가 -'+pct(S.noto));if(S.score)ex.push('점수 +'+pct(S.score));if(S.firm)ex.push('밀려나는 거리 -'+pct(1-S.firm));
