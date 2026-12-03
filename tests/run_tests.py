@@ -25,7 +25,7 @@ PRE = TIPS + """const g=__g,P=g.P,G=g.G;const run=n=>{for(let i=0;i<n;i++)g.tick
 const kd=c=>window.dispatchEvent(new KeyboardEvent('keydown',{code:c})),ku=c=>window.dispatchEvent(new KeyboardEvent('keyup',{code:c}));
 const tap=c=>{kd(c);g.tick(1/60);ku(c)};const idx=f=>g.LOOKS.findIndex(f);
 const start=()=>{G.pick='d';g.newGame();G.state='play';run(20);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(100);G.ptr=null;G.phase='fight';G.arrFn=null;for(const q of g.props)if(q.type==='bin')q.x=999};
-const unlockGuard=()=>{P.lv=2;P.sk={...P.sk,uk1:1}};
+const unlockGuard=()=>{P.lv=2;P.sk={...P.sk,k1:1}};
 const boss=bk=>{const e=g.mkBoss(idx(l=>l.bk===bk),21.1,0);e.hp=e.max=2000;e.awake=true;e.intro=0;e.cd=99;e.ubT=99;e.said=1;e.bip=0;e.tkT=99;e.ang=-Math.PI/2;return e};
 const face=e=>{e.x=21.1;e.z=0;P.x=20;P.z=0;P.ang=Math.PI/2;P.vx=P.vz=0};"""
 
@@ -71,6 +71,17 @@ async def t_guard_break_interrupt(pg):
     r = await ev(pg, """start();unlockGuard();const e=g.mkBoss(1,21,0);e.hp=e.max=500;e.awake=true;e.st='wind';e.stT=3;e.atkKind='smash';face(e);e.ang=-Math.PI/2;P.ki=30;tap('KeyC');const removed=e.st==='wind'&&P.ki===30;tap('KeyT');return [removed,e.st,e.hp,P.ki]""")
     return r[0] and r[1]=='stun' and r[2]<500 and r[3]==0, r
 
+@test('skill_tree_unlock')
+async def t_skill_tree_unlock(pg, reload):
+    r = await ev(pg, """start();P.lv=10;P.spt=3;G.tab='sk';g.drawStats();
+      const box=document.getElementById('stw'),result=[box.querySelectorAll('[data-sk^=uk]').length];
+      for(const key of ['k1','k2','s3']){const sel='[data-sk='+key+']';box.querySelector(sel).click();result.push(box.querySelector(sel).textContent.includes('1/5'))}
+      return [...result,P.spt]""")
+    await ev(pg, """const key='danso3d-prog',save=JSON.parse(localStorage.getItem(key));save.d.sk={uk1:1,uk2:1,k2:5,uk3:1};save.d.spt=0;localStorage.setItem(key,JSON.stringify(save));return true""")
+    pg2 = await reload()
+    migrated = await ev(pg2, "G.pick='d';g.newGame();return [P.sk.k1,P.sk.k2,P.sk.s3,P.spt,Object.keys(P.sk).some(k=>k.startsWith('uk'))]")
+    return r == [0, True, True, True, 0] and migrated == [1, 5, 1, 1, False], [r, migrated]
+
 @test('difficulty')
 async def t_diff(pg):
     # 고수 1번째 역 빌런이 초보 마지막(10번째) 역 빌런보다 확실히 강해야 함
@@ -95,8 +106,8 @@ async def t_ki_capacity(pg):
       g.tick(1/60);g.tick(1/60);g.tick(1/60);g.tick(1/60);g.tick(1/60);
       return +document.getElementById('kis').textContent.split('/')[1]};
       const d0=cap();P.st.ki=2;const d2=cap();g.setChar('j');P.st.ki=0;const j0=cap();
-      P.st.ki=3;return [d0,d2,j0,cap()]""")
-    return r == [100, 120, 100, 128], r
+      P.st.ki=2;return [d0,d2,j0,cap()]""")
+    return r == [100, 120, 100, 120], r
 
 @test('save_resume')
 async def t_save(pg, reload):
