@@ -1900,7 +1900,7 @@ function updPlayer(dt){tipTick(dt);
   else if(P.atk>0&&P.atk!==5){const v=P.atk===4?(P.atkE<.16?8.5:.6):P.atkE<AT[P.atk].h?2.6:.3+2.3*Math.exp(-(P.atkE-AT[P.atk].h)*18);P.vx=pf[0]*v;P.vz=pf[1]*v}
   else if(P.hurtT>0||P.dead){const k=Math.pow(.02,dt);P.vx*=k;P.vz*=k}
   else if(P.guard){const k=Math.pow(.001,dt);P.vx*=k;P.vz*=k}
-  else{const sv=(P.spdT>0?5.9:4.2)*(1+(P.S.spd||0))*(P.slowT>0?.5:1);if(P.slipT>0){P.vx+=(mx*sv*1.3-P.vx)*.04;P.vz+=(mz*sv*1.3-P.vz)*.04}else{P.vx=mx*sv;P.vz=mz*sv}if(mang!==null)P.ang=angTo(P.ang,mang,1-Math.exp(-14*dt))}
+  else{const sv=(P.spdT>0?5:3.6)*(1+(P.S.spd||0))*(P.slowT>0?.5:1);if(P.slipT>0){P.vx+=(mx*sv*1.3-P.vx)*.04;P.vz+=(mz*sv*1.3-P.vz)*.04}else{P.vx=mx*sv;P.vz=mz*sv}if(mang!==null)P.ang=angTo(P.ang,mang,1-Math.exp(-14*dt))}
   P.x+=P.vx*dt;P.z+=P.vz*dt;
   if(!P.onG){P.vy-=19*dt;P.y+=P.vy*dt;if(P.y<=0){P.y=0;P.vy=0;P.onG=true;P.airAtk=false;if(!P.dead)dust(P.x,P.z,3)}}
   if(P.dashT<=0&&!P.dead)for(const e of enemies){if(e.st==='dead'||e.st==='down'||e.st==='strike'||abs(e.y-P.y)>.9)continue;const dx=P.x-e.x,dz=P.z-e.z,d=Math.hypot(dx,dz);if(d<.5&&d>1e-4){P.x=e.x+dx/d*.5;P.z=e.z+dz/d*.5}}
