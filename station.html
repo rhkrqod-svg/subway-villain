@@ -825,9 +825,9 @@ $('note').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefaul
 
 function enemyXp(e){
   if(e.sheriff||G.duelMode)return 0;
-  const stage=Math.max(0,(G.wave|0)-1),bossTier={rival:180,umb:240,cult:240,flora:310,lady:400,chair:550};
-  const base=e.robo?750:e.boss?(bossTier[e.look.bk]||180)+stage*6:e.mid?55+stage*4:10+Math.min(stage,20);
-  return Math.round(base*(G.mode==='h'?1.5:1));
+  /* XP follows enemy max HP (which already includes station, mode and infinite-mode scaling) */
+  if(e.robo)return 750;
+  return Math.max(1,Math.round((e.max||0)*(e.boss?.4:e.mid?.2:.15)));
 }
 function addXp(n,allowDead=false){if(P.dead&&!allowDead)return;P.xp+=n;let up=0;while(P.lv<50&&P.xp>=xpNeed(P.lv)){P.xp-=xpNeed(P.lv);P.lv++;P.pts+=5;P.spt=(P.spt|0)+1;up=P.lv;recalc();if(P.dead)P.hp=0;else P.hp=Math.min(P.max,P.hp+Math.round(P.max*.3));ftext(P.x,2.6,P.z,'레벨업! Lv.'+P.lv+' · 포인트 +5','crit');ringFx(P.x,1.1,P.z,0xffd166,2.4);sfx.chime()}if(P.lv>=50)P.xp=Math.min(P.xp,xpNeed(50));if(up)lvUnlock(up);drawLv();progSave()}
 function drawLv(){$('lvt').textContent=(DU.on?'':G.mode==='h'?'🔥고수 · ':'🐣초보 · ')+'Lv.'+P.lv+' ('+Math.floor(P.xp)+'/'+xpNeed(P.lv)+')'+bfStr();const b=$('stb');const pn=(P.pts|0)+(P.spt|0);b.textContent=pn>0?'능력치 +'+pn:'능력치';b.classList.toggle('on',pn>0)}
