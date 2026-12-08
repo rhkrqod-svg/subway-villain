@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="build" content="20261208h">
+<meta charset="utf-8"><meta name="build" content="20261208i">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overscroll-behavior:none}</style>
 <style>html{color-scheme:dark}body{margin:0;background:#050807}[hidden]{display:none!important}</style>
-<script>(function(){var cur="20261208h";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
+<script>(function(){var cur="20261208i";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
 (function(){try{var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h)}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}}catch(e){}})()</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="지하철 히어로">
@@ -628,6 +628,7 @@ function mkEnemy(kind,x,z,look){
   if(e.mid&&HD&&(G.zone==='train'||G.wave>1))e.dm=Math.min(e.dm,3.1+.2*Math.min(4,G.wave-1));
   if(e.boss&&!L.sheriff&&!DU.on){e.hp=e.max=Math.round(e.max*1.2);e.dm*=1.1}
   if(L.bk==='mask'&&e.boss&&!DU.on){e.hp=e.max=Math.round(e.max*1.7);e.dm*=1.12;e.spd=5.6;e.tpT=4;e.subN=5;e.subHits=0}
+  if(!e.boss&&!L.sheriff&&!G.inf&&!DU.on&&kind!=='npc'){const x=Math.max(0,wv-2);e.hp=e.max=Math.round(e.max*(1+.07*x+.002*x*x));e.dm*=1+.045*x+.001*x*x}
   if(G.inf&&!L.sheriff&&!DU.on){const k=1+.12*Math.floor((G.infT||0)/60);e.hp=e.max=Math.round(e.max*k);e.dm*=k}
   collide(e,.3);rig.root.position.set(e.x,0,e.z);rig.root.rotation.y=e.ang;enemies.push(e);return e;
 }
@@ -1667,7 +1668,7 @@ function loginUI(){const k=$('klog');if(!k)return;if(!PUB){k.hidden=true;return}
   if(sbUser){$('klt').innerHTML='카카오 로그인: <b></b> · 장비와 강화가 계정에 저장돼요';$('klt').querySelector('b').textContent=kName();$('klb').textContent='로그아웃';$('klb').className='out'}
   else{$('klt').innerHTML=over&&n>0?'모은 장비 <b>'+n+'개</b>와 강화, 이대로 사라지게 둘 건가요?<br>카카오 로그인하면 <b>랭킹 등록</b>과 <b>장비 유지</b>가 돼요.':'카카오 로그인하면 <b>랭킹 등록</b>과 <b>장비 유지</b>가 돼요';$('klb').textContent='카카오로 로그인';$('klb').className=''}}
 function recalc(){rebuildHero();gearSave();const S={sp:0,firm:0,sonic:0};for(const k in SN)S[k]=0;for(const k in P.eq){const g=P.eq[k];if(!g)continue;const b=gB(g);for(const q in SN)S[q]+=gVal(g,q);if(b.sp)S.sp=Math.max(S.sp,spM(g));if(b.firm)S.firm=firmK(g);if(b.crit)S.critM=critM(g);if(b.parry){S.parry=Math.max(S.parry||0,parryW(g));S.pstun=Math.max(S.pstun||0,pstunB(g))}if(g.s==='danso'&&g.lv>=10)S.sonic=1}
-  S.gp={def:S.def*.007,agi:S.agi*.0065,hp:S.hp*.003};S.def=S.agi=S.hp=0;S.bullet=Math.min(.7,S.bullet);S.crit=Math.min(.4,S.crit);{const ln=Math.max(0,(P.lv||1)-1);S.lvDef=LVG.def*ln;S.def+=S.lvDef+HB.def-100+3*(P.st.def|0);S.lvAgi=LVG.agi*ln;S.agi+=S.lvAgi+2*(P.st.agi|0);S.def+=(100+S.def)*S.gp.def;S.agi+=(HB.agi+S.agi)*S.gp.agi;S.bf={atk:0,def:0,agi:0,hp:0};for(const k in (P.bf||{})){const f=BUFF[k].f,n=P.bf[k];for(const q in S.bf)S.bf[q]+=(f[q]||0)*n}S.agi+=(HB.agi+S.agi)*S.bf.agi;S.def+=(100+S.def)*S.bf.def;S.atk+=S.bf.atk;const ag=HB.agi-100+S.agi;const moveAgi=S.agi-15.5;S.spd=Math.min(.8,(1+moveAgi*.0042)*(PCH==='d'?1.1:1)-1);S.aspd=Math.min(1.2,ag*.0028)}if(SKL('p1'))S.parry=(S.parry||0)+.01*SKL('p1');P.S=S;
+  S.gp={def:S.def*.007,agi:S.agi*.0065,hp:S.hp*.003};S.def=S.agi=S.hp=0;S.bullet=Math.min(.7,S.bullet);S.crit=Math.min(.4,S.crit);{const ln=Math.max(0,(P.lv||1)-1);S.lvDef=LVG.def*ln;S.def+=S.lvDef+HB.def-100+3*(P.st.def|0);S.lvAgi=LVG.agi*ln;S.agi+=S.lvAgi+2*(P.st.agi|0);S.def+=(100+S.def)*S.gp.def;S.agi+=(HB.agi+S.agi)*S.gp.agi;S.bf={atk:0,def:0,agi:0,hp:0};for(const k in (P.bf||{})){const f=BUFF[k].f,n=P.bf[k];for(const q in S.bf)S.bf[q]+=(f[q]||0)*n}S.agi+=(HB.agi+S.agi)*S.bf.agi;S.def+=(100+S.def)*S.bf.def;S.atk+=S.bf.atk;const ag=HB.agi-100+S.agi;const moveAgi=S.agi-15.5;S.spd=(1+moveAgi*.0042)*(PCH==='d'?1.1:1)-1;S.aspd=Math.min(2,ag*.0028)}if(SKL('p1'))S.parry=(S.parry||0)+.01*SKL('p1');P.S=S;
   const mx=Math.max(20,Math.round((HB.hp+LVG.hp*P.st.vit)*(1+S.gp.hp)*(1+(S.bf?S.bf.hp:0))*(1+.05*SKL('s1'))));if(mx!==P.max){P.hp=Math.max(1,Math.min(mx,P.hp+(mx-P.max)));P.max=mx}
   const d=P.eq.danso,wm=P.rig.M&&P.rig.M.wood;if(wm&&wm.emissive){const on=d&&d.lv>=7;wm.emissive.setHex(on?GR[d.g].c:0);wm.emissiveIntensity=on?.3+.07*(d.lv-7):1}hud()}
 function gainGear(g){
