@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="build" content="20261208b">
+<meta charset="utf-8"><meta name="build" content="20261208c">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overscroll-behavior:none}</style>
 <style>html{color-scheme:dark}body{margin:0;background:#050807}[hidden]{display:none!important}</style>
-<script>(function(){var cur="20261208b";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
+<script>(function(){var cur="20261208c";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
 (function(){try{var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h)}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}}catch(e){}})()</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="지하철 히어로">
@@ -862,7 +862,7 @@ function drawDexTab(){const K=.25,D=[['일반 빌런',.07,[62,27,8,2.4,.6]],['�
   h+='<h4 class="eqh on">🎲 장비 드롭률 (한 번 처치할 때)</h4><div class="dxt"><table><tr><th></th>'+GR.map(r=>'<th style="color:'+hexs(r.c)+'">'+r.n+'</th>').join('')+'</tr>';
   for(const [n,p,d] of D)h+='<tr><th>'+n+'</th>'+d.map((v,i)=>'<td>'+(v?f(p*v*(i<3?K:1)):'—')+'</td>').join('')+'</tr>';
   h+='</table></div><p class="mt">보스는 장비 1개 확정에 25% 확률로 1개를 더 줘요 (표는 둘을 합친 값). 영웅·전설은 표대로 나오고, 일반·고급·희귀는 드물게만 떨어져요. 가방(30칸)이 가득 차면 새 장비는 자동으로 토큰이 돼요.</p>';
-  h+='<h4 class="eqh">🪙 재료·소모품 드롭</h4><p class="mt">🪙 지하철 토큰: 일반 빌런 3% · 중간 보스 50% · 보스 1~2개 확정 · 장비 분해 일반 1개, 고급 2개, 희귀 4개, 영웅 7개, 전설 12개 + 강화에 쓴 토큰의 약 60% (+5 → +5개, +10 → +17개)<br>🌟 황금 토큰: 보스 10% · 🧧 보호 부적: 보스 15%<br>🧃 소모품: 일반 빌런 1% · 중간 보스 18% · 보스 35% · 미션 보상 15% · 자판기 30%</p>';
+  h+='<h4 class="eqh">🪙 재료·소모품 드롭</h4><p class="mt">🪙 지하철 토큰: 일반 빌런 3% · 중간 보스 50% · 보스 1~2개 확정 · 장비 분해 일반 1개, 고급 2개, 희귀 3개, 영웅 5개, 전설 10개 + 강화에 쓴 토큰의 약 60% (+5 → +5개, +10 → +17개)<br>🌟 황금 토큰: 보스 10% · 🧧 보호 부적: 보스 15%<br>🧃 소모품: 일반 빌런 1% · 중간 보스 18% · 보스 35% · 미션 보상 15% · 자판기 30%</p>';
   let it='<p class="mt">부위를 누르면 장비가 펼쳐져요.</p>';for(const [k,n] of SLOTS){it+='<details class="dxs"><summary class="eqh">'+n+' <small>'+(CT()[k].length-(k==='danso'&&PCH==='d'?1:0))+'종 ▾</small></summary><div class="eqbag">';CT()[k].forEach((b,i)=>{if(k==='danso'&&i===4&&PCH==='d')return;const g={id:0,s:k,b:i,g:Math.min(i,4),lv:0};if(PCH==='j')g.c='j';it+=gRow(g,'')});it+='</div></details>'}
   const i0=h.indexOf('<h4 class="eqh on">🎲');return h.slice(0,i0)+it+h.replace('<h4 class="eqh on">🎲','<h4 class="eqh">🎲').slice(i0)}
 function drawAlTab(){let h='<h3>공익근무요원</h3><p>공익에게는 단소와 장갑만 끼울 수 있어요. 단소를 들면 3단 콤보, 장갑은 공격 속도가 올라가요. 공익도 단소히어로 레벨에 맞춰 강해지고, 장착한 장비는 여기서 바로 강화할 수 있어요.</p>'+matLine()+'<div class="uo"><button type="button" data-opt="gold" class="'+(G.useGold?'on':'')+'">🌟 황금 토큰 '+(G.useGold?'사용 중 (성공률 +15%)':'안 씀')+'</button><button type="button" data-opt="charm" class="'+(G.useCharm?'on':'')+'">🧧 보호 부적 '+(G.useCharm?'사용 중 (파손 1회 방지)':'안 씀')+'</button></div>'+(G.upMsg?'<p class="um">'+G.upMsg+'</p>':'');const lv=P.lv||1;
@@ -1670,7 +1670,7 @@ function gainGear(g){
   recalc();sfx.chime();return true;
 }
 
-function scrN(g){let t=0;for(let i=0;i<(g.lv|0);i++)t+=TOK[i]||1;return [1,2,4,7,12][g.g|0]+Math.ceil(t*.6)}
+function scrN(g){let t=0;for(let i=0;i<(g.lv|0);i++)t+=TOK[i]||1;return [1,2,3,5,10][g.g|0]+Math.ceil(t*.6)}
 
 function findGear(id){for(const k in P.eq)if(P.eq[k]&&P.eq[k].id===id)return[P.eq[k],k];for(let i=0;i<2;i++){const q=(P.aeq||[])[i];if(q)for(const k of['danso','glove'])if(q[k]&&q[k].id===id)return[q[k],'@'+i+':'+k]}const g=P.gear.find(q=>q.id===id);return g?[g,null]:[null,null]}
 function eqGear(id){const i=P.gear.findIndex(q=>q.id===id);if(i<0)return;const g=P.gear[i];P.gear.splice(i,1);if(P.eq[g.s])P.gear.push(P.eq[g.s]);P.eq[g.s]=g;G.upMsg=gName(g)+' 장착!';recalc();sfx.chime()}
