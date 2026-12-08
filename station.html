@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="build" content="20261208f">
+<meta charset="utf-8"><meta name="build" content="20261208h">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overscroll-behavior:none}</style>
 <style>html{color-scheme:dark}body{margin:0;background:#050807}[hidden]{display:none!important}</style>
-<script>(function(){var cur="20261208f";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
+<script>(function(){var cur="20261208h";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
 (function(){try{var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h)}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}}catch(e){}})()</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="지하철 히어로">
@@ -811,7 +811,7 @@ function kiSkillGuide(){
   const bindings={guardBreak:'T',escape:'G',sp:'R',mu:'Q'};
   const effects={
     guardBreak:'정면의 적에게 피해와 기절을 줍니다. 가드와 공격 준비도 끊을 수 있습니다.',
-    escape:'주변 적에게 피해를 주고 밀어냅니다. 사용 직후 잠시 무적이 됩니다.',
+    escape:'주변 적에게 피해를 주고 밀어내며 2초간 기절시킵니다(보스 제외). 사용 직후 잠시 무적이 됩니다.',
     sp:PCH==='j'?'이동하며 주변 적을 여러 번 베는 광역 공격입니다.':'주변에 음파를 퍼뜨리는 광역 공격입니다.',
     mu:PCH==='j'?'Lv.15 스킬 트리에서 활성화 · 시간을 멈추고 가까운 보스(중간 보스 포함) 한 명을 수십 번 베어 두었다가, 검을 거두는 순간 한꺼번에 베어집니다. 막기도 뚫습니다. 피해는 광역기를 다 맞혔을 때의 2.5배.':'Lv.15 스킬 트리에서 활성화 · 시간을 멈추고 가까운 보스(중간 보스 포함) 한 명에게 초고속 연타. 막기도 뚫습니다. 피해는 광역기를 다 맞혔을 때의 2.5배.'
   };
@@ -1667,7 +1667,7 @@ function loginUI(){const k=$('klog');if(!k)return;if(!PUB){k.hidden=true;return}
   if(sbUser){$('klt').innerHTML='카카오 로그인: <b></b> · 장비와 강화가 계정에 저장돼요';$('klt').querySelector('b').textContent=kName();$('klb').textContent='로그아웃';$('klb').className='out'}
   else{$('klt').innerHTML=over&&n>0?'모은 장비 <b>'+n+'개</b>와 강화, 이대로 사라지게 둘 건가요?<br>카카오 로그인하면 <b>랭킹 등록</b>과 <b>장비 유지</b>가 돼요.':'카카오 로그인하면 <b>랭킹 등록</b>과 <b>장비 유지</b>가 돼요';$('klb').textContent='카카오로 로그인';$('klb').className=''}}
 function recalc(){rebuildHero();gearSave();const S={sp:0,firm:0,sonic:0};for(const k in SN)S[k]=0;for(const k in P.eq){const g=P.eq[k];if(!g)continue;const b=gB(g);for(const q in SN)S[q]+=gVal(g,q);if(b.sp)S.sp=Math.max(S.sp,spM(g));if(b.firm)S.firm=firmK(g);if(b.crit)S.critM=critM(g);if(b.parry){S.parry=Math.max(S.parry||0,parryW(g));S.pstun=Math.max(S.pstun||0,pstunB(g))}if(g.s==='danso'&&g.lv>=10)S.sonic=1}
-  S.gp={def:S.def*.007,agi:S.agi*.0065,hp:S.hp*.003};S.def=S.agi=S.hp=0;S.bullet=Math.min(.7,S.bullet);S.crit=Math.min(.4,S.crit);{const ln=Math.max(0,(P.lv||1)-1);S.lvDef=LVG.def*ln;S.def+=S.lvDef+HB.def-100+3*(P.st.def|0);S.lvAgi=LVG.agi*ln;S.agi+=S.lvAgi+2*(P.st.agi|0);S.def+=(100+S.def)*S.gp.def;S.agi+=(HB.agi+S.agi)*S.gp.agi;S.bf={atk:0,def:0,agi:0,hp:0};for(const k in (P.bf||{})){const f=BUFF[k].f,n=P.bf[k];for(const q in S.bf)S.bf[q]+=(f[q]||0)*n}S.agi+=(HB.agi+S.agi)*S.bf.agi;S.def+=(100+S.def)*S.bf.def;S.atk+=S.bf.atk;const ag=HB.agi-100+S.agi;const moveAgi=S.agi-15.5;S.spd=(1+moveAgi*.006)*(PCH==='d'?1.1:1)-1;S.aspd=Math.min(2,ag*.004)}if(SKL('p1'))S.parry=(S.parry||0)+.01*SKL('p1');P.S=S;
+  S.gp={def:S.def*.007,agi:S.agi*.0065,hp:S.hp*.003};S.def=S.agi=S.hp=0;S.bullet=Math.min(.7,S.bullet);S.crit=Math.min(.4,S.crit);{const ln=Math.max(0,(P.lv||1)-1);S.lvDef=LVG.def*ln;S.def+=S.lvDef+HB.def-100+3*(P.st.def|0);S.lvAgi=LVG.agi*ln;S.agi+=S.lvAgi+2*(P.st.agi|0);S.def+=(100+S.def)*S.gp.def;S.agi+=(HB.agi+S.agi)*S.gp.agi;S.bf={atk:0,def:0,agi:0,hp:0};for(const k in (P.bf||{})){const f=BUFF[k].f,n=P.bf[k];for(const q in S.bf)S.bf[q]+=(f[q]||0)*n}S.agi+=(HB.agi+S.agi)*S.bf.agi;S.def+=(100+S.def)*S.bf.def;S.atk+=S.bf.atk;const ag=HB.agi-100+S.agi;const moveAgi=S.agi-15.5;S.spd=Math.min(.8,(1+moveAgi*.0042)*(PCH==='d'?1.1:1)-1);S.aspd=Math.min(1.2,ag*.0028)}if(SKL('p1'))S.parry=(S.parry||0)+.01*SKL('p1');P.S=S;
   const mx=Math.max(20,Math.round((HB.hp+LVG.hp*P.st.vit)*(1+S.gp.hp)*(1+(S.bf?S.bf.hp:0))*(1+.05*SKL('s1'))));if(mx!==P.max){P.hp=Math.max(1,Math.min(mx,P.hp+(mx-P.max)));P.max=mx}
   const d=P.eq.danso,wm=P.rig.M&&P.rig.M.wood;if(wm&&wm.emissive){const on=d&&d.lv>=7;wm.emissive.setHex(on?GR[d.g].c:0);wm.emissiveIntensity=on?.3+.07*(d.lv-7):1}hud()}
 function gainGear(g){
@@ -1975,12 +1975,12 @@ function useKiSkill(){
     for(const e of enemies){
       const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||.001;
       if(d>4||Math.abs(e.y-P.y)>1.5||e.st==='dead'||e.st==='guard'||e.robo||e.core||e.atkKind==='ub')continue;
-      hitEnemy(e,{dmg:(PCH==='j'?24:44)*(1+.12*SKL('k2')),aoe:1,kiSkill:true,nb:1},1);
+      hitEnemy(e,{dmg:(PCH==='j'?29:53)*(1+.12*SKL('k2')),aoe:1,kiSkill:true,nb:1},1);
       if(e.st==='dead')continue;
       const force=e.boss?3:8;
       e.kx=dx/d*force;e.kz=dz/d*force;
       spark(e.x,1.15,e.z,8,color,5);
-      if(!e.boss){e.st='stun';e.stT=Math.max(e.stT,.9+.2*SKL('k2'));e.bang.visible=false}
+      if(!e.boss){e.st='stun';e.atkKind='';e.slam=false;e.stT=Math.max(e.stT,2+.2*SKL('k2'));e.bang.visible=false}
     }
     P.inv=Math.max(P.inv,.35);P.throwT=.32;
     waveFx(P.x,P.z);dust(P.x,P.z,10);
