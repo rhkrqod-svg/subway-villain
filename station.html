@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="build" content="20261210d">
+<meta charset="utf-8"><meta name="build" content="20261210e">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overscroll-behavior:none}</style>
 <style>html{color-scheme:dark}body{margin:0;background:#050807}[hidden]{display:none!important}</style>
-<script>(function(){var cur="20261210d";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
+<script>(function(){var cur="20261210e";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
 (function(){try{var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h)}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}}catch(e){}})()</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="지하철 히어로">
@@ -695,7 +695,7 @@ function updNpc(n,dt){
   n.animT+=dt;
   const px=n.x-P.x,pz=n.z-P.z,pd=Math.hypot(px,pz);if(pd<.62&&pd>1e-4){n.x=P.x+px/pd*.62;n.z=P.z+pz/pd*.62}
   if(n.hurtT>0){n.hurtT-=dt;n.x+=n.kx*dt;n.z+=n.kz*dt;const k=Math.pow(.01,dt);n.kx*=k;n.kz*=k;setAnim(n,'hurt');collide(n,.3);return}
-  if(n.scared>0){n.scared-=dt;let ax=px/(pd||1)+(px>=0?.6:-.6),az=pz/(pd||1);const l=Math.hypot(ax,az)||1;ax/=l;az/=l;n.ang=angTo(n.ang,Math.atan2(ax,az),1-Math.exp(-10*dt));n.x+=ax*3.6*dt;n.z+=az*3.6*dt;n.phase+=3.6*dt*3.2;setAnim(n,'run');collide(n,.3);if(n.scared<=0)n.wait=rnd(2,5);return}
+  if(n.scared>0){n.scared-=dt;let ax=px/(pd||1)+(px>=0?.6:-.6),az=pz/(pd||1);const l=Math.hypot(ax,az)||1;ax/=l;az/=l;n.ang=angTo(n.ang,Math.atan2(ax,az),1-Math.exp(-10*dt));n.x+=ax*2.52*dt;n.z+=az*2.52*dt;n.phase+=2.52*dt*3.2;setAnim(n,'run');collide(n,.3);if(n.scared<=0)n.wait=rnd(2,5);return}
   if(n.wait>0){n.wait-=dt;setAnim(n,'idle');if(n.wait<=0){n.tx=clamp(n.x+rnd(-12,12),3,ZX-3);n.tz=rnd(-(ZZ-.6),ZZ-.6);n.go=9}collide(n,.3);return}
   const dx=n.tx-n.x,dz=n.tz-n.z,d=Math.hypot(dx,dz);n.go-=dt;if(d<.4||n.go<=0){n.wait=rnd(2,7);return}
   n.ang=angTo(n.ang,Math.atan2(dx,dz),1-Math.exp(-6*dt));n.x+=dx/d*1.1*dt;n.z+=dz/d*1.1*dt;n.phase+=1.1*dt*4.4;setAnim(n,'run');collide(n,.3);
@@ -963,7 +963,7 @@ function buildConcourse(){
   for(const z of[-2,0,2]){part(.04,.5,.42,gl,13,.6,z-.32);part(.04,.5,.42,gl,13,.6,z+.32)}
   for(const z of[-3,-1,1,3])HC.push({x:13,z,r:.38});
   /* benches */
-  const wood=toon(0x9a6a3c);for(const x of[27.5,33]){part(2.2,.07,.5,wood,x,.46,4.35);part(2.2,.4,.06,wood,x,.82,4.62);for(const sd of[-1,1])part(.07,.46,.44,steel,x+sd*.95,.23,4.35);HC.push({x:x-.6,z:4.35,r:.45},{x:x+.6,z:4.35,r:.45})}
+  const wood=toon(0x9a6a3c);for(const x of[27.5,33]){const ms=[part(2.2,.07,.5,wood,x,.46,4.35),part(2.2,.4,.06,wood,x,.82,4.62)];for(const sd of[-1,1])ms.push(part(.07,.46,.44,steel,x+sd*.95,.23,4.35));const cs=[-.7,0,.7].map(o=>({x:x+o,z:4.35,r:.45}));HC.push(...cs);props.push({type:'bench',hall:1,x,z:4.35,r:1.1,hp:3,max:3,ms,cs})}
   /* pillar wraps */
   for(const x of[12,36,51]){part(.6,.9,.6,tileD,x,.45,4.2);part(.62,.05,.62,yel,x,.92,4.2)}
   /* vending machines (breakable, concourse only) */
@@ -1068,7 +1068,7 @@ function cineDemo(k){ac();$('gal').hidden=true;clearEnemies();newGame();$('ov').
 function galClose(){$('gal').hidden=true;clearEnemies();G.state='title';P.x=4;P.z=0;$('ovt').textContent='지하철 히어로';$('ovs').textContent='건대입구역 승강장을 자유롭게 돌아다니며 빌런을 정리하세요';$('ov').classList.add('ttl');$('ovb').textContent='눌러서 시작';$('ov').hidden=false}
 /* ---------- breakable / throwable props and items ---------- */
 const items=[],projs=[];
-function setProp(p,on){for(const m of p.ms)m.visible=on;for(const c of p.cs){const i=cols.indexOf(c);if(on&&i<0)cols.push(c);if(!on&&i>=0)cols.splice(i,1)}}
+function setProp(p,on){const CL=p.hall?(concourse?concourse.userData.cols:cols):PCOLS;for(const m of p.ms)m.visible=on;for(const c of p.cs){const i=CL.indexOf(c);if(on&&i<0)CL.push(c);if(!on&&i>=0)CL.splice(i,1)}}
 function envM(){return 1+.15*((G.wave||1)-1)}
 function vendRecovery(){
   if(Math.random()>=.5)return null;
@@ -1089,8 +1089,8 @@ function resetProps(all){for(const p of props){if(p.type==='vend'&&!all)continue
   else{if(p.type==='bin'){p.x=p.hx;p.z=p.hz;p.cs[0].x=p.hx;p.cs[0].z=p.hz;p.ms[0].position.set(p.hx,.4,p.hz);p.ms[0].rotation.set(0,0,0)}setProp(p,true)}}}
 function tryPick(){
   if(P.carry){throwIt();return}
-  if(G.zone!=='plat')return;
-  let b=null,bd=1.9;for(const p of props){if((p.type!=='bin'&&p.type!=='bench')||p.dead)continue;const d=Math.hypot(p.x-P.x,p.z-P.z)-(p.type==='bench'?.4:0);if(d<bd&&(p.type==='bench'||d<1.5)){bd=d;b=p}}
+  if(G.zone!=='plat'&&G.zone!=='hall')return;
+  let b=null,bd=1.9;for(const p of props){if((p.type!=='bin'&&p.type!=='bench')||p.dead||!!p.hall!==(G.zone==='hall'))continue;const d=Math.hypot(p.x-P.x,p.z-P.z)-(p.type==='bench'?.4:0);if(d<bd&&(p.type==='bench'||d<1.5)){bd=d;b=p}}
   if(!b)return;P.carry=b;if(b.type==='bench'){setProp(b,false);if(!b.cm){const g=new T.Group();const a=new T.Mesh(gBox(1.6,.06,.4),mWood),c=new T.Mesh(gBox(1.6,.3,.05),mWood);a.add(new T.Mesh(a.geometry,OUT));c.add(new T.Mesh(c.geometry,OUT));c.position.set(0,.17,-.18);g.add(a,c);for(const sd of[-.7,.7]){const l=new T.Mesh(gBox(.06,.34,.36),mSteel);l.position.set(sd,-.2,0);g.add(l)}b.cm=g}b.cm.visible=true;scene.add(b.cm)}else{const i=cols.indexOf(b.cs[0]);if(i>=0)cols.splice(i,1)}sfx.jump();ftext(P.x,2.3,P.z,b.type==='bench'?'의자를 들었다!':'집었다!','sys');
 }
 let LOCK=null,RET=null;
@@ -1104,7 +1104,7 @@ const NOTO_THRESHOLDS=[0,100,250,450,700,1000],NOTO_MAX=5;
 function notoStars(n){let s=0;while(s<NOTO_MAX&&n>=NOTO_THRESHOLDS[s+1])s++;return s}
 function addNoto(v){G.noto=clamp((G.noto||0)+v,0,NOTO_THRESHOLDS[NOTO_MAX]);if(v>0)G.notoCool=3}
 const CORP=[];function civDie(n){const i=npcs.indexOf(n);if(i<0)return;npcs.splice(i,1);for(const e of enemies)if(e.harass===n)e.harass=null;addNoto(Math.round(30*(1-(P.S.noto||0))));ftext(n.x,2.5,n.z,'시민이 쓰러졌다! 악명 +30','hurt');CORP.push({n,t:0});setTimeout(()=>{if(npcs.length<2)mkNpc()},20000)}
-function civHit(n,kx,kz){mFail('nocivil');if(n.victim){n.victim.harass=null;n.victim=null;n.cower=false}n.hurtT=.45;n.kx=kx;n.kz=kz;addNoto(Math.round(20*(1-(P.S.noto||0))));ftext(n.x,2,n.z,'시민 폭행! 악명 +20','hurt');spark(n.x,1.1,n.z,6,0xff8a75,4);sfx.hurt();G.shake=Math.max(G.shake,.06);scare(P.x,P.z,10);n.hits=(n.hits||0)+1;if(n.hits>=10)civDie(n)}
+function civHit(n,kx,kz){mFail('nocivil');if(n.victim){n.victim.harass=null;n.victim=null;n.cower=false}n.hurtT=.45;n.kx=kx;n.kz=kz;addNoto(Math.round(20*(1-(P.S.noto||0))));ftext(n.x,2,n.z,'시민 폭행! 악명 +20','hurt');spark(n.x,1.1,n.z,6,0xff8a75,4);sfx.hurt();G.shake=Math.max(G.shake,.06);scare(P.x,P.z,10);n.hits=(n.hits||0)+1;if(n.hits>=13)civDie(n)}
 function updProjs(dt){for(let i=projs.length-1;i>=0;i--){const q=projs[i],m=q.p.cm||q.p.ms[0],BN=q.p.type==='bench';q.life-=dt;q.vy-=9*dt;if(q.tg&&q.tg.st!=='dead'){const dx=q.tg.x-q.x,dz=q.tg.z-q.z,d=Math.hypot(dx,dz)||1,k=Math.min(1,dt*9);q.vx+=(dx/d*14-q.vx)*k;q.vz+=(dz/d*14-q.vz)*k;q.vy+=((1.2-q.y)*4-q.vy)*k}q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;m.position.set(q.x,q.y,q.z);if(BN)m.rotation.y+=dt*14;else m.rotation.x+=dt*12;
   let hit=q.life<=0||q.y<.3||q.x<.4||q.x>ZX-.4||abs(q.z)>ZZ-.4;
   for(const e of enemies){if(e.st==='dead')continue;if(Math.hypot(e.x-q.x,e.z-q.z)<(BN?1.3:.9)&&q.y<2.4){hitEnemy(e,{dmg:Math.round((BN?50:54)*envM()*(G.mode==='h'?1:.65)*(1+.2*SKL('o1')))},1);mEv('throw',1);q.dir=e;hit=true;break}}
