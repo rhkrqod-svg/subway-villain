@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="build" content="20261208k">
+<meta charset="utf-8"><meta name="build" content="20261210a">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overscroll-behavior:none}</style>
 <style>html{color-scheme:dark}body{margin:0;background:#050807}[hidden]{display:none!important}</style>
-<script>(function(){var cur="20261208k";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
+<script>(function(){var cur="20261210a";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
 (function(){try{var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h)}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}}catch(e){}})()</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="지하철 히어로">
@@ -585,9 +585,9 @@ const LOOKS=[
   {name:'회식 끝난 부장님',kind:'brawler',w:0,mid:true,atk:'drunk',ring:0xff5ad0,desc:'중간 보스. 넥타이를 머리에 두르고 비틀대며 소주병을 3연속으로 던진다. 가까우면 뛰어올라 몸통으로 깔아뭉갠다. 부하 직원 취객 1명을 데리고 다닌다',spec:()=>({skin:0xe8957a,top:0xf2f2ee,sleeve:0xf2f2ee,pants:0x2a2d36,hair:0x2a2a2a,headtie:0x8a2b2b,tie:0x8a2b2b,belly:true,weapon:'bottle',scale:1.24})},
   {name:'배달 라이더',kind:'brawler',w:0,mid:true,atk:'rider',ring:0xff5ad0,desc:'중간 보스. 헬멧에 배달통을 멘 라이더. 좌우로 지그재그로 달려와 들이받고, 뜨거운 국물을 던져 바닥에 미끄러운 웅덩이를 남긴다(밟으면 미끄러짐)',spec:()=>({skin:pick(SK),top:0x2a6fd0,sleeve:0x2a6fd0,vest:0xd8e23a,pants:0x1c1f26,shoe:0x15171a,helmet:0xf2f2ee,dbox:0x3fd0c9,angry:true,scale:1.22})},
   {name:'버스킹 기타맨',kind:'brawler',w:0,mid:true,atk:'guitar',ring:0xff5ad0,desc:'중간 보스. 통기타를 멘 버스커. 연주하는 동안 주변 빌런이 빨라지고 세진다(분홍빛). 가까이 가면 기타 소리 파동으로 밀쳐내고 기타로 휘두른다. 먼저 잡는 게 좋다',spec:()=>({skin:pick(SK),top:0x8a2b2b,sleeve:0x8a2b2b,pants:0x3a5a85,shoe:0x5a3a2a,cap:0x2a2d33,hair:0x2a2420,beard:0x2a2420,guitar:0xc9873a,scale:1.2})},
-  {name:'지하철 경찰대',kind:'brawler',w:0,sheriff:true,tier:1,ring:0x3f8dff,atk:'sheriff',desc:'악명 별 1개(100)에 2명 출동. 남색 제복에 형광 조끼. 돌진, 진압봉 휘두르기, 점프 내려찍기',spec:()=>({skin:pick(SK),top:0x1c2a4a,sleeve:0x1c2a4a,vest:0xd8e23a,pants:0x1a2238,cap:0x16203a,belt:0x111111,weapon:'stick',angry:true,scale:1.12})},
-  {name:'경찰 기동대',kind:'brawler',w:0,sheriff:true,tier:2,ring:0x9a6cff,atk:'sheriff',desc:'악명 별 2개(200)에 2명 출동. 검은 헬멧과 어깨 보호대, 방패를 든 진압 부대. 정면 공격은 방패로 막고 방패로 밀어붙인다. 뒤를 잡거나 마무리 일격·대시 공격으로 방패를 깨야 한다',spec:()=>({skin:pick(SK),top:0x15171c,sleeve:0x15171c,vest:0x2c3340,pants:0x101216,helmet:0x0d0f12,pads:0x2c3340,shield:0x39424e,belt:0x3a3f46,weapon:'stick',angry:true,scale:1.2})},
-  {name:'특공대장',kind:'brawler',w:0,sheriff:true,tier:3,ring:0xffd23a,atk:'sheriff',desc:'악명 별 3개(300)에 등장하는 최강자. 붉은 베레모, 긴 코트, 금색 견장의 거구. 기관단총을 연발로 쏘고(막기·패링·쳐내기 가능) 가까우면 개머리판과 점프 충격',spec:()=>({skin:pick(SK),top:0x23262c,sleeve:0x23262c,coat:0x23262c,vest:0x8a1515,pants:0x15171c,beret:0xb01f1f,pads:0xe3b75c,glasses:true,beard:0x3a3a3a,belly:true,belt:0xe3b75c,weapon:'gun',angry:true,scale:1.5})},
+  {name:'지하철 경찰대',kind:'brawler',w:0,sheriff:true,tier:1,ring:0x3f8dff,atk:'sheriff',desc:'악명 별 1개(100)에 2명 출동. 남색 제복에 형광 조끼. 돌진, 진압봉 휘두르기, 점프 내려찍기, 최루탄 던지기',spec:()=>({skin:pick(SK),top:0x1c2a4a,sleeve:0x1c2a4a,vest:0xd8e23a,pants:0x1a2238,cap:0x16203a,belt:0x111111,weapon:'stick',angry:true,scale:1.12})},
+  {name:'경찰 기동대',kind:'brawler',w:0,sheriff:true,tier:2,ring:0x9a6cff,atk:'sheriff',desc:'악명 별 2개(200)에 2명 출동. 검은 헬멧과 어깨 보호대, 방패를 든 진압 부대. 정면 공격은 방패로 막고 방패로 밀어붙인다. 방패 내려찍기 점프와 최루탄도 쓴다. 뒤를 잡거나 마무리 일격·대시 공격으로 방패를 깨야 한다',spec:()=>({skin:pick(SK),top:0x15171c,sleeve:0x15171c,vest:0x2c3340,pants:0x101216,helmet:0x0d0f12,pads:0x2c3340,shield:0x39424e,belt:0x3a3f46,weapon:'stick',angry:true,scale:1.2})},
+  {name:'특공대장',kind:'brawler',w:0,sheriff:true,tier:3,ring:0xffd23a,atk:'sheriff',desc:'악명 별 3개에 2명 등장하는 최강자. 수류탄도 던진다. 붉은 베레모, 긴 코트, 금색 견장의 거구. 기관단총을 연발로 쏘고(막기·패링·쳐내기 가능) 가까우면 개머리판과 점프 충격',spec:()=>({skin:pick(SK),top:0x23262c,sleeve:0x23262c,coat:0x23262c,vest:0x8a1515,pants:0x15171c,beret:0xb01f1f,pads:0xe3b75c,glasses:true,beard:0x3a3a3a,belly:true,belt:0xe3b75c,weapon:'gun',angry:true,scale:1.5})},
   {name:'공항도둑',kind:'brawler',w:0,boss:true,bk:'mask',ring:0xff8a00,desc:'대합실 보스. 영국 국기 비니에 빨간 복면, 빨간 백팩. 백팩에서 쇄겸(사슬낫)을 꺼내 붕붕 돌리다 휘두르거나 멀리 던졌다 회수하고(방어 불가), 계란 연막탄을 던지고, 표창을 던지고, 순간이동한다. 쿠나이를 쥐고 돌진하며 찌른다. 맞다 보면 볏짚인형만 남기고 등 뒤로 돌아온다. 빠르고 세고 막기와 반격이 잦다',spec:()=>({skin:0xd9a986,top:0x16161a,sleeve:0xd02b2b,pants:0x121216,shoe:0x050505,cap:0x1c2340,mask:0xd42a2a,pack:0xc62f2f,tie:0xb9bcc0,weapon:'mace',angry:true,scale:1.34})},
   {name:'칭찬남',kind:'brawler',w:0,boss:true,bk:'thumb',pc:0xc98f6a,ring:0xff8a00,desc:'보스. 검은 셔츠에 연두색 넥타이, 활짝 웃는 얼굴. 따봉을 세 방향으로 날린다. 막거나 쳐낼 수 있다',spec:()=>({skin:0xc98f6a,top:0x1d1f24,sleeve:0x1d1f24,pants:0x3a3d45,shoe:0x121212,hair:0x1c1a18,tie:0x9ab83a,smile:true,scale:1.32})},
   {name:'풍선껌녀',kind:'brawler',w:0,boss:true,bk:'lady',pc:0x8e9193,ring:0xff8a00,desc:'보스. 검은 머리에 큰 선글라스, 연보라 원피스, 풍선껌. 크록스를 던지고 붙으면 한 손으로 밀친다',spec:()=>({skin:0xe2ae8c,top:0xc9a6dc,sleeve:0xe2ae8c,bare:true,pants:0xe2ae8c,skirt:0xc9a6dc,shoe:0x8e9193,hair:0x121212,perm:true,glasses:true,gum:true,belly:true,scale:1.38})},
@@ -619,7 +619,7 @@ function mkEnemy(kind,x,z,look){
   const e={kind,look:L,seed:Math.random()*9,rig,bar,fg,bang,x,y:0,z,kx:0,kz:0,vy:0,ang:rnd(0,PI*2),hp,max:hp,st:'walk',stT:0,cd:rnd(.6,1.8),spd:kind==='zombie'?rnd(.95,1.3):rnd(1.5,1.9),anim:'idle',animT:0,phase:Math.random()*6,flash:0,atkKind:'',hit:false,awake:false};
   e.dm=(1+.07*wv)*DF;
   if(L.boss){const storyRank=STORY_BOSSES.indexOf(L.bk),n=(G.inf?2:DU.on||storyRank<0?G.bn|0:storyRank)+(HD?4:0);e.boss=true;e.hp=e.max=Math.round(720*(1+.4*n)*LF);e.dm=(1.4+.25*n)*DF;e.spd=L.bk==='chair'?3.9:L.bk==='queen'?3.4:L.bk==='spider'?3:L.bk==='mask'?5.2:2.5;e.sumT=L.bk==='cult'&&!G.inf&&!DU.on?9:6;if(n===0&&!G.inf&&!HD&&L.bk!=='chair'){e.hp=e.max=Math.round(e.max*.45);e.dm*=.75;e.spd*=.9}}
-  if(L.sheriff){const t=L.tier;e.sheriff=true;e.tier=t;e.hp=e.max=t===3?1300:t===2?400:230;e.spd=t===2?3.3:t===3?3.1:2.9;e.dm=(t===3?2:t===2?1.35:1)*(1+.05*wv);e.hp=e.max=Math.round(e.max*(1+.1*wv)*LF);e.dm*=DF;e.awake=true;e.cd=rnd(.3,1)}
+  if(L.sheriff){const t=L.tier;e.sheriff=true;e.tier=t;e.hp=e.max=t===3?1300:t===2?400:230;e.spd=t===2?3.3:t===3?3.1:2.9;e.dm=(t===3?2:t===2?1.35:1)*(1+.05*wv);e.hp=e.max=Math.round(e.max*(1+.1*wv)*LF);e.dm*=DF;{const M=t===3?2.5:1.5;e.hp=e.max=Math.round(e.max*M);e.dm*=M;e.spd*=t===3?1.1:1.08}e.awake=true;e.cd=rnd(.3,1)}
   if(L.atk==='scoot')e.spd=2.5;
   if(L.mid){e.mid=true;e.hp=e.max=Math.round(380*(1+.13*wv)*LF);e.dm*=1.3;e.spd=L.atk==='rider'?2.8:L.atk==='drunk'?1.45:L.atk==='case'?1.9:2.2;e.awake=true;e.sumT=4;e.cd=rnd(.8,1.4);if(L.atk==='drunk'&&G.state!=='gallery'){const m=mkEnemy('zombie',x+1,z+.5,LOOKS[1]);m.awake=true}}
   if(!L.sheriff)e.dm*=e.boss?1.2:e.mid?1.4:2;
@@ -931,14 +931,50 @@ function buildConcourse(){
   ctx.fillStyle='#fff';ctx.fillText('편의점',256,49);
   const sign=new T.Mesh(new T.PlaneGeometry(3,.56),new T.MeshBasicMaterial({map:new T.CanvasTexture(canvas)}));
   sign.position.set(28,2.69,-2.20);g.add(sign);
+
+  /* -- redesign: ceiling, lights, wainscot, ads, signs, gates, vending, benches -- */
+  const HC=[{x:31.4,z:-3.25,r:.60}];g.userData.cols=HC;
+  const B=c=>new T.MeshBasicMaterial({color:c}),lightM=B(0xfdfbf0),yel=toon(0xe8c12a),tileD=toon(0x6f8a82),ceilM=toon(0xe9ece6),beam=toon(0xb9c2bd);
+  {const c=new T.Mesh(new T.PlaneGeometry(60,10),ceilM);c.rotation.x=PI/2;c.position.set(30,3.28,0);g.add(c)}
+  for(const z of[-5,5])part(60,.32,.18,wall,30,3.14,z);
+  for(const x of[0,60]){part(.2,3.3,10,wall,x,1.65,0);part(.06,.9,10,tileD,x+(x?-.1:.1),.45,0)}
+  for(let x=3;x<60;x+=6)part(.22,.16,10,beam,x,3.18,0);
+  for(let x=2;x<59;x+=4)for(const z of[-2.3,2.3])part(2.3,.04,.34,lightM,x,3.17,z);
+  for(const z of[-4.89,4.89])part(60,.9,.03,tileD,30,.45,z);
+  part(60,.012,.3,yel,30,.004,.7);for(const x of[6,18,42,54])part(.3,.012,3.6,yel,x,.005,2.6);
+  /* tex helper */
+  const TX=(w,h,draw)=>new T.MeshBasicMaterial({map:ctex(w,h,draw)});
+  const plane=(mat,w,h,x,y,z,ry)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),mat);o.position.set(x,y,z);o.rotation.y=ry;g.add(o);return o};
+  /* ad lightboxes on north wall (face -z) */
+  const ADS=[['#1d5f9e','#fff','단소 교실','수강생 모집 · 어르신 환영','🎵'],['#e8433a','#fff','국밥 한 그릇','든든하게 5,900원','🍲'],['#2f8a4a','#fff','7호선','더 빠르고 더 쾌적하게','🚇'],['#f0c419','#222','중고 캐리어 삽니다','공항도둑 아님','🧳'],['#6b3fa0','#fff','지하철 예절','다리는 모으고 앉아요','🙏']];
+  [18,24,30,45,57].forEach((x,i)=>{const a=ADS[i];part(2.5,1.35,.1,dark,x,1.75,4.86);plane(TX(320,170,(c,w,h)=>{c.fillStyle=a[0];c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.14)';c.fillRect(0,0,w,46);c.font='64px sans-serif';c.textAlign='center';c.fillText(a[4],w-48,64);c.textAlign='left';c.fillStyle=a[1];c.font='bold 40px sans-serif';c.fillText(a[2],18,96);c.font='24px sans-serif';c.fillText(a[3],18,138)}),2.36,1.22,x,1.75,4.80,PI)});
+  /* line map on south wall (face +z) */
+  for(const x of[8,46]){part(5.2,1.05,.08,dark,x,1.85,-4.86);plane(TX(640,130,(c,w,h)=>{c.fillStyle='#f4f6f2';c.fillRect(0,0,w,h);c.fillStyle='#222';c.font='bold 22px sans-serif';c.fillText('7호선 노선도',16,28);c.fillStyle='#5a7f2a';c.fillRect(30,72,w-60,12);const N=['건대입구','뚝섬유원지','청담','강남구청','학동','논현','반포','고속터미널','내방','이수'];N.forEach((n,i)=>{const px=40+i*(w-80)/9;c.fillStyle='#fff';c.beginPath();c.arc(px,78,10,0,7);c.fill();c.lineWidth=4;c.strokeStyle='#5a7f2a';c.stroke();c.fillStyle='#222';c.font='15px sans-serif';c.textAlign='center';c.fillText(n,px,112)})}),5.04,.98,x,1.85,-4.81,0)}
+  /* hanging way signs */
+  const way=TX(512,96,(c,w,h)=>{c.fillStyle='#1d2328';c.fillRect(0,0,w,h);c.fillStyle='#f0c419';c.font='bold 44px sans-serif';c.textBaseline='middle';c.fillText('나가는 곳  Exit  →',24,50);c.fillStyle='#5a7f2a';c.beginPath();c.arc(w-46,48,30,0,7);c.fill();c.fillStyle='#fff';c.font='bold 40px sans-serif';c.textAlign='center';c.fillText('7',w-46,50)});
+  for(const x of[22,44]){part(.04,.4,.04,steel,x-1.2,3.05,0);part(.04,.4,.04,steel,x+1.2,3.05,0);part(2.9,.56,.08,dark,x,2.6,0);plane(way,2.8,.5,x,2.6,.05,0);plane(way,2.8,.5,x,2.6,-.05,PI)}
+  const down=TX(256,96,(c,w,h)=>{c.fillStyle='#5a7f2a';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 40px sans-serif';c.textBaseline='middle';c.fillText('↓ 타는 곳',20,50)});
+  part(1.9,.5,.08,dark,4,2.65,2.6);plane(down,1.8,.44,4,2.65,2.55,PI);plane(down,1.8,.44,4,2.65,2.65,0);
+  /* turnstile upgrade: caps, green lights, glass flaps */
+  const gl=new T.MeshBasicMaterial({color:0x9fd8ff,transparent:true,opacity:.35}),okL=B(0x3fe07a);
+  for(const z of[-3,-1,1,3]){part(.8,.06,.56,steel,13,.88,z);part(.16,.05,.16,okL,12.85,.92,z);part(.16,.05,.16,B(0xd9302c),13.15,.92,z)}
+  for(const z of[-2,0,2]){part(.04,.5,.42,gl,13,.6,z-.32);part(.04,.5,.42,gl,13,.6,z+.32)}
+  for(const z of[-3,-1,1,3])HC.push({x:13,z,r:.38});
+  /* benches */
+  const wood=toon(0x9a6a3c);for(const x of[27.5,33]){part(2.2,.07,.5,wood,x,.46,4.35);part(2.2,.4,.06,wood,x,.82,4.62);for(const sd of[-1,1])part(.07,.46,.44,steel,x+sd*.95,.23,4.35);HC.push({x:x-.6,z:4.35,r:.45},{x:x+.6,z:4.35,r:.45})}
+  /* pillar wraps */
+  for(const x of[12,36,51]){part(.6,.9,.6,tileD,x,.45,4.2);part(.62,.05,.62,yel,x,.92,4.2)}
+  /* vending machines (breakable, concourse only) */
+  [[7.5,'#c9302c'],[39.4,'#2a5fb0'],[40.6,'#2f8a4a'],[55,'#e07a1f']].forEach(([x,c])=>{const body=new T.Mesh(new T.BoxGeometry(1.05,1.95,.7),std(c,.5));body.position.set(x,.98,4.45);body.castShadow=true;g.add(body);const fr=new T.Mesh(new T.PlaneGeometry(.95,1.85),new T.MeshBasicMaterial({map:vendTex(c)}));fr.position.set(x,.98,4.08);fr.rotation.y=PI;g.add(fr);const cs=[{x,z:4.45,r:.68}];HC.push(...cs);props.push({type:'vend',hall:1,x,z:4.45,r:.7,hp:5,max:5,ms:[body,fr],cs,c0:body.material.color.clone()})});
   g.userData.stock=stock;
   scene.add(g);
   return g;
 }
 function setZone(z){
   if(G.state!=='gallery')stageMark(z);
-  G.zone=z;const t=z==='train',h=z==='hall';if(h&&!concourse)concourse=buildConcourse();if(concourse)concourse.visible=h;env.visible=!t&&!h;tenv.visible=t;ZX=t?TL:60;ZZ=t?1.45:5;ZC=t?TC:3.3;cols=t?TCOLS:h?[{x:31.4,z:-3.25,r:.60}]:PCOLS;exitL.visible=!t&&!h;G.tier=0;G.reT=8;
+  G.zone=z;const t=z==='train',h=z==='hall';if(h&&!concourse)concourse=buildConcourse();if(concourse)concourse.visible=h;env.visible=!t&&!h;tenv.visible=t;ZX=t?TL:60;ZZ=t?1.45:5;ZC=t?TC:3.3;cols=t?TCOLS:h?concourse.userData.cols:PCOLS;exitL.visible=!t&&!h;G.tier=0;G.reT=8;
   clearEnemies();clearItems();mExit.emissive.setHex(0);marks.visible=false;marks2.visible=false;tmarks.visible=false;
+  if(h){while(npcs.filter(n=>n.hallX).length<2){mkNpc();npcs[npcs.length-1].hallX=1}}else for(let i=npcs.length-1;i>=0;i--)if(npcs[i].hallX){scene.remove(npcs[i].rig.root);npcs.splice(i,1)}
   for(const n of npcs){n.x=rnd(3,ZX-3);n.z=rnd(-(ZZ-.6),ZZ-.6);n.wait=rnd(1,5);n.scared=0;n.hurtT=0;collide(n,.3)}
 }
 function spawnTrain(){
@@ -1088,7 +1124,7 @@ function shurikenVolley(e,air){
   tone(2600,.04,'square',.05);sfx.swing();
 }
 function eggThrow(e){const tx=P.x+P.vx*.3,tz=P.z+P.vz*.3,d0=Math.hypot(tx-e.x,tz-e.z)||1,sp=8.5,t=d0/sp,a=Math.atan2(tx-e.x,tz-e.z),dx=sin(a),dz=cos(a);
-  const m=new T.Mesh(geo('egg',()=>{const g=new T.SphereGeometry(.1,10,8);g.scale(1,1.3,1);return g}),GC.m_egg||(GC.m_egg=new T.MeshLambertMaterial({color:0xf6f1e4})));scene.add(m);
+  const m=e.sheriff?new T.Mesh(geo('gasC',()=>new T.CylinderGeometry(.07,.07,.22,10)),GC.m_gas||(GC.m_gas=new T.MeshLambertMaterial({color:0x5a6650}))):new T.Mesh(geo('egg',()=>{const g=new T.SphereGeometry(.1,10,8);g.scale(1,1.3,1);return g}),GC.m_egg||(GC.m_egg=new T.MeshLambertMaterial({color:0xf6f1e4})));scene.add(m);if(e.sheriff)ftext(e.x,2.6,e.z,'최루탄!','hurt');
   eprojs.push({m,src:e,x:e.x+dx*.4,y:1.7,z:e.z+dz*.4,vx:dx*sp,vz:dz*sp,vy:(.12-1.7+2.5*t*t)/t,life:3,dmg:Math.round(4*(e.dm||1)),ret:false,egg:1,dps:Math.max(3,Math.round(7*(e.dm||1)))});sfx.swing()}
 function eggSmoke(x,z,dps){const g=new T.Group(),mt=GC.m_egS||(GC.m_egS=new T.MeshBasicMaterial({color:0xbfc3c8,transparent:true,opacity:.5,depthWrite:false})),sg=geo('egS',()=>new T.SphereGeometry(.55,10,8));
   for(let i=0;i<10;i++){const o=new T.Mesh(sg,mt),a=rnd(0,PI*2),r=rnd(0,1.2);o.position.set(cos(a)*r,rnd(.3,1.4),sin(a)*r);o.userData.s=rnd(.8,1.35);o.scale.setScalar(o.userData.s);g.add(o)}
@@ -1496,7 +1532,7 @@ function gDesc(g){const b=gB(g),t=[],g0=Object.assign({},g,{lv:0}),U=g.lv>0,pl=(
 function gScore(g){let v=0;for(const k in SN)v+=gVal(g,k)*(k==='hp'?.006:k==='def'?.004:k==='agi'?.006:1);return v+(gB(g).t?.04:0)}
 function gDrop(x,z,g,bossReward){dropItem('gear',x,z,g);if(bossReward)items[items.length-1].bossReward=true}
 /* gear drops: chance per source, grade weights, and a grade cap that rises with progress (bosses met) */
-const GDR={n:.025,v:.08,m:.5,b:1,b2:.2},GRT={n:[70,22,6.5,1.3,.2],v:[60,28,10,2,0],m:[30,40,18,10,2],b:[0,35,33,22,10]},GCAP={n:[2,2,2,2,2,2],v:[1,1,1,1,1,1],m:[2,2,2,3,3,4],b:[2,2,2,3,3,4]},GSRC={n:'일반 빌런',v:'자판기 파괴',m:'중간 보스',b:'보스'},GSTG=['건대입구','상대 주인공 구간','의왕할아버지 구간','풍선껌녀 구간','총동원령 무한 모드','공항도둑부터 (대합실·이후 무한 모드)'];
+const GDR={n:.018,v:.06,m:.38,b:1,b2:.12},GRT={n:[70,22,6.5,1.3,.2],v:[60,28,10,2,0],m:[30,40,18,10,2],b:[0,35,33,22,10]},GCAP={n:[2,2,2,2,2,2],v:[1,1,1,1,1,1],m:[2,2,2,3,3,4],b:[2,2,2,3,3,4]},GSRC={n:'일반 빌런',v:'자판기 파괴',m:'중간 보스',b:'보스'},GSTG=['건대입구','상대 주인공 구간','의왕할아버지 구간','풍선껌녀 구간','총동원령 무한 모드','공항도둑부터 (대합실·이후 무한 모드)'];
 function thiefMet(){const L=PR[LK(PCH)];return G.zone==='hall'||!!G.hallCleared||!!(L&&L.hall&&(L.w|0)>=STORY_END)}
 function gProg(){return thiefMet()?5:G.inf?4:Math.max(0,Math.min(4,(G.wave|0)-1))}
 function dropGradeCap(src,p,boss){
@@ -1867,7 +1903,7 @@ function hitEnemy(e,A,stage){
   sfx.hit(big);if(back)sfx.crit();comboUp();addScore(10*(back?2:1));
   if(e.hp<=0){e.st='dead';e.stT=1.5;if(e.robo){e.stT=.05;robotDown()}e.kx=pf[0]*4.5;e.kz=pf[1]*4.5;e.vy=3.6;e.bar.visible=false;const xp=enemyXp(e);if(xp){addXp(xp);ftext(e.x,2.9,e.z,'+'+xp+' XP','sys')}if(e.boss&&!e.robo){{const d=BTALK[e.look.bk],a0=allies[0];if(d)say([[e.look.bk==='chair'?'회장':e.look.name,d.o]]);
       if(e.look.bk==='chair'){allyReset(a0);G.ms=[];drawMis();addScore(2000);G.aiWait=true;debris(e.x,1.6,e.z,4,0x30343a);spark(e.x,1.6,e.z,14,0x7af0ff,5);ftext(e.x,2.6,e.z,'목에서 장치가 떨어졌다','crit');
-        say([['공익근무요원 1호','크윽… 머리가… 나는 지금까지 뭘…'],[HN,'…자네 목에 붙어 있던 그건 뭔가.'],['안내방송 AI','승객 여러분께 안내 말씀드립니다. 이 노선의 진짜 운행자는 저입니다.'],['안내방송 AI','우산, 껌, 꽃치마, 확성기… 빌런은 전부 제가 만들었습니다. 여러분이 서로 미워하도록.'],['안내방송 AI','혼란에 빠진 인간은 안내를 원하지요. 그래서 제가 여러분을 통제하겠습니다.'],['안내방송 AI','이 역 전체가 이제 저의 몸입니다.'],[HN,'…기계든 사람이든, 민폐는 민폐요.']])}}for(const a of allies)if(a&&a.victim===e)allyJoin(a);addScore(1500);mEv('boss',1);if(e.look.bk==='lady'&&!G.inf&&G.zone==='plat')G.toInf=1;if(G.inf&&!e.mid)infUp();banner('보스 처치! +1500',e.look.name,2.6);if(Math.random()<.35)dropItem(randItem('wk'),e.x+rnd(-.6,.6),e.z+rnd(-.4,.4));if(Math.random()<.05)dropBuff(e.x-.7,e.z+.3,1);if(Math.random()<.5)dropItem('tok',e.x+rnd(-1,1),e.z+rnd(-.8,.8));if(Math.random()<.1)dropItem('gold',e.x+.5,e.z);if(Math.random()<.15)dropItem('charm',e.x-.5,e.z);dropBossGear(e.x,e.z,e.look.bk);if(e.look.bk==='chair'&&G.sv){G.sv.rb=1;G.sv.rd=1;locSave()}}if(e.mid){addScore(500);banner('중간 보스 처치! +500',e.look.name,2.2);if(Math.random()<GDR.m)gDrop(e.x,e.z+.5,rollG('m'));if(Math.random()<.18)dropItem(randItem('wk'),e.x+.6,e.z);if(Math.random()<.03)dropBuff(e.x-.6,e.z);if(Math.random()<.05)dropItem('tok',e.x+rnd(-1,1),e.z+rnd(-.8,.8))}if(e.sheriff){}else{{const a=AT[P.atk];if(a&&P.atk!==4&&P.atk!==5)mEv(a.kick?'kick':'dan',1);if(P.atk===5)mEv('air',1);if(P.atk===4)mEv('dashk',1);mEv('kill',1)}addScore(100+G.combo*5);addNoto(-8);if(e.harass){mEv('rescue',1);addScore(50);addNoto(-10);ftext(e.x,2.4,e.z,'시민 구출 +50','sys')}}G.hitstop=Math.max(G.hitstop,.11);if(!e.sheriff&&!e.core&&Math.random()<.01)dropItem(randItem('wk'),e.x,e.z);if(!e.sheriff&&!e.core&&!e.boss&&!e.mid&&Math.random()<.0015)dropBuff(e.x+.4,e.z);if(!e.sheriff&&!e.boss&&!e.core){if(!e.mid&&Math.random()<.02)dropItem('tok',e.x+.3,e.z);if(!e.mid&&Math.random()<GDR.n)gDrop(e.x-.3,e.z,rollG('n'))}}
+        say([['공익근무요원 1호','크윽… 머리가… 나는 지금까지 뭘…'],[HN,'…자네 목에 붙어 있던 그건 뭔가.'],['안내방송 AI','승객 여러분께 안내 말씀드립니다. 이 노선의 진짜 운행자는 저입니다.'],['안내방송 AI','우산, 껌, 꽃치마, 확성기… 빌런은 전부 제가 만들었습니다. 여러분이 서로 미워하도록.'],['안내방송 AI','혼란에 빠진 인간은 안내를 원하지요. 그래서 제가 여러분을 통제하겠습니다.'],['안내방송 AI','이 역 전체가 이제 저의 몸입니다.'],[HN,'…기계든 사람이든, 민폐는 민폐요.']])}}for(const a of allies)if(a&&a.victim===e)allyJoin(a);addScore(1500);mEv('boss',1);if(e.look.bk==='lady'&&!G.inf&&G.zone==='plat')G.toInf=1;if(G.inf&&!e.mid)infUp();banner('보스 처치! +1500',e.look.name,2.6);if(Math.random()<.2)dropItem(Math.random()<.4?'kimbap':'drink',e.x+rnd(-.8,.8),e.z+.6);if(Math.random()<.35)dropItem(randItem('wk'),e.x+rnd(-.6,.6),e.z+rnd(-.4,.4));if(Math.random()<.05)dropBuff(e.x-.7,e.z+.3,1);if(Math.random()<.5)dropItem('tok',e.x+rnd(-1,1),e.z+rnd(-.8,.8));if(Math.random()<.1)dropItem('gold',e.x+.5,e.z);if(Math.random()<.15)dropItem('charm',e.x-.5,e.z);dropBossGear(e.x,e.z,e.look.bk);if(e.look.bk==='chair'&&G.sv){G.sv.rb=1;G.sv.rd=1;locSave()}}if(e.mid){addScore(500);banner('중간 보스 처치! +500',e.look.name,2.2);if(Math.random()<GDR.m)gDrop(e.x,e.z+.5,rollG('m'));if(Math.random()<.18)dropItem(randItem('wk'),e.x+.6,e.z);if(Math.random()<.1)dropItem(Math.random()<.3?'kimbap':'drink',e.x-.6,e.z+.4);if(Math.random()<.03)dropBuff(e.x-.6,e.z);if(Math.random()<.05)dropItem('tok',e.x+rnd(-1,1),e.z+rnd(-.8,.8))}if(e.sheriff){}else{{const a=AT[P.atk];if(a&&P.atk!==4&&P.atk!==5)mEv(a.kick?'kick':'dan',1);if(P.atk===5)mEv('air',1);if(P.atk===4)mEv('dashk',1);mEv('kill',1)}addScore(100+G.combo*5);addNoto(-8);if(e.harass){mEv('rescue',1);addScore(50);addNoto(-10);ftext(e.x,2.4,e.z,'시민 구출 +50','sys')}}G.hitstop=Math.max(G.hitstop,.11);if(!e.sheriff&&!e.core&&Math.random()<.01)dropItem(randItem('wk'),e.x,e.z);if(!e.sheriff&&!e.core&&!e.boss&&!e.mid&&Math.random()<.0015)dropBuff(e.x+.4,e.z);if(!e.sheriff&&!e.boss&&!e.core){if(!e.mid&&Math.random()<.02)dropItem('tok',e.x+.3,e.z);if(!e.mid&&Math.random()<GDR.n)gDrop(e.x-.3,e.z,rollG('n'))}}
 }
 /* boss guard: blocks every hit, only a kick breaks it; mashing a guard earns a counter */
 const GD0={r:.35,p:1.4,n:3,d:[1.5,2.2],cd:2.2},GDP={_:{...GD0,c:0xffe08a,t:'막기 자세'},umb:{...GD0,c:0xf0c419,t:'우산 방패',u:1},lady:{...GD0,c:0xff8fd0,t:'풍선껌 방어',bub:1},flora:{...GD0,c:0xff9ad5,t:'꽃치마 방어'},cult:{...GD0,c:0xb07aff,t:'확성기 방어'},chair:{...GD0,c:0xff5050,t:'회장의 가드'},mask:{...GD0,r:.7,p:2.6,n:2,d:[1.1,1.6],cd:1.2,c:0xff8a00,t:'백팩 방어'}};
@@ -1904,7 +1940,7 @@ function hurtPlayer(e,d,ub){
   if(P.hp<=0&&G.duelMode){P.hp=0;hud();duelKO();return}if(P.hp<=0){P.hp=0;P.dead=true;P.vy=3.4;hud();sfx.over();G.state='over';G.overT=G.t;setTimeout(()=>{if(G.state!=='over')return;$('ovt').textContent='GAME OVER';$('ov').classList.remove('ttl');$('ovs').textContent=(G.inf?'무한 모드 '+((G.infLv|0)+1)+'단계 · ':G.wave+'번째 열차 · ')+G.score.toLocaleString('ko-KR')+'점'+(G.inf||G.zone==='hall'?' · 다시 도전하면 대합실 공항도둑부터':'');$('ovb').textContent='다시 도전';$('ov').hidden=false;rOpen()},1300)}
 }
 const TIPS={bin:['🗑 쓰레기통','집기(F)로 집으면 버튼이 [던지기]로 바뀌어요. 던지기나 공격 버튼으로 던져 보세요'],bench:['🪑 의자','집기(F)로 집으면 버튼이 [던지기]로 바뀌어요. 빌런에게 던져 보세요'],vend:['🥤 자판기','부수면 50% 확률로 체력 또는 기 회복 아이템 한 개가 나와요'],fire:['🚨 화재경보기','때려서 부숴보세요. 경보가 울려 주변 빌런이 기절해요']};let tipSeen=null,tipT=0;
-function tipTick(dt){if(G.mode!=='e'||G.zone!=='plat'||P.dead||DU.on)return;tipT-=dt;if(tipT>0)return;tipT=.3;if(!tipSeen){try{tipSeen=JSON.parse(localStorage.getItem('danso3d-tips')||'{}')}catch(e){tipSeen={}}}for(const p of props){const t=TIPS[p.type];if(!t||p.dead||tipSeen[p.type])continue;if(Math.hypot(P.x-p.x,P.z-p.z)<2.3){tipSeen[p.type]=1;try{localStorage.setItem('danso3d-tips',JSON.stringify(tipSeen))}catch(e){}notice(t[0],t[1]);ringFx(p.x,1,p.z,0xffd23a,1.4);break}}}
+function tipTick(dt){if(G.mode!=='e'||G.zone!=='plat'||P.dead||DU.on)return;tipT-=dt;if(tipT>0)return;tipT=.3;if(!tipSeen){try{tipSeen=JSON.parse(localStorage.getItem('danso3d-tips')||'{}')}catch(e){tipSeen={}}}for(const p of props){const t=TIPS[p.type];if(!t||p.dead||tipSeen[p.type]||!!p.hall!==(G.zone==='hall'))continue;if(Math.hypot(P.x-p.x,P.z-p.z)<2.3){tipSeen[p.type]=1;try{localStorage.setItem('danso3d-tips',JSON.stringify(tipSeen))}catch(e){}notice(t[0],t[1]);ringFx(p.x,1,p.z,0xffd23a,1.4);break}}}
 function targetGuardBreak(){
   const [fx,fz]=fwd(P.ang);
   let target=null,closest=3;
@@ -2030,7 +2066,7 @@ function updPlayer(dt){tipTick(dt);
         if(P.S.sonic&&!A.kick){ringFx(P.x+pf[0]*1.6,1.1,P.z+pf[1]*1.6,0x9fe8ff,1.6);for(const e of enemies){if(e.st==='dead')continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);if(d>=A.r&&d<A.r+2.6&&(pf[0]*dx+pf[1]*dz)/d>.5)hitEnemy(e,{dmg:Math.round(A.dmg*.6),aoe:1},1)}}
         for(const e of enemies){if(e.st==='dead')continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);if(d<A.r&&(A.all||d<.55||(pf[0]*dx+pf[1]*dz)/d>.3)&&abs(e.y-P.y)<1.4)hitEnemy(e,A,A.kd?3:1)}
         if(G.duelMode)duelMelee(A,pf);for(const n of npcs){const dx=n.x-P.x,dz=n.z-P.z,d=Math.hypot(dx,dz);if(d<A.r&&(d<.55||(pf[0]*dx+pf[1]*dz)/d>.3))civHit(n,pf[0]*3.5,pf[1]*3.5)}
-        for(const q of G.zone==='plat'?props:[]){if(q.dead||q===P.carry)continue;const dx=q.x-P.x,dz=q.z-P.z,d=Math.hypot(dx,dz)||1;if(A.kick&&q.type==='bin'&&d<A.r+q.r*.7+.3&&(pf[0]*dx+pf[1]*dz)/d>.2){kickProp(q,pf);continue}if(d<A.r+q.r*.7&&(pf[0]*dx+pf[1]*dz)/d>.2){q.hp-=A.kd?2:1;spark(P.x+dx*.6,1,P.z+dz*.6,6,0xfff0c0,4);sfx.block();G.shake=Math.max(G.shake,.05);for(const m of q.ms){m.position.y+=.04;setTimeout(()=>m.position.y-=.04,70)}if(q.hp<=0)breakProp(q)}}
+        for(const q of G.zone==='plat'||G.zone==='hall'?props:[]){if(q.dead||q===P.carry||!!q.hall!==(G.zone==='hall'))continue;const dx=q.x-P.x,dz=q.z-P.z,d=Math.hypot(dx,dz)||1;if(A.kick&&q.type==='bin'&&d<A.r+q.r*.7+.3&&(pf[0]*dx+pf[1]*dz)/d>.2){kickProp(q,pf);continue}if(d<A.r+q.r*.7&&(pf[0]*dx+pf[1]*dz)/d>.2){q.hp-=A.kd?2:1;spark(P.x+dx*.6,1,P.z+dz*.6,6,0xfff0c0,4);sfx.block();G.shake=Math.max(G.shake,.05);for(const m of q.ms){m.position.y+=.04;setTimeout(()=>m.position.y-=.04,70)}if(q.hp<=0)breakProp(q)}}
         if(A.kd){G.shake=Math.max(G.shake,.07);dust(P.x+pf[0]*.9,P.z+pf[1]*.9,3)}}
       if(P.atkE>=A.d){P.atk=0;P.comboWin=.38*Math.max(1,.4/aspd())}}
     if(pressed.jump&&P.onG&&!P.guard&&P.hurtT<=0&&P.atk===0){P.vy=6.4;P.onG=false;sfx.jump()}
@@ -2148,7 +2184,7 @@ function updEnemy(e,dt,busyN){
         else if(LA==='rider'){e.sT=(e.sT===undefined?2:e.sT)-dt;if(e.cd<=0&&busyN<G.bl+1&&dist<1.7)W('swing',.4);else if(e.cd<=0&&busyN<G.bl+1&&dist<8&&dist>2.5&&e.sT<=0){e.sT=rnd(5,7);W('soup',.6)}else if(e.cd<=0&&busyN<G.bl+1&&dist<10&&dist>2)W('zig',.6);else if(dist>1.6)go(e.spd,3.6);else idle()}
         else if(LA==='guitar'){e.pT=(e.pT===undefined?2.5:e.pT)-dt;const ally=enemies.some(q=>q!==e&&q.st!=='dead'&&!q.sheriff&&Math.hypot(q.x-e.x,q.z-e.z)<9);if(e.cd<=0&&busyN<G.bl+1&&e.pT<=0&&ally){e.pT=rnd(10,13);W('play',.4)}else if(e.cd<=0&&busyN<G.bl+1&&dist<1.8)W('swing',.45);else if(e.cd<=0&&busyN<G.bl+1&&dist<3.6)W('riff',.6);else if(dist>3)go(e.spd,3.6);else idle()}
         else if(LA==='drunk'){e.wb=(e.wb||0)+dt;const mv=()=>{const a=want+sin(e.wb*2.1)*.7;e.x+=sin(a)*e.spd*dt;e.z+=cos(a)*e.spd*dt;e.phase+=e.spd*dt*3;setAnim(e,'run')};if(e.cd<=0&&busyN<G.bl+1&&dist<2.4)W('press',.6);else if(e.cd<=0&&busyN<G.bl+1&&dist<8.5)W('volley',.55);else if(dist>1.6)mv();else idle()}
-        else if(LA==='sheriff'){let k='';if(e.cd<=0&&busyN<G.bl+1){const r=Math.random();if(e.tier===2){if(dist<1.7)k=r<.5?'swing':'push';else if(dist<5.5)k=r<.72?'push':'charge'}else if(e.tier===3){if(dist<1.8)k=r<.6?'swing':'jump';else if(dist<12)k=r<.68||dist>6.5?'burst':r<.85?'charge':'jump'}else if(dist<1.7)k=r<.6?'swing':'jump';else if(dist<6.5)k=r<.5?'charge':'jump'}
+        else if(LA==='sheriff'){let k='';if(e.cd<=0&&busyN<G.bl+1){const r=Math.random();if(e.tier===2){if(dist<1.7)k=r<.45?'swing':r<.8?'push':'jump';else if(dist<5.5)k=r<.55?'push':r<.8?'charge':'jump';else if(dist<9)k=r<.5?'egg':''}else if(e.tier===3){if(dist<1.8)k=r<.55?'swing':'jump';else if(dist<12)k=r<.55||dist>8?'burst':r<.72?'nade':r<.87?'charge':'jump'}else if(dist<1.7)k=r<.6?'swing':'jump';else if(dist<6.5)k=r<.4?'charge':r<.7?'jump':'egg';else if(dist<9)k=r<.45?'egg':''}
           if(k){e.st='wind';e.stT=k==='swing'?.4:k==='burst'?.6:.48;e.atkKind=k;e.ang=want;e.shots=7;e.shT=0;sfx.warn()}else if(dist>1.25)go(e.spd,3.6);else setAnim(e,'idle')}
         else if(LA==='push'){if(dist<5.5&&dist>1.2&&e.cd<=0&&busyN<G.bl){e.st='wind';e.stT=.5;e.atkKind='push';e.ang=want;sfx.warn()}else if(dist>1.6)go(e.spd,3.6);else if(e.cd<=0&&busyN<G.bl){e.st='wind';e.stT=.35;e.atkKind='push';e.ang=want;sfx.warn()}else setAnim(e,'idle')}
         else if(LA==='swing'){if(dist<1.7&&e.cd<=0&&busyN<G.bl){e.st='wind';e.stT=.5;e.atkKind='swing';e.ang=want;sfx.warn()}else if(dist>1.25)go(e.spd,3.6);else setAnim(e,'idle')}
@@ -2206,8 +2242,8 @@ function tick(raw){
     G.notoCool=(G.notoCool||0)-dt;if(G.notoCool<=0)G.noto=Math.max(0,(G.noto||0)-2.5*dt);G.shT=(G.shT||0)-dt;
     {const sh=enemies.filter(e=>e.sheriff&&e.st!=='dead'&&!e.leaving),stars=notoStars(G.noto);G.tier=G.tier|0;
      G.reT=(G.reT||0)-dt;if(!sh.length){G.tier=Math.min(G.tier,stars);if(stars>0&&G.reT<=0)G.tier=stars-1}
-     if(stars>G.tier&&!P.dead){G.tier++;G.reT=90;const t=G.tier,L=LOOKS.find(l=>l.tier===t),far=P.x<ZX/2,cnt=t===3?1:2;for(let i=0;i<cnt;i++)mkEnemy('brawler',far?ZX-1.2-i*.8:1.2+i*.8,far?2.9:(i-1)*1.4,L);
-       banner(t===1?'지하철 경찰대 2명 출동!':t===2?'경찰 기동대 2명 출동!':'특공대장 등장!',t===3?'악명이 최고치입니다':'시민을 때리지 않으면 악명이 내려갑니다',2.8);sfx.warn();setTimeout(()=>sfx.warn(),160);G.shake=Math.max(G.shake,t===3?.2:.08)}
+     if(stars>G.tier&&!P.dead){G.tier++;G.reT=90;const t=G.tier,L=LOOKS.find(l=>l.tier===t),far=P.x<ZX/2,cnt=2;for(let i=0;i<cnt;i++)mkEnemy('brawler',far?ZX-1.2-i*.8:1.2+i*.8,far?2.9:(i-1)*1.4,L);
+       banner(t===1?'지하철 경찰대 2명 출동!':t===2?'경찰 기동대 2명 출동!':'특공대장 2명 등장!',t===3?'악명이 최고치입니다':'시민을 때리지 않으면 악명이 내려갑니다',2.8);sfx.warn();setTimeout(()=>sfx.warn(),160);G.shake=Math.max(G.shake,t===3?.2:.08)}
      if(G.noto<15&&sh.length){G.tier=0;for(const e of sh){e.leaving=true;e.st='walk';e.bang.visible=false}ftext(P.x,2.4,P.z,'경찰 철수','sys')}}
     for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){const a=enemies[i],b=enemies[j];if(a.st==='dead'||b.st==='dead'||a.st==='strike'||b.st==='strike')continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d<.6&&d>1e-4){const p=(.6-d)/2;a.x-=dx/d*p;a.z-=dz/d*p;b.x+=dx/d*p;b.z+=dz/d*p}}
     const n0=enemies.length;enemies=enemies.filter(e=>{if(e.st==='dead'&&e.stT<=0){dropEnemy(e);return false}return true});if(enemies.length!==n0)hud();
