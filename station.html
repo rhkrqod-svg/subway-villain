@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="build" content="20261210a">
+<meta charset="utf-8"><meta name="build" content="20261210b">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overscroll-behavior:none}</style>
 <style>html{color-scheme:dark}body{margin:0;background:#050807}[hidden]{display:none!important}</style>
-<script>(function(){var cur="20261210a";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
+<script>(function(){var cur="20261210b";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
 (function(){try{var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h)}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}}catch(e){}})()</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="지하철 히어로">
@@ -946,8 +946,8 @@ function buildConcourse(){
   const TX=(w,h,draw)=>new T.MeshBasicMaterial({map:ctex(w,h,draw)});
   const plane=(mat,w,h,x,y,z,ry)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),mat);o.position.set(x,y,z);o.rotation.y=ry;g.add(o);return o};
   /* ad lightboxes on north wall (face -z) */
-  const ADS=[['#1d5f9e','#fff','단소 교실','수강생 모집 · 어르신 환영','🎵'],['#e8433a','#fff','국밥 한 그릇','든든하게 5,900원','🍲'],['#2f8a4a','#fff','7호선','더 빠르고 더 쾌적하게','🚇'],['#f0c419','#222','중고 캐리어 삽니다','공항도둑 아님','🧳'],['#6b3fa0','#fff','지하철 예절','다리는 모으고 앉아요','🙏']];
-  [18,24,30,45,57].forEach((x,i)=>{const a=ADS[i];part(2.5,1.35,.1,dark,x,1.75,4.86);plane(TX(320,170,(c,w,h)=>{c.fillStyle=a[0];c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.14)';c.fillRect(0,0,w,46);c.font='64px sans-serif';c.textAlign='center';c.fillText(a[4],w-48,64);c.textAlign='left';c.fillStyle=a[1];c.font='bold 40px sans-serif';c.fillText(a[2],18,96);c.font='24px sans-serif';c.fillText(a[3],18,138)}),2.36,1.22,x,1.75,4.80,PI)});
+  const ADS=[['#1d5f9e','#fff','편의점 매입,','어렵지 않습니다','🏪'],['#e8433a','#fff','금융 위기,','알아야 합니다','📉'],['#f0c419','#222','왜 나한테만','X랄인데','🧳'],['#2f8a4a','#fff','당신이 최고야?','You are the best','👍'],['#6b3fa0','#fff','재밌자누~!','','😆']];
+  [18,24,30,45,57].forEach((x,i)=>{const a=ADS[i];part(2.5,1.35,.1,dark,x,1.75,4.86);plane(TX(320,170,(c,w,h)=>{c.fillStyle=a[0];c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.14)';c.fillRect(0,0,w,40);c.font='54px sans-serif';c.textAlign='right';c.fillText(a[4],w-12,60);c.textAlign='left';c.fillStyle=a[1];c.font='bold '+(a[3]?34:42)+'px sans-serif';c.fillText(a[2],16,a[3]?96:112);if(a[3]){c.font='bold 30px sans-serif';c.fillText(a[3],16,142)}}),2.36,1.22,x,1.75,4.80,PI)});
   /* line map on south wall (face +z) */
   for(const x of[8,46]){part(5.2,1.05,.08,dark,x,1.85,-4.86);plane(TX(640,130,(c,w,h)=>{c.fillStyle='#f4f6f2';c.fillRect(0,0,w,h);c.fillStyle='#222';c.font='bold 22px sans-serif';c.fillText('7호선 노선도',16,28);c.fillStyle='#5a7f2a';c.fillRect(30,72,w-60,12);const N=['건대입구','뚝섬유원지','청담','강남구청','학동','논현','반포','고속터미널','내방','이수'];N.forEach((n,i)=>{const px=40+i*(w-80)/9;c.fillStyle='#fff';c.beginPath();c.arc(px,78,10,0,7);c.fill();c.lineWidth=4;c.strokeStyle='#5a7f2a';c.stroke();c.fillStyle='#222';c.font='15px sans-serif';c.textAlign='center';c.fillText(n,px,112)})}),5.04,.98,x,1.85,-4.81,0)}
   /* hanging way signs */
