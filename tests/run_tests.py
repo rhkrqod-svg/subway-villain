@@ -154,6 +154,20 @@ async def t_reset(pg, reload):
     r = await pg.evaluate("[__g.P.lv,__g.P.gear.length,__g.P.mat.tok,JSON.parse(localStorage.getItem('danso3d-prog')).loc]")
     return r[:3] == [1, 0, 0] and r[3] is None, r
 
+@test('police_bench_civ')
+async def t_police_bench_civ(pg):
+    # 경찰 별1~5 모두 경험치·드랍, 승강장·2층 벤치 모두 들기, 시민 도망 속도(2.52)
+    r = await ev(pg, """start();const cop={},rnd0=Math.random;Math.random=()=>0;let drops=0;const ip=g.items.push.bind(g.items);g.items.push=(...a)=>{drops+=a.length;return ip(...a)};
+      for(let t=1;t<=5;t++){const i=idx(l=>l.sheriff&&l.tier===t),e=g.mkBoss(i,21.1,0);e.awake=true;e.intro=0;e.cd=99;e.said=1;e.bip=0;e.hp=1;e.gbT=1e9;face(e);e.ang=-Math.PI/2;
+        const x0=P.xp+P.lv*1e6,n0=drops;P.atk=0;tap('KeyJ');run(30);cop[t]=[e.st==='dead',P.xp+P.lv*1e6>x0,drops>n0];e.hp=0;e.st='dead';run(100)}
+      Math.random=rnd0;delete g.items.push;const bench=[];for(const z of['plat','hall']){g.setZone(z);run(5);const b=g.props.find(p=>p.type==='bench'&&!p.dead&&!!p.hall===(z==='hall'));
+        g.enemies.forEach(e=>{e.hp=0;e.st='dead'});P.carry=null;P.x=b.x;P.z=b.z-.9;P.vx=P.vz=0;tap('KeyF');bench.push(P.carry===b);P.carry=null;
+        const b2=g.props.find(p=>p.type==='bench'&&!p.dead&&p!==b&&!!p.hall===(z==='hall'));b2.hp=1;P.x=b2.x;P.z=b2.z-.9;P.ang=0;P.atk=0;tap('KeyJ');run(30);bench.push(!!b2.dead)}
+      g.setZone('plat');run(5);const n=g.npcs[0];let sp=null;if(n){n.victim=null;n.hurtT=0;n.scared=5;n.x=20;n.z=0;P.x=10;P.z=0;const x0=n.x,z0=n.z;for(let i=0;i<30;i++)g.tick(1/60);sp=+(Math.hypot(n.x-x0,n.z-z0)*2).toFixed(2)}
+      return {cop,bench,sp}""")
+    ok = all(all(v) for v in r['cop'].values()) and r['bench'] == [True, True, True, True] and r['sp'] is not None and 2.2 < r['sp'] < 2.6
+    return ok, r
+
 async def main():
     html = open(FILE, encoding='utf-8').read()
     async with async_playwright() as p:

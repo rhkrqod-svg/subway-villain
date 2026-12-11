@@ -133,6 +133,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | equip_toggle | 장비 눌러 해제·장착 |
   | train_choice | 열차 선택창 |
   | reset | 진행 초기화 |
+  | police_bench_civ | 경찰 별1~5 경험치·드랍, 승강장·2층 벤치 들기·부수기, 시민 도망 속도 |
 
 - 새 기능을 넣으면 여기에도 테스트를 하나 추가하세요.
 
