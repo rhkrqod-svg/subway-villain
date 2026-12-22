@@ -639,7 +639,7 @@ function mkEnemy(kind,x,z,look){
   if(e.mid&&HD&&(G.zone==='train'||G.wave>1))e.dm=Math.min(e.dm,3.1+.2*Math.min(4,G.wave-1));
   if(e.boss&&!L.sheriff&&!DU.on){e.hp=e.max=Math.round(e.max*1.2);e.dm*=1.1}
   if(L.bk==='mask'&&e.boss&&!DU.on){e.hp=e.max=Math.round(e.max*1.7);e.dm*=1.12;e.spd=5.6;e.tpT=4;e.subN=5;e.subHits=0}
-  if(L.bk==='jb'&&!DU.on){e.hp=e.max=Math.round(e.max*4.32);e.dm*=1.56;e.spd=4.2}
+  if(L.bk==='jb'&&!DU.on){e.hp=e.max=Math.round(e.max*3.6);e.dm*=1.56;e.spd=4.2}
   if(!e.boss&&!L.sheriff&&!G.inf&&!DU.on&&kind!=='npc'){const x=Math.max(0,wv-2);e.hp=e.max=Math.round(e.max*(1+.07*x+.002*x*x));e.dm*=1+.045*x+.001*x*x}
   if(G.inf&&!L.sheriff&&!DU.on){const k=1+.12*Math.floor((G.infT||0)/60);e.hp=e.max=Math.round(e.max*k);e.dm*=k}
   collide(e,.3);rig.root.position.set(e.x,0,e.z);rig.root.rotation.y=e.ang;enemies.push(e);return e;
