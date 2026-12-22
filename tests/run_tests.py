@@ -195,18 +195,20 @@ async def t_jabak(pg):
 
 @test('police_challenge')
 async def t_police(pg, reload):
-    # 무협고수 격파 뒤 경찰 무한 챌린지: 단계마다 늘어나는 경찰, 5·10단계 장갑차·로봇, 악명이 내려가도 철수 없음, 최고 기록과 이어하기
+    # 무협고수 격파 뒤 경찰 무한 챌린지: 단계마다 늘어나는 경찰, 3단계마다 장갑차·5단계마다 로봇, 시간 초과 시 다음 단계 합류, 악명이 내려가도 철수 없음, 최고 기록과 이어하기
     r = await ev(pg, """start();G.wave=5;G.sv={route:2,w:5,bn:3,mx:5,rd:1,hall:1};G.hallCleared=true;g.enterSeoul();G.midT=1e9;P.hp=P.max=1e7;const o={n:[],tiers:{},maxAlive:0,vil:0,left:0};
       const live=()=>g.enemies.filter(e=>e.st!=='dead');g.pcStart();
       for(let w=1;w<=10;w++){for(let i=0;i<600&&!(G.pc.on&&G.pc.w===w);i++)run(1);const total=G.pc.q.length;o.n.push(total);const ts=new Set();
         for(let i=0;i<4000&&G.pc.on;i++){G.noto=0;P.hp=P.max;run(1);const L=live();o.maxAlive=Math.max(o.maxAlive,L.length);o.vil+=L.some(e=>!e.sheriff)?1:0;o.left+=L.some(e=>e.leaving)?1:0;L.forEach(e=>ts.add(e.tier));if(i%40===39)L.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1})}
         o.tiers[w]=[...ts].sort().join('')}
-      run(300);o.w=G.pc.w;P.max=100;P.hp=0;const e=live()[0]||g.mkBoss(idx(l=>l.tier===1),P.x+1,P.z);P.hp=1;P.inv=0;for(let i=0;i<3000&&!P.dead;i++){P.inv=0;P.hp=Math.min(P.hp,1);run(1)}
+      for(let i=0;i<600&&!G.pc.on;i++)run(1);o.w=G.pc.w;
+      const lim=G.pc.lim;P.hp=P.max=1e7;for(let i=0;i<60*(lim-3);i++){P.hp=P.max;run(1)}const w0=G.pc.w,l0=G.pc.q.length+live().length;for(let i=0;i<60*60&&G.pc.w===w0;i++){P.hp=P.max;run(1)}run(120);o.late=[w0,G.pc.w,G.pc.q.length+live().length>l0,live().length<=14];
+      P.max=100;P.hp=0;const e=live()[0]||g.mkBoss(idx(l=>l.tier===1),P.x+1,P.z);P.hp=1;P.inv=0;for(let i=0;i<3000&&!P.dead;i++){P.inv=0;P.hp=Math.min(P.hp,1);run(1)}
       o.dead=P.dead;o.best=g.pcBest().w;await new Promise(r=>setTimeout(r,1500));o.txt=document.getElementById('ovs').textContent;return o""")
     pg2 = await reload()
     z = await ev(pg2, "G.pick='d';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));run(400);const a=[G.zone,!!G.pc,G.pc&&G.pc.w,g.pcBest().w];G.resume=false;g.newGame();return [...a,!!G.pc,G.zone]")
-    ok = (r['n'] == sorted(r['n']) and r['n'][9] > r['n'][0] and r['maxAlive'] <= 14 and r['vil'] == 0 and r['left'] == 0 and '4' in r['tiers']['5'] and '5' in r['tiers']['10']
-          and r['w'] == 11 and r['dead'] and r['best'] == 11 and '11단계' in r['txt'] and z == ['seoul', True, 1, 11, False, 'plat'])
+    ok = (r['n'][9] > r['n'][4] > r['n'][0] and r['maxAlive'] <= 14 and r['vil'] == 0 and r['left'] == 0 and all(('4' in r['tiers'][str(w)]) == (w % 3 == 0) and ('5' in r['tiers'][str(w)]) == (w % 5 == 0) for w in range(1, 11)) and r['late'] == [11, 12, True, True]
+          and r['w'] == 11 and r['dead'] and r['best'] == 12 and '12단계' in r['txt'] and z == ['seoul', True, 1, 12, False, 'plat'])
     return ok, [r, z]
 
 @test('noto_decay')

@@ -639,7 +639,7 @@ function mkEnemy(kind,x,z,look){
   if(e.mid&&HD&&(G.zone==='train'||G.wave>1))e.dm=Math.min(e.dm,3.1+.2*Math.min(4,G.wave-1));
   if(e.boss&&!L.sheriff&&!DU.on){e.hp=e.max=Math.round(e.max*1.2);e.dm*=1.1}
   if(L.bk==='mask'&&e.boss&&!DU.on){e.hp=e.max=Math.round(e.max*1.7);e.dm*=1.12;e.spd=5.6;e.tpT=4;e.subN=5;e.subHits=0}
-  if(L.bk==='jb'&&!DU.on){e.hp=e.max=Math.round(e.max*2.4);e.dm*=1.3;e.spd=4.2}
+  if(L.bk==='jb'&&!DU.on){e.hp=e.max=Math.round(e.max*4.32);e.dm*=1.56;e.spd=4.2}
   if(!e.boss&&!L.sheriff&&!G.inf&&!DU.on&&kind!=='npc'){const x=Math.max(0,wv-2);e.hp=e.max=Math.round(e.max*(1+.07*x+.002*x*x));e.dm*=1+.045*x+.001*x*x}
   if(G.inf&&!L.sheriff&&!DU.on){const k=1+.12*Math.floor((G.infT||0)/60);e.hp=e.max=Math.round(e.max*k);e.dm*=k}
   collide(e,.3);rig.root.position.set(e.x,0,e.z);rig.root.rotation.y=e.ang;enemies.push(e);return e;
@@ -1737,22 +1737,28 @@ function spawnRallyMid(){
 function infQueue(){G.infWait=true}
 function infUp(){G.infLv++;G.wave++;G.station='무한 '+(G.infLv+1)+'단계';try{drawName(G.station)}catch(e){}ftext(P.x,2.8,P.z,'난이도 상승!','crit');setTimeout(()=>{if(G.state!=='play')return;banner('⚠ 난이도 상승! '+(G.infLv+1)+'단계','보스를 쓰러뜨렸어요 · 이제 빌런과 보스가 더 강해지고 더 많이 몰려옵니다',3.4);sfx.warn()},2700)}
 /* ---------- 경찰 무한 챌린지: 무협고수를 깬 뒤 서울 밤거리에서 단계마다 더 많은 경찰이 몰려온다 (악명과 무관) ---------- */
-const PCK='danso3d-cop',PCHP=[0,.4,.4,.45,.5,.5],PCDM=[0,.6,.6,.6,.7,.7];
+const PCK='danso3d-cop',PCHP=[0,.4,.4,.45,.3,.25],PCDM=[0,.6,.6,.6,.7,.7];
 function pcBest(){try{return (JSON.parse(localStorage.getItem(PCK)||'{}')||{})[LK(PCH)]||{w:0,k:0}}catch(e){return {w:0,k:0}}}
 function pcSave(){const c=G.pc;if(!c||!c.w)return;const b=pcBest();if(c.w<b.w||c.w===b.w&&c.k<=b.k)return;c.rec=b.w>0;try{const a=JSON.parse(localStorage.getItem(PCK)||'{}')||{};a[LK(PCH)]={w:c.w,k:c.k};localStorage.setItem(PCK,JSON.stringify(a))}catch(e){}}
 function pcAlive(){return enemies.filter(e=>e.sheriff&&e.st!=='dead').length}
 function pcList(w){const n=Math.min(40,8+3*w),q=[];for(let i=0;i<n;i++){const r=Math.random();q.push(w>=3&&r<Math.min(.25,.06+.02*w)?3:w>=2&&r<.55?2:1)}
-  if(w%5===0){const big=w%10===0?[5]:[4];if(w>=15)big.push(w%10===0?4:5);big.forEach((t,i)=>q.splice(4+i*5,0,t))}return q}
+  /* 장갑차는 3단계마다, 로봇 경찰은 5단계마다 */
+  if(w%5===0)q.splice(4,0,5);if(w%3===0)q.splice(3,0,4);return q}
+/* 단계 제한 시간(초): 경찰 수에 맞춰 길어지고, 장갑차·로봇 단계는 더 길다 */
+function pcLim(w){return Math.min(120,32+4*w+(w%5===0?25:0)+(w%3===0?15:0))}
+function pcNext(late){const c=G.pc,add=pcList(++c.w);c.q=c.q.concat(add).slice(0,45);c.sp=0;c.on=true;c.lim=pcLim(c.w);
+  banner((late?'⏱ 시간 초과! ':'🚨 ')+c.w+'단계',(late?'남은 경찰에 ':'경찰 ')+add.length+'명 '+(late?'추가 출동':'출동 · 제한 시간 '+c.lim+'초'),2.4);sfx.warn();if(late)G.shake=Math.max(G.shake,.15);pcSave()}
 function pcStart(){G.infWait=false;G.inf=true;G.infT=0;G.infMin=0;G.infLv=0;G.rallyMid=[];G.pc={w:0,k:0,q:[],t:1.5,sp:0,on:false,best:pcBest().w};G.station='서울 밤거리';G.phase='fight';startMis([mkMis('clear',{text:'몰려오는 경찰을 버텨 내기'})]);
   if(G.sv){G.sv.cp=1;locSave()}banner('🚨 경찰 무한 챌린지','서울의 모든 경찰이 몰려옵니다 · 쓰러질 때까지 버티세요',3.2);sfx.warn();setTimeout(()=>sfx.warn(),260);hud()}
 function pcSpawn(t){const c=G.pc,L=LOOKS.find(l=>l.tier===t),d=rnd(13,16),sd=P.x-d<1.5?1:P.x+d>ZX-1.5?-1:Math.random()<.5?1:-1,x=clamp(P.x+sd*d,1.5,ZX-1.5),e=mkEnemy('brawler',x,L.tank?0:rnd(-3.5,3.5),L),k=c.w-1;
   e.hd=true;e.hp=e.max=Math.round(e.max*PCHP[t]*(1+.1*k));e.dm*=PCDM[t]*Math.min(2.5,1+.05*k);e.spd*=Math.min(1.35,1.1+.015*k);e.awake=true;dust(e.x,e.z,6);
   if(t>=4){banner(t===4?'🚨 진압 장갑차 출동!':'🤖 로봇 경찰 7호 출격!',c.w+'단계',2.4);sfx.warn();G.shake=Math.max(G.shake,.25)}return e}
 function pcTick(dt){const c=G.pc,el=$('itm');G.infT+=dt;G.noto=NOTO_THRESHOLDS[NOTO_MAX];G.tier=NOTO_MAX;
-  if(!c.on){c.t-=dt;if(c.t<=0){c.w++;c.q=pcList(c.w);c.sp=0;c.on=true;banner('🚨 '+c.w+'단계','경찰 '+c.q.length+'명 출동',2.2);sfx.warn();pcSave()}}
-  else{const n=pcAlive();c.sp-=dt;if(c.q.length&&c.sp<=0&&n<Math.min(14,7+(c.w>>1))){c.sp=Math.max(.25,.7-.03*c.w);pcSpawn(c.q.shift())}
-    else if(!c.q.length&&!n){c.on=false;c.t=4;P.hp=Math.min(P.max,P.hp+Math.round(P.max*.15));addScore(300*c.w);pcSave();dropItem('drink',clamp(P.x+1.2,1,ZX-1),P.z);banner(c.w+'단계 돌파!','체력 15% 회복 · 곧 더 많은 경찰이 몰려옵니다',2.6);sfx.chime()}}
-  const left=c.q.length+pcAlive(),tx=c.w+'/'+left+'/'+c.k;el.hidden=false;if(el._t!==tx){el._t=tx;el.innerHTML='🚨 '+Math.max(1,c.w)+'단계<small>남은 경찰 '+left+'명 · 처치 '+c.k+'명'+(Math.max(c.best,c.w)>1?' · 최고 '+Math.max(c.best,c.w)+'단계':'')+'</small>';hud()}}
+  if(!c.on){c.t-=dt;if(c.t<=0)pcNext(false)}
+  else{const n=pcAlive();c.sp-=dt;c.lim-=dt;if(c.q.length&&c.sp<=0&&n<Math.min(14,7+(c.w>>1))){c.sp=Math.max(.25,.7-.03*c.w);const t=c.q.shift();if(t>=4&&enemies.filter(e=>e.tier>=4&&e.st!=='dead').length>=2)c.q.push(t);else pcSpawn(t)}
+    else if(!c.q.length&&!n){c.on=false;c.t=4;P.hp=Math.min(P.max,P.hp+Math.round(P.max*.15));addScore(300*c.w);pcSave();dropItem('drink',clamp(P.x+1.2,1,ZX-1),P.z);banner(c.w+'단계 돌파!','체력 15% 회복 · 곧 더 많은 경찰이 몰려옵니다',2.6);sfx.chime()}
+    else if(c.lim<=0)pcNext(true)}
+  const left=c.q.length+pcAlive(),ls=c.on?Math.max(0,Math.ceil(c.lim)):-1,tx=c.w+'/'+left+'/'+c.k+'/'+ls;el.hidden=false;if(el._t!==tx){el._t=tx;el.innerHTML='🚨 '+Math.max(1,c.w)+'단계<small>'+(ls<0?'':'<span style="color:'+(ls<=10?'#ff6a5a':'#fff')+'">⏱ '+ls+'초</span> · ')+'남은 '+left+'명 · 처치 '+c.k+'명'+(Math.max(c.best,c.w)>1?' · 최고 '+Math.max(c.best,c.w)+'단계':'')+'</small>';hud()}}
 function infStart(){if(G.zone==='seoul'){pcStart();return}G.infWait=false;G.inf=true;G.infT=0;G.infMin=0;G.infLv=Math.max(0,(G.wave|0)-STORY_END);G.rallyMid=LOOKS.filter(l=>l.mid);G.rallyMidAt=12;G.rallyMidCount=0;G.rallyMidLast=null;G.isT=2;G.ibT=rnd(40,55);G.station='무한 '+(G.infLv+1)+'단계';try{drawName(G.station)}catch(e){}G.phase='fight';startMis([]);banner('무한 모드 · '+(G.infLv+1)+'단계',(G.zone==='seoul'?'거리 양쪽에서':G.zone==='hall'?'대합실 양쪽 통로에서':'빈 철로와 계단에서')+' 빌런과 보스가 몰려옵니다 · 보스를 쓰러뜨릴 때마다 난이도가 올라가요 · 죽으면 1단계부터',4.5);sfx.warn();hud()}
 function infSpawn(boss){const hall=G.zone!=='plat',stair=!hall&&Math.random()<.4,x=hall?(P.x<ZX/2?ZX-2.2:2.2):stair?ZX-1.3:rnd(3,ZX-3),z=hall?rnd(-1.8,2.6):stair?rnd(1.3,2.4):-ZZ+.55;
   let e;if(boss){const BL=STORY_BOSSES.map(storyLook);const BL2=BL.filter(l=>l.bk!==G.lastBossL),BB=pick(BL2.length?BL2:BL);G.lastBossL=BB.bk;e=mkEnemy('brawler',x,z,BB);banner('보스 난입!',e.look.name+(G.zone==='seoul'?' · 골목에서':hall?' · 대합실 통로에서':stair?' · 계단에서':' · 철로에서'),2.6);sfx.warn()}
