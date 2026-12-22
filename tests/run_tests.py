@@ -37,6 +37,16 @@ def test(name):
 async def ev(pg, body, arg=None):
     return await pg.evaluate("async (A)=>{" + PRE + body + "}", arg)
 
+@test('kit_files')
+async def t_kit(pg):
+    import json, re, struct
+    root = os.path.dirname(os.path.abspath(FILE)); src = open(FILE, encoding='utf-8').read(); names = set()
+    for k in ('char', 'station', 'cabin', 'hall', 'stair', 'street'):
+        d = open(os.path.join(root, 'models', k + '-kit.glb'), 'rb').read(); names |= {n['name'] for n in json.loads(d[20:20 + struct.unpack('<I', d[12:16])[0]])['nodes']}
+    used = set(re.findall(r"(?:gK|kitInst)\('(\w+)'", src)) | set(re.findall(r'KIT\.([A-Z]\w+)', src))
+    tex = [f for f in set(re.findall(r"kitTex\('([\w.]+)'", src)) if not os.path.exists(os.path.join(root, 'models', f))]
+    return len(used) > 40 and used <= names and not tex, [len(used), sorted(used - names), tex]
+
 @test('load')
 async def t_load(pg):
     r = await ev(pg, "start();run(120);return [P.hp>0, g.enemies.length>=0]")

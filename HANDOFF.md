@@ -1,11 +1,17 @@
 # 지하철 히어로 — 개발 인수인계 문서
 
-다른 AI(또는 개발자)가 이어서 작업할 때 먼저 읽는 문서입니다. 기준 파일은 `station.html` (3D 버전, 공개 주소 `https://rhkrqod-svg.github.io/subway-villain/station.html`) 입니다. 문서와 코드가 다르면 코드가 맞습니다. (마지막 정리: 2026-12-22, 드랍률 안내 수정까지 반영)
+다른 AI(또는 개발자)가 이어서 작업할 때 먼저 읽는 문서입니다. 기준 파일은 `station.html` (3D 버전, 공개 주소 `https://rhkrqod-svg.github.io/subway-villain/station.html`) 입니다. 문서와 코드가 다르면 코드가 맞습니다. (마지막 정리: 2026-12-22, 전체 그래픽 교체까지 반영)
 
 ## 1. 한눈에 보기
 
 - 7호선 지하철을 배경으로 한 3D 코믹 풍자 액션 게임. 주인공은 **단소히어로**(단소 든 할아버지)와 **자르반**(84세 기사) 중 선택.
-- **파일 하나짜리 게임**: HTML·CSS·JS·이미지(base64)가 전부 `station.html` 안에 있음. 빌드 과정 없음.
+- **거의 파일 하나짜리 게임**: HTML·CSS·JS·이미지(base64)가 `station.html` 안에 있음. 빌드 과정 없음. 3D 부품과 바닥 질감만 `models/` 폴더에 따로 있음.
+- **3D 부품** (`kitLoad` 근처): 코드가 먼저 기본 도형으로 만들고, `models/*.glb`가 도착하면 겉모습만 바꿈. 충돌, 부수기, 들기, 이벤트 규칙은 그대로. 파일이나 GLTFLoader(jsdelivr)를 못 불러오면 기본 도형으로 진행됨.
+  - 불러오는 순서: `char`(캐릭터) → `station`(승강장) → `cabin`(열차 안) → `hall`(대합실) → `stair`(계단) → `street`(서울 거리). 부품이 다 오면 `kitWhen`이 `platKit`/`cabinKit`/`hallKit`/`stairKit`/`streetKit`을 부름.
+  - 바뀔 기본 도형에는 `userData.old`를 붙임(대합실은 `OL`, 서울은 `old()`). 간판, 광고, 화살표, 상품처럼 남길 것에는 붙이지 않음. 벤치·자판기·휴지통은 `kitProp`이 바꿈.
+  - 장소 부품은 조명을 질감에 구워 `MeshBasicMaterial`로 그림. 안 보이는 구역의 질감은 `kitFree`가 메모리에서 내림.
+  - 캐릭터는 뼈대·동작·색은 `makeRig` 그대로이고, `gK('이름', 기본도형)`으로 부른 부위의 모양만 `char-kit.glb`에서 가져옴. 좌우가 다른 부위는 `mir`로 뒤집음.
+  - 다시 만들기: `tools/blender/`의 `build_station_kit.py`(승강장), `build_zone_kits.py`(대합실·계단·거리·열차 안), `build_char_kit.py`(캐릭터), `make_floor.py`(바닥 질감). 최종본은 샘플 320 이상. 파일을 바꾸면 코드의 `?v=` 숫자를 올릴 것.
 - 외부 의존: three.js r128 (cdnjs), Google Fonts, Supabase(카카오 로그인·계정 저장).
 - 배포: `main`에 머지하면 GitHub Pages로 바로 공개됨. 작업은 브랜치와 PR로 하고, 머지는 사용자가 배포하라고 한 뒤에만 함.
 - 저장소의 다른 파일(`index.html`, `3d.html`, `assets.js` 등)은 예전 버전/자산입니다. 현재 개발은 `station.html`만 합니다.
@@ -161,6 +167,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
 
   | 테스트 | 확인 내용 |
   |---|---|
+  | kit_files | `models/` 부품 파일과 코드가 쓰는 부품 이름 |
   | load | 로딩 |
   | level_persist | 레벨 저장 |
   | gear_persist | 장비 저장 |
@@ -187,7 +194,8 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
 ## 8. 남은 할 일
 
 **사용자가 나중에 하기로 한 일**
-- 3D 캐릭터 모델 교체. AI 생성 도구, Mixamo, Blender를 쓰는 방법을 이야기했고 아직 시작하지 않음. 무협고수부터 바꾸자는 것은 제안일 뿐 정해지지 않음. 지금 캐릭터는 코드로 만든 만화풍 모델(`makeRig`)이고 외부 모델 파일은 없음.
+- 새 그래픽은 PC 크롬에서만 확인함. 실제 폰에서 속도와 발열을 확인하고, 느리면 캐릭터 면 수(`build_char_kit.py`의 숫자)나 질감 크기를 줄이기.
+- 장갑차, 자르반의 갑옷과 투구, 무기는 아직 코드로 만든 도형.
 
 **확인이 필요한 일**
 - 무협고수 참고 이미지가 실제 사람을 본뜬 것인지 답을 받지 못함. 답을 받기 전에는 참고 이미지의 얼굴을 게임이나 새 3D 모델에 쓰지 않기.
