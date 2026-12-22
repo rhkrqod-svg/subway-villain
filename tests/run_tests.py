@@ -167,6 +167,31 @@ async def t_police_bench_civ(pg):
       return {cop,bench,sp}""")
     ok = all(all(v) for v in r['cop'].values()) and r['bench'] == [True, True, True, True] and r['sp'] is not None and 2.2 < r['sp'] < 2.6
     return ok, r
+@test('seoul_night')
+async def t_seoul(pg, reload):
+    # 공항도둑 격파 -> 1번 출구 계단 -> 서울 밤거리 -> 중간 보스 3명 -> 자박꼼 할아버지 -> 무한 모드, 저장은 서울부터
+    r = await ev(pg, """start();const wait=ms=>new Promise(r=>setTimeout(r,ms)),o=[],kill=()=>g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1}),live=()=>g.enemies.filter(e=>e.st!=='dead');
+      G.wave=5;G.bn=3;G.sv={route:2,w:5,bn:3,mx:5,rd:1};g.enterConcourse(false);kill();P.x=22;P.hp=P.max=9999;run(90);kill();run(30);o.push(G.phase);
+      P.x=58;P.z=-.6;run(2);await wait(600);o.push(G.zone);P.x=23;run(2);await wait(600);o.push(G.zone,G.phase);
+      const mids=[];for(let n=0;n<3;n++){for(let i=0;i<400&&!live().some(e=>e.mid);i++)run(1);mids.push(live().find(e=>e.mid).look.atk);kill();run(10)}o.push(mids.join());
+      for(let i=0;i<900&&G.phase!=='seoulBoss';i++)run(1);const b=live().find(e=>e.boss);o.push(b&&b.look.bk,G.phase);kill();run(260);o.push(G.inf);return o""")
+    pg2 = await reload()
+    z = await ev(pg2, "G.pick='d';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));return G.zone")
+    return r == ['hallExit', 'stair', 'seoul', 'seoulWalk', 'drunk,rider,guitar', 'jb', 'seoulBoss', True] and z == 'seoul', [r, z]
+
+@test('jabak_skills')
+async def t_jabak(pg):
+    # 점혈·따봉 장풍: 가드 불가 + 3초 스턴 + 연속 스턴 면역 / 옆으로 피하기 / 드롭킥·연타는 가드 가능
+    r = await ev(pg, """start();g.enterSeoul();G.midT=1e9;const o={};
+      const go=(k,opt={})=>{g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(120);const e=boss('jb');P.hp=P.max=5000;P.y=0;P.vx=P.vz=0;P.stunT=0;P.stImm=opt.imm||0;P.inv=0;P.hurtT=0;P.x=22;P.z=0;P.ang=Math.PI/2;e.x=22+(opt.d||2);e.z=0;e.ang=-Math.PI/2;e.st='wind';e.stT=.45;e.atkKind=k;e.cd=99;
+        g.K.guard=!!opt.guard;run(10);P.guardT=1;if(opt.side)P.z=2.2;let st=0,n=0;for(let i=0;i<110;i++){run(1);e.cd=99;if(P.stunT>0){st=Math.max(st,P.stunT);n++}}g.K.guard=false;return {hurt:P.hp<5000,stun:+st.toFixed(1),x:+P.x.toFixed(1),est:e.st}};
+      o.jeom=go('jeom',{guard:1});o.jeomSide=go('jeom',{side:1});o.jang=go('jang',{guard:1,d:5});o.jangSide=go('jang',{side:1,d:5});o.imm=go('jeom',{imm:9});o.drop=go('drop',{d:3});o.dropG=go('drop',{guard:1,d:3});o.dropSide=go('drop',{side:1,d:3});o.combo=go('combo',{d:1.3});o.comboG=go('combo',{guard:1,d:1.3});
+      g.stunPlayer();P.stImm=0;return o""")
+    s = lambda k: (r[k]['hurt'], r[k]['stun'] > 2.8)
+    ok = (s('jeom') == (True, True) and s('jang') == (True, True) and s('jeomSide') == (False, False) and s('jangSide') == (False, False)
+          and s('imm') == (True, False) and s('drop') == (True, False) and s('dropG') == (False, False) and s('dropSide') == (False, False)
+          and s('combo') == (True, False) and s('comboG') == (False, False))
+    return ok, r
 
 async def main():
     html = open(FILE, encoding='utf-8').read()
