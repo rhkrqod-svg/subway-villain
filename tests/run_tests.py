@@ -218,6 +218,22 @@ async def t_noto(pg):
       for(const h of [0,1]){const e=g.mkBoss(idx(l=>!l.boss&&!l.mid&&!l.sheriff&&l.kind==='brawler'),21,0);e.hp=1;e.awake=true;e.cd=99;face(e);if(h){e.harass=g.npcs[0]||{}}P.ki=100;G.noto=80;G.notoCool=9;for(let i=0;i<90&&e.st!=='dead';i++){e.cd=99;if(i%15===0)tap('KeyJ');else run(1)}o.push(e.st,+(80-G.noto).toFixed(1))}return o""")
     return r == [3, 'dead', 5, 'dead', 5], r
 
+@test('cop_skills')
+async def t_cop_skills(pg):
+    # 경찰 기술: 포위(앞뒤 동시), 방패 벽(가드 가능), 호각(4초 가속 후 원래 속도), 레이저 빔(가드 불가·옆/점프 회피·쓸기)
+    r = await ev(pg, """start();g.enterSeoul();G.midT=1e9;const o={};const mk=(t,x,z)=>{const e=g.mkBoss(idx(l=>l.tier===t),x,z);e.awake=true;e.hp=e.max=1e6;e.cd=0;return e};
+      const base=()=>{g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(120);g.eprojs.length=0;G.noto=1000;G.tier=5;G.notoCool=1e9;G.reT=1e9;G.wallT=0;P.hp=P.max=1e6;P.x=28;P.z=0;P.y=0;P.vx=P.vz=0;P.inv=0;P.hurtT=0;P.ang=Math.PI/2;g.K.guard=false};
+      const till=(f,n=900)=>{for(let i=0;i<n;i++){if(f())return true;P.hp=1e6;P.inv=9;P.x=28;P.z=0;run(1)}return false};
+      base();const a=mk(1,30,0),b=mk(1,31,1);o.sur=till(()=>{a.cd=Math.max(a.cd,.02);return a.st==='wind'&&b.st==='wind'&&a.stT===b.stT});o.surSides=(a.x-P.x)*(b.x-P.x)+(a.z-P.z)*(b.z-P.z)<0;
+      for(const guard of[0,1]){base();const c=mk(2,33,1),d=mk(2,33.5,-1);let hit=0;o['wall'+guard]=till(()=>c.atkKind==='wall'&&c.st==='strike'&&d.atkKind==='wall');P.inv=0;P.hp=1e6;g.K.guard=!!guard;P.guardT=1;for(let i=0;i<60;i++){run(1);if(c.st!=='strike'&&d.st!=='strike')break}o['wallHit'+guard]=P.hp<1e6;g.K.guard=false}
+      base();const w=mk(3,33,0),q=mk(2,34,-1);q.cd=99;const v0=q.spd;o.whis=till(()=>q.hurT>0);o.fast=+(q.spd/v0).toFixed(2);till(()=>!(q.hurT>0));o.back=+(q.spd/v0).toFixed(2);
+      const beam=(m)=>{base();const e=mk(5,33,0);if(m==='sweep')e.hp=e.max*.4;e.bmT=0;if(!till(()=>e.atkKind==='beam'))return 'none';let i=0;while(e.st==='wind'&&i++<200){P.inv=9;if(m==='side'&&e.stT<.35)P.z=2;run(1)}
+        P.inv=0;P.hp=1e6;if(m==='guard'){g.K.guard=true;P.guardT=1}let mn=1e6;for(i=0;i<80&&e.st==='strike';i++){P.x=28;P.z=m==='side'?2:0;if(m==='jump'){P.y=1.2;P.vy=0}run(1);mn=Math.min(mn,P.hp)}g.K.guard=false;P.y=0;return [mn<1e6,e.st]};
+      for(const m of['hit','guard','side','jump','sweep'])o['beam_'+m]=beam(m);return o""")
+    ok = (r['sur'] and r['surSides'] and r['wall0'] and r['wall1'] and r['wallHit0'] and not r['wallHit1'] and r['whis'] and r['fast'] == 1.3 and r['back'] == 1
+          and r['beam_hit'] == [True, 'cool'] and r['beam_guard'] == [True, 'cool'] and r['beam_side'][0] is False and r['beam_jump'][0] is False and r['beam_sweep'][0] is True)
+    return ok, r
+
 async def main():
     html = open(FILE, encoding='utf-8').read()
     async with async_playwright() as p:
