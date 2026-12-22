@@ -69,6 +69,12 @@ async def t_skill_pose(pg):
     r = await ev(pg, "start();P.lv=6;P.sk={k1:1,k2:1};const e=boss('umb');face(e);P.inv=9;P.ki=100;const h=e.hp;tap('KeyT');const a=[P.skA,P.ki,e.hp<h];run(60);P.ki=100;tap('KeyG');const b=[P.skA,P.ki];run(60);return [a,b,P.skA]")
     return r == [['gb', 70, True], ['es', 50], 0], r
 
+@test('title_pick')
+async def t_title_pick(pg):
+    # 시작 화면: 빈 곳이나 캐릭터를 눌러도 시작되지 않고, 시작 버튼으로만 시작된다
+    r = await pg.evaluate("()=>{const g=__g,d=(e)=>{for(const t of['pointerdown','pointerup','click'])e.dispatchEvent(new PointerEvent(t,{bubbles:true}))},q=s=>document.querySelector(s),o=[];d(q('#ov'));o.push(g.G.state);d(q('#who'));o.push(g.G.state);d(q('#chs [data-ch=j]'));o.push(g.G.state,g.G.pick);d(q('#chs [data-ch=d]'));o.push(g.G.pick);d(q('#chs [data-ch=j]'));d(q('#ovb'));o.push(g.G.state,g.PCH);return o}")
+    return r == ['title', 'title', 'title', 'j', 'd', 'play', 'j'], r
+
 @test('level_persist')
 async def t_level(pg, reload):
     lv = await ev(pg, "start();g.addXp(700);run(10);return P.lv")
@@ -141,7 +147,7 @@ async def t_save(pg, reload):
     await ev(pg, "localStorage.setItem('danso3d-prog',JSON.stringify({d:null,j:null,seen:[],al:[0,0],locD:{route:2,w:3,bn:2,mx:3,rd:0,fd:0,c:1,t:Date.now(),sc:100},locDJ:{w:2,bn:1,mx:2,t:Date.now()}}));localStorage.setItem('danso3d-mode','e');localStorage.setItem('danso3d-char','d');return 1")
     pg2 = await reload()
     t = await pg2.evaluate("document.getElementById('ovs').textContent")
-    await pg2.evaluate("document.getElementById('ov').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+    await pg2.evaluate("document.getElementById('ovb').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
     await pg2.wait_for_timeout(300)
     r = await pg2.evaluate("[__g.G.wave,__g.G.station,__g.enemies.some(e=>e.boss&&e.st!=='dead')]")
     s = await ev(pg2, "document.getElementById('svb').click();return document.getElementById('svb').textContent")

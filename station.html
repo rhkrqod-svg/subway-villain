@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="build" content="20261222c">
+<meta charset="utf-8"><meta name="build" content="20261222d">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overscroll-behavior:none}</style>
 <style>html{color-scheme:dark}body{margin:0;background:#050807}[hidden]{display:none!important}</style>
-<script>(function(){var cur="20261222c";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
+<script>(function(){var cur="20261222d";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
 (function(){try{var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h)}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}}catch(e){}})()</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="지하철 히어로">
@@ -187,6 +187,13 @@ kbd{background:var(--panel);border:1px solid #2c3833;border-radius:5px;padding:1
 @media (prefers-reduced-motion:reduce){#ov *,#bint *{animation:none!important}}
 @media (orientation:portrait){#ovs{max-width:70cqw}}
 #ov.ttl #who::before{content:"";position:absolute;inset:-14% -34% -40% -22%;z-index:-1;background:radial-gradient(ellipse at 50% 55%,rgba(8,10,9,.86),rgba(8,10,9,.6) 45%,transparent 72%);pointer-events:none}
+/* hero choice: two full-size buttons; only the start button starts the game */
+#who{width:clamp(212px,27cqw,460px)}#cst{background:rgba(10,13,12,.72);padding:.5em .6em}
+#chs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+#chs button,#chs button.on{order:0;margin:0;min-height:clamp(50px,6.2cqw,92px);padding:.45em .4em;border:2px solid rgba(240,243,236,.3);background:rgba(10,13,12,.72);color:var(--fg);opacity:1;cursor:pointer;font:400 clamp(16px,2cqw,32px)/1.15 var(--ttl);touch-action:manipulation}
+#chs button:hover{border-color:var(--line7hi)}#chs button.on{background:var(--line7);border-color:var(--line7)}
+#chs button::before,#chs button.on::before{display:none}
+#chs button small,#chs button.on small{display:block;margin-top:.35em;white-space:nowrap;letter-spacing:-.04em;font:500 clamp(10px,1.05cqw,15px)/1.25 var(--body);color:#c9cfc9}#chs button.on small{color:#fff}
 /* skill call: beside the action, never over it */
 #spf,#spf.cy,#spf.boom,#spf.mu,#spf.sm{background:radial-gradient(ellipse at 50% 52%,transparent 42%,rgba(255,196,84,.26) 100%)}
 #spf.cy,#spf.mu{background:radial-gradient(ellipse at 50% 52%,transparent 42%,rgba(84,186,255,.26) 100%)}
@@ -2551,7 +2558,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',()=>{fitVV();
 function goFull(){if(document.fullscreenElement)return;let pr;try{pr=stage.requestFullscreen?stage.requestFullscreen({navigationUI:'hide'}):Promise.reject()}catch(e){pr=Promise.reject()}Promise.resolve(pr).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{stage.classList.add('full')});setTimeout(()=>{fitVV();resize()},150);setTimeout(()=>{fitVV();resize()},600)}
 if(window.matchMedia&&matchMedia('(pointer:coarse)').matches){stage.classList.add('full');for(const ev of['pointerup','touchend','click'])addEventListener(ev,()=>{if(!document.fullscreenElement)goFull()},{capture:true,passive:true})}
 function tapStart(){if($('rsave').disabled)return;ac();if(G.state==='title'||G.state==='over'&&G.t-G.overT>.8){goFull();G.resume=1;newGame();G.resume=0}}
-$('ov').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();tapStart()});$('rsb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const b=$('rsb');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='⚠ 레벨·장비·아이템·저장 위치 전부 삭제돼요. 한 번 더 누르면 초기화';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('arm');b.textContent='🗑 진행 초기화'},4000);return}clearTimeout(b._t);b.textContent='초기화 중…';fullReset()});
+$('ov').addEventListener('pointerdown',e=>{e.stopPropagation();if(!e.target.closest||!e.target.closest('#ovb'))return;e.preventDefault();tapStart()});$('rsb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const b=$('rsb');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='⚠ 레벨·장비·아이템·저장 위치 전부 삭제돼요. 한 번 더 누르면 초기화';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('arm');b.textContent='🗑 진행 초기화'},4000);return}clearTimeout(b._t);b.textContent='초기화 중…';fullReset()});
 async function fullReset(){const rs=Date.now();for(const k of['danso3d-prog','danso3d-gear','danso3d-pending','danso3d-tip-up'])try{localStorage.removeItem(k)}catch(e){}
   PR={d:null,j:null,seen:[],al:[0,0],a1g:0,loc:null,locH:null,rs};try{localStorage.setItem(PRK,JSON.stringify(PR))}catch(e){}
   P.eq={danso:{id:gid++,s:'danso',b:0,g:0,lv:0}};P.gear=[];P.cinv={d:{eq:P.eq,gear:P.gear},j:{eq:{},gear:[]}};PCH='d';P.aeq=[{},{}];P.mat={tok:0,gold:0,charm:0};P.bag=[];const d=gearPack();GS=d;
