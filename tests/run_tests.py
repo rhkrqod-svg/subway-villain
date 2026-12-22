@@ -53,6 +53,12 @@ async def t_kit(pg):
     mo = json.load(open(os.path.join(root, 'models', 'motion.json'), encoding='utf-8')); miss += [] if len(mo) else ['motion.json']
     return len(used) > 40 and used <= names and not tex and not miss, [len(used), sorted(used - names), tex, miss]
 
+@test('build_mark')
+async def t_build(pg):
+    import re
+    src = open(FILE, encoding='utf-8').read(); a = re.findall(r'<meta name="build" content="(\w+)">', src); b = re.findall(r'var cur="(\w+)"', src)
+    return len(a) == 1 and a == b, [a, b]
+
 @test('load')
 async def t_load(pg):
     r = await ev(pg, "start();run(120);return [P.hp>0, g.enemies.length>=0]")
