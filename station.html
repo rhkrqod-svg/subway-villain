@@ -572,7 +572,7 @@ function poseOf(c,G){
   return p;
 }
 function setAnim(c,a){if(c.anim!==a){c.anim=a;c.animT=0}}
-function setFlash(r,v,red){for(const k in r.M){const e=r.M[k].emissive;e.setRGB(v+(red||0),v,v)}}
+function setFlash(r,v,red){if(r.nb){v*=.26;red=(red||0)*.5}for(const k in r.M){const e=r.M[k].emissive;e.setRGB(v+(red||0),v,v)}}
 
 /* ---------- textures ---------- */
 function ctex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
