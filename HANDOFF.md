@@ -10,8 +10,15 @@
   - 불러오는 순서: `char`(캐릭터) → `station`(승강장) → `cabin`(열차 안) → `hall`(대합실) → `stair`(계단) → `street`(서울 거리). 부품이 다 오면 `kitWhen`이 `platKit`/`cabinKit`/`hallKit`/`stairKit`/`streetKit`을 부름.
   - 바뀔 기본 도형에는 `userData.old`를 붙임(대합실은 `OL`, 서울은 `old()`). 간판, 광고, 화살표, 상품처럼 남길 것에는 붙이지 않음. 벤치·자판기·휴지통은 `kitProp`이 바꿈.
   - 장소 부품은 조명을 질감에 구워 `MeshBasicMaterial`로 그림. 안 보이는 구역의 질감은 `kitFree`가 메모리에서 내림.
-  - 캐릭터는 뼈대·동작·색은 `makeRig` 그대로이고, `gK('이름', 기본도형)`으로 부른 부위의 모양만 `char-kit.glb`에서 가져옴. 좌우가 다른 부위는 `mir`로 뒤집음.
-  - 다시 만들기: `tools/blender/`의 `build_station_kit.py`(승강장), `build_zone_kits.py`(대합실·계단·거리·열차 안), `build_char_kit.py`(캐릭터), `make_floor.py`(바닥 질감). 최종본은 샘플 320 이상. 파일을 바꾸면 코드의 `?v=` 숫자를 올릴 것.
+  - **사람 몸과 옷** (`PPL`, `/* people` 근처): `models/people-m.glb`, `people-f.glb`와 `models/people/*.webp`가 도착하면 `makeRig`이 새 몸을 씀(`rig.nb`). 뼈 하나하나가 예전 관절 `J`에 묶여 있어 판정과 이벤트는 그대로. 옷 그림(지퍼, 넥타이, "경찰 POLICE")은 `outfit`/`ovTex`가 캔버스로 그림.
+  - **동작** (`MO`, `clipFor`, `posePeople`): `models/motion.json`의 동작 데이터를 상태에 맞춰 섞음. 공격 판정 시간은 예전 값 그대로.
+  - 새 몸을 못 불러오면 아래의 옛 몸으로 진행됨. 옛 캐릭터는 뼈대·동작·색은 `makeRig` 그대로이고, `gK('이름', 기본도형)`으로 부른 부위의 모양만 `char-kit.glb`에서 가져옴. 좌우가 다른 부위는 `mir`로 뒤집음.
+  - 다시 만들기: `tools/blender/`의 `build_station_kit.py`(승강장), `build_zone_kits.py`(대합실·계단·거리·열차 안), `build_char_kit.py`(옛 캐릭터), `build_people.py`(새 사람 몸과 옷), `build_motion.py`(동작), `make_floor.py`(바닥 질감). 최종본은 샘플 320 이상. 파일을 바꾸면 코드의 `?v=` 숫자를 올릴 것.
+  - 사람 자료 출처: Blender Human Base Meshes(CC0), Quaternius Universal Animation Library 1·2(CC0). 원본은 저장소에 넣지 않음.
+- **화면 마감** (`fxRender`, `wet`): 바닥 반사, 빛 번짐, 명암과 색 보정. 품질 `FX.q`는 2(전부) → 1(반사 끔) → 0(전부 끔). 터치 기기는 1에서 시작하고, 느리면 저절로 한 단계씩 내려감. 구역별 값은 `FX.look`.
+- **디자인 기준**: 짙은 남색·회색 바탕에 금색(`--gold`) 하나만 포인트. 얇은 선, 반투명 검정 판. 글꼴은 제목 Noto Serif KR(`--ttl`), 나머지 Noto Sans KR. 버튼과 알림에 이모지를 쓰지 않음(`noEmo`가 알림에서 지움). 시작 화면은 `#ov.ttl`과 `tick`의 title 카메라.
+- **경찰 복장**: 짙은 남색 근무복, 검은 외근조끼, 경찰모. 실제 경찰 문장은 베끼지 않고 가상의 금색 배지를 씀.
+- 서울 거리: 일반 빌런 무리가 나오고, 차도에 들어갈 수 있으며 차에 치이면 체력이 크게 깎임(빌런도 치임).
 - 외부 의존: three.js r128 (cdnjs), Google Fonts, Supabase(카카오 로그인·계정 저장).
 - 배포: `main`에 머지하면 GitHub Pages로 바로 공개됨. 작업은 브랜치와 PR로 하고, 머지는 사용자가 배포하라고 한 뒤에만 함.
 - 저장소의 다른 파일(`index.html`, `3d.html`, `assets.js` 등)은 예전 버전/자산입니다. 현재 개발은 `station.html`만 합니다.
@@ -182,6 +189,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | equip_toggle | 장비 눌러 해제·장착 |
   | train_choice | 열차 선택창 |
   | reset | 진행 초기화 |
+  | seoul_road | 차도 진입, 차 충돌 피해, 점프 회피, 빌런도 차에 치임 |
   | seoul_night | 공항도둑 → 계단 → 서울 → 중간 보스 3명 → 무협고수 → 경찰 무한 챌린지, 저장 위치 |
   | jabak_skills | 무협고수 기술별 가드 가능 여부·스턴·면역·회피 |
   | police_challenge | 단계별 경찰 수·종류, 철수 없음, 게임 오버 기록, 이어하기 |

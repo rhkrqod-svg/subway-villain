@@ -45,7 +45,13 @@ async def t_kit(pg):
         d = open(os.path.join(root, 'models', k + '-kit.glb'), 'rb').read(); names |= {n['name'] for n in json.loads(d[20:20 + struct.unpack('<I', d[12:16])[0]])['nodes']}
     used = set(re.findall(r"(?:gK|kitInst)\('(\w+)'", src)) | set(re.findall(r'KIT\.([A-Z]\w+)', src))
     tex = [f for f in set(re.findall(r"kitTex\('([\w.]+)'", src)) if not os.path.exists(os.path.join(root, 'models', f))]
-    return len(used) > 40 and used <= names and not tex, [len(used), sorted(used - names), tex]
+    miss = []
+    for x in 'mf':
+        d = open(os.path.join(root, 'models', 'people-%s.glb' % x), 'rb').read(); nn = {n.get('name') for n in json.loads(d[20:20 + struct.unpack('<I', d[12:16])[0]])['nodes']}
+        miss += [x + n for n in ('Head', 'Top', 'Pants', 'Vest', 'Mask', 'ArmSkin', 'LegSkin') if x + n not in nn]
+        miss += [f for f in ('%s_%s_%s.webp' % (x, p, t) for p in ('head', 'top', 'pants', 'vest', 'mask') for t in 'cn') if not os.path.exists(os.path.join(root, 'models', 'people', f))]
+    mo = json.load(open(os.path.join(root, 'models', 'motion.json'), encoding='utf-8')); miss += [] if len(mo) else ['motion.json']
+    return len(used) > 40 and used <= names and not tex and not miss, [len(used), sorted(used - names), tex, miss]
 
 @test('load')
 async def t_load(pg):
