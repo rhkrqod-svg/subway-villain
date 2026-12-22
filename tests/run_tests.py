@@ -41,16 +41,33 @@ async def ev(pg, body, arg=None):
 async def t_kit(pg):
     import json, re, struct
     root = os.path.dirname(os.path.abspath(FILE)); src = open(FILE, encoding='utf-8').read(); names = set()
-    for k in ('char', 'station', 'cabin', 'hall', 'stair', 'street'):
+    for k in ('char', 'gear', 'station', 'cabin', 'hall', 'stair', 'street'):
         d = open(os.path.join(root, 'models', k + '-kit.glb'), 'rb').read(); names |= {n['name'] for n in json.loads(d[20:20 + struct.unpack('<I', d[12:16])[0]])['nodes']}
     used = set(re.findall(r"(?:gK|kitInst)\('(\w+)'", src)) | set(re.findall(r'KIT\.([A-Z]\w+)', src))
     tex = [f for f in set(re.findall(r"kitTex\('([\w.]+)'", src)) if not os.path.exists(os.path.join(root, 'models', f))]
-    return len(used) > 40 and used <= names and not tex, [len(used), sorted(used - names), tex]
+    miss = []
+    for x in 'mf':
+        d = open(os.path.join(root, 'models', 'people-%s.glb' % x), 'rb').read(); nn = {n.get('name') for n in json.loads(d[20:20 + struct.unpack('<I', d[12:16])[0]])['nodes']}
+        miss += [x + n for n in ('Head', 'Top', 'Pants', 'Vest', 'Mask', 'ArmSkin', 'LegSkin') if x + n not in nn]
+        miss += [f for f in ('%s_%s_%s.webp' % (x, p, t) for p in ('head', 'top', 'pants', 'vest', 'mask') for t in 'cn') if not os.path.exists(os.path.join(root, 'models', 'people', f))]
+    mo = json.load(open(os.path.join(root, 'models', 'motion.json'), encoding='utf-8')); miss += [] if len(mo) else ['motion.json']
+    return len(used) > 40 and used <= names and not tex and not miss, [len(used), sorted(used - names), tex, miss]
+
+@test('build_mark')
+async def t_build(pg):
+    import re
+    src = open(FILE, encoding='utf-8').read(); a = re.findall(r'<meta name="build" content="(\w+)">', src); b = re.findall(r'var cur="(\w+)"', src)
+    return len(a) == 1 and a == b, [a, b]
 
 @test('load')
 async def t_load(pg):
     r = await ev(pg, "start();run(120);return [P.hp>0, g.enemies.length>=0]")
     return all(r), r
+
+@test('skill_pose')
+async def t_skill_pose(pg):
+    r = await ev(pg, "start();P.lv=6;P.sk={k1:1,k2:1};const e=boss('umb');face(e);P.inv=9;P.ki=100;const h=e.hp;tap('KeyT');const a=[P.skA,P.ki,e.hp<h];run(60);P.ki=100;tap('KeyG');const b=[P.skA,P.ki];run(60);return [a,b,P.skA]")
+    return r == [['gb', 70, True], ['es', 50], 0], r
 
 @test('level_persist')
 async def t_level(pg, reload):
@@ -183,11 +200,20 @@ async def t_seoul(pg, reload):
     r = await ev(pg, """start();const wait=ms=>new Promise(r=>setTimeout(r,ms)),o=[],kill=()=>g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1}),live=()=>g.enemies.filter(e=>e.st!=='dead');
       G.wave=5;G.bn=3;G.sv={route:2,w:5,bn:3,mx:5,rd:1};g.enterConcourse(false);kill();P.x=22;P.hp=P.max=9999;run(90);kill();run(30);o.push(G.phase);
       P.x=58;P.z=-.6;run(2);await wait(600);o.push(G.zone);P.x=23;run(2);await wait(600);o.push(G.zone,G.phase);
-      const mids=[];for(let n=0;n<3;n++){for(let i=0;i<400&&!live().some(e=>e.mid);i++)run(1);mids.push(live().find(e=>e.mid).look.atk);kill();run(10)}o.push(mids.join());
+      const mids=[];for(let n=0;n<3;n++){let th=0;for(let i=0;i<900&&!live().some(e=>e.mid);i++){run(1);const L=live();if(L.length&&!L.some(e=>e.mid)){th=Math.max(th,L.length);kill()}}if(th<3)o.push('no thugs');mids.push(live().find(e=>e.mid).look.atk);kill();run(10)}o.push(mids.join());
       for(let i=0;i<900&&G.phase!=='seoulBoss';i++)run(1);const b=live().find(e=>e.boss);o.push(b&&b.look.bk,G.phase);kill();run(260);o.push(G.inf&&!!G.pc);return o""")
     pg2 = await reload()
     z = await ev(pg2, "G.pick='d';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));return G.zone")
     return r == ['hallExit', 'stair', 'seoul', 'seoulWalk', 'drunk,rider,guitar', 'jb', 'seoulBoss', True] and z == 'seoul', [r, z]
+
+@test('seoul_road')
+async def t_road(pg):
+    # 차도 진입, 차에 치이면 최대 체력의 35%, 연속 피해 없음, 점프 회피, 빌런도 피해
+    r = await ev(pg, """start();g.enterSeoul();G.midT=1e9;g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(60);const o={},c=g.seoul.userData.cars[0],z=c.z;
+      P.hp=P.max=1000;P.inv=0;P.x=30;P.z=-12.8;run(2);o.road=P.z<-12;
+      const go=(y)=>{g.seoul.userData.cars.forEach((q,i)=>q.x=i?-1e6:P.x-6);P.hp=1000;P.inv=0;P.hurtT=0;P.x=30;P.z=z;P.vx=P.vz=0;c.x=26;for(let i=0;i<40;i++){if(y){P.y=1.6;P.vy=0}run(1)}return P.hp};
+      o.hit=go(0);o.jump=go(1);P.y=0;P.x=10;P.z=0;const e=g.mkEnemy('zombie',30,z);e.awake=false;e.wakeR=0;const h=e.hp;c.x=26;run(40);o.foe=e.hp<h*.6;return o""")
+    return r['road'] and 600 <= r['hit'] <= 700 and r['jump'] == 1000 and r['foe'], r
 
 @test('jabak_skills')
 async def t_jabak(pg):
