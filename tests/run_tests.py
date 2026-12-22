@@ -58,6 +58,11 @@ async def t_load(pg):
     r = await ev(pg, "start();run(120);return [P.hp>0, g.enemies.length>=0]")
     return all(r), r
 
+@test('skill_pose')
+async def t_skill_pose(pg):
+    r = await ev(pg, "start();P.lv=6;P.sk={k1:1,k2:1};const e=boss('umb');face(e);P.inv=9;P.ki=100;const h=e.hp;tap('KeyT');const a=[P.skA,P.ki,e.hp<h];run(60);P.ki=100;tap('KeyG');const b=[P.skA,P.ki];run(60);return [a,b,P.skA]")
+    return r == [['gb', 70, True], ['es', 50], 0], r
+
 @test('level_persist')
 async def t_level(pg, reload):
     lv = await ev(pg, "start();g.addXp(700);run(10);return P.lv")
