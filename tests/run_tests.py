@@ -169,7 +169,7 @@ async def t_police_bench_civ(pg):
     return ok, r
 @test('seoul_night')
 async def t_seoul(pg, reload):
-    # 공항도둑 격파 -> 1번 출구 계단 -> 서울 밤거리 -> 중간 보스 3명 -> 자박꼼 할아버지 -> 무한 모드, 저장은 서울부터
+    # 공항도둑 격파 -> 1번 출구 계단 -> 서울 밤거리 -> 중간 보스 3명 -> 무협고수 -> 무한 모드, 저장은 서울부터
     r = await ev(pg, """start();const wait=ms=>new Promise(r=>setTimeout(r,ms)),o=[],kill=()=>g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1}),live=()=>g.enemies.filter(e=>e.st!=='dead');
       G.wave=5;G.bn=3;G.sv={route:2,w:5,bn:3,mx:5,rd:1};g.enterConcourse(false);kill();P.x=22;P.hp=P.max=9999;run(90);kill();run(30);o.push(G.phase);
       P.x=58;P.z=-.6;run(2);await wait(600);o.push(G.zone);P.x=23;run(2);await wait(600);o.push(G.zone,G.phase);
