@@ -69,6 +69,12 @@ async def t_skill_pose(pg):
     r = await ev(pg, "start();P.lv=6;P.sk={k1:1,k2:1};const e=boss('umb');face(e);P.inv=9;P.ki=100;const h=e.hp;tap('KeyT');const a=[P.skA,P.ki,e.hp<h];run(60);P.ki=100;tap('KeyG');const b=[P.skA,P.ki];run(60);return [a,b,P.skA]")
     return r == [['gb', 70, True], ['es', 50], 0], r
 
+@test('title_pick')
+async def t_title_pick(pg):
+    # 시작 화면: 빈 곳이나 캐릭터를 눌러도 시작되지 않고, 시작 버튼으로만 시작된다
+    r = await pg.evaluate("()=>{const g=__g,d=(e)=>{for(const t of['pointerdown','pointerup','click'])e.dispatchEvent(new PointerEvent(t,{bubbles:true}))},q=s=>document.querySelector(s),o=[];d(q('#ov'));o.push(g.G.state);d(q('#who'));o.push(g.G.state);d(q('#chs [data-ch=j]'));o.push(g.G.state,g.G.pick);d(q('#chs [data-ch=d]'));o.push(g.G.pick);d(q('#chs [data-ch=j]'));d(q('#ovb'));o.push(g.G.state,g.PCH);return o}")
+    return r == ['title', 'title', 'title', 'j', 'd', 'play', 'j'], r
+
 @test('level_persist')
 async def t_level(pg, reload):
     lv = await ev(pg, "start();g.addXp(700);run(10);return P.lv")
@@ -141,7 +147,7 @@ async def t_save(pg, reload):
     await ev(pg, "localStorage.setItem('danso3d-prog',JSON.stringify({d:null,j:null,seen:[],al:[0,0],locD:{route:2,w:3,bn:2,mx:3,rd:0,fd:0,c:1,t:Date.now(),sc:100},locDJ:{w:2,bn:1,mx:2,t:Date.now()}}));localStorage.setItem('danso3d-mode','e');localStorage.setItem('danso3d-char','d');return 1")
     pg2 = await reload()
     t = await pg2.evaluate("document.getElementById('ovs').textContent")
-    await pg2.evaluate("document.getElementById('ov').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+    await pg2.evaluate("document.getElementById('ovb').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
     await pg2.wait_for_timeout(300)
     r = await pg2.evaluate("[__g.G.wave,__g.G.station,__g.enemies.some(e=>e.boss&&e.st!=='dead')]")
     s = await ev(pg2, "document.getElementById('svb').click();return document.getElementById('svb').textContent")
@@ -229,6 +235,13 @@ async def t_jabak(pg):
           and s('combo') == (True, False) and s('comboG') == (False, False))
     return ok, r
 
+@test('grenade')
+async def t_grenade(pg):
+    # 공항도둑 수류탄: 떨어지고 나서 한 번만 피해를 주고, 원 밖으로 피하면 안 맞고, 연막이 남지 않는다
+    r = await ev(pg, """start();const go=out=>{g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(80);P.x=20;P.z=0;P.dead=false;P.hp=P.max=1000;P.hurtT=0;const e=g.mkBoss(idx(l=>l.bk==='mask'),25,0);let hits=0,h=P.hp;g.eggThrow(e);
+      for(let i=0;i<360;i++){e.x=25;e.z=0;e.st='stun';e.stT=9;if(out&&i>70)P.x=14;P.inv=0;run(1);if(P.hp<h)hits++;h=P.hp}return hits};return [go(false),go(true)]""")
+    return r == [1, 0], r
+
 @test('police_challenge')
 async def t_police(pg, reload):
     # 무협고수 격파 뒤 경찰 무한 챌린지: 단계마다 늘어나는 경찰, 3단계마다 장갑차·5단계마다 로봇, 시간 초과 시 다음 단계 합류, 악명이 내려가도 철수 없음, 최고 기록과 이어하기
@@ -238,13 +251,13 @@ async def t_police(pg, reload):
         for(let i=0;i<4000&&G.pc.on;i++){G.noto=0;P.hp=P.max;run(1);const L=live();o.maxAlive=Math.max(o.maxAlive,L.length);o.vil+=L.some(e=>!e.sheriff)?1:0;o.left+=L.some(e=>e.leaving)?1:0;L.forEach(e=>ts.add(e.tier));if(i%40===39)L.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1})}
         o.tiers[w]=[...ts].sort().join('')}
       for(let i=0;i<600&&!G.pc.on;i++)run(1);o.w=G.pc.w;
-      const lim=G.pc.lim;P.hp=P.max=1e7;for(let i=0;i<60*(lim-3);i++){P.hp=P.max;run(1)}const w0=G.pc.w,l0=G.pc.q.length+live().length;for(let i=0;i<60*60&&G.pc.w===w0;i++){P.hp=P.max;run(1)}run(120);o.late=[w0,G.pc.w,G.pc.q.length+live().length>l0,live().length<=14];
+      const lim=G.pc.lim;P.hp=P.max=1e7;for(let i=0;i<60*(lim-3);i++){P.hp=P.max;run(1)}const w0=G.pc.w,l0=G.pc.q.length+live().length;for(let i=0;i<60*60&&G.pc.w===w0;i++){P.hp=P.max;run(1)}run(120);o.late=[w0,G.pc.w,G.pc.q.length+live().length>l0,live().length<=6];
       P.max=100;P.hp=0;const e=live()[0]||g.mkBoss(idx(l=>l.tier===1),P.x+1,P.z);P.hp=1;P.inv=0;for(let i=0;i<3000&&!P.dead;i++){P.inv=0;P.hp=Math.min(P.hp,1);run(1)}
       o.dead=P.dead;o.best=g.pcBest().w;await new Promise(r=>setTimeout(r,1500));o.txt=document.getElementById('ovs').textContent;return o""")
     pg2 = await reload()
-    z = await ev(pg2, "G.pick='d';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));run(400);const a=[G.zone,!!G.pc,G.pc&&G.pc.w,g.pcBest().w];G.resume=false;g.newGame();return [...a,!!G.pc,G.zone]")
-    ok = (r['n'][9] > r['n'][4] > r['n'][0] and r['maxAlive'] <= 14 and r['vil'] == 0 and r['left'] == 0 and all(('4' in r['tiers'][str(w)]) == (w % 3 == 0) and ('5' in r['tiers'][str(w)]) == (w % 5 == 0) for w in range(1, 11)) and r['late'] == [11, 12, True, True]
-          and r['w'] == 11 and r['dead'] and r['best'] == 12 and '12단계' in r['txt'] and z == ['seoul', True, 1, 12, False, 'plat'])
+    z = await ev(pg2, "G.pick='d';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));for(let i=0;i<1200&&G.phase!=='seoulBoss';i++){P.hp=P.max;run(1)}const b=g.enemies.find(e=>e.boss&&e.st!=='dead'),a=[G.zone,!!G.pc,b&&b.look.bk,g.pcBest().w];b.hp=0;b.st='dead';b.stT=.1;run(400);a.push(!!G.pc);G.resume=false;g.newGame();return [...a,!!G.pc,G.zone]")
+    ok = (r['n'][9] > r['n'][4] > r['n'][0] and r['maxAlive'] <= 6 and r['n'][9] <= 18 and r['vil'] == 0 and r['left'] == 0 and all(('4' in r['tiers'][str(w)]) == (w % 3 == 0) and ('5' in r['tiers'][str(w)]) == (w % 5 == 0) for w in range(1, 11)) and r['late'] == [11, 12, True, True]
+          and r['w'] == 11 and r['dead'] and r['best'] == 12 and '12단계' in r['txt'] and '무협고수부터' in r['txt'] and z == ['seoul', False, 'jb', 12, True, False, 'plat'])
     return ok, [r, z]
 
 @test('noto_decay')
