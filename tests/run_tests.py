@@ -59,6 +59,12 @@ async def t_build(pg):
     src = open(FILE, encoding='utf-8').read(); a = re.findall(r'<meta name="build" content="(\w+)">', src); b = re.findall(r'var cur="(\w+)"', src)
     return len(a) == 1 and a == b, [a, b]
 
+@test('master_look')
+async def t_master(pg):
+    src = open(FILE, encoding='utf-8').read(); l = [x for x in src.split('\n') if "name:'무협고수'" in x]
+    ok = len(l) == 1 and all(k in l[0] for k in ('rescue:true', 'vest:', 'bare:true', '주황색')) and 'jumper:' not in l[0]
+    return ok and "if(s.rescue){const gl=" in src, len(l)
+
 @test('load')
 async def t_load(pg):
     r = await ev(pg, "start();run(120);return [P.hp>0, g.enemies.length>=0]")
