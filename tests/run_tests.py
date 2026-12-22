@@ -174,7 +174,7 @@ async def t_seoul(pg, reload):
       G.wave=5;G.bn=3;G.sv={route:2,w:5,bn:3,mx:5,rd:1};g.enterConcourse(false);kill();P.x=22;P.hp=P.max=9999;run(90);kill();run(30);o.push(G.phase);
       P.x=58;P.z=-.6;run(2);await wait(600);o.push(G.zone);P.x=23;run(2);await wait(600);o.push(G.zone,G.phase);
       const mids=[];for(let n=0;n<3;n++){for(let i=0;i<400&&!live().some(e=>e.mid);i++)run(1);mids.push(live().find(e=>e.mid).look.atk);kill();run(10)}o.push(mids.join());
-      for(let i=0;i<900&&G.phase!=='seoulBoss';i++)run(1);const b=live().find(e=>e.boss);o.push(b&&b.look.bk,G.phase);kill();run(260);o.push(G.inf);return o""")
+      for(let i=0;i<900&&G.phase!=='seoulBoss';i++)run(1);const b=live().find(e=>e.boss);o.push(b&&b.look.bk,G.phase);kill();run(260);o.push(G.inf&&!!G.pc);return o""")
     pg2 = await reload()
     z = await ev(pg2, "G.pick='d';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));return G.zone")
     return r == ['hallExit', 'stair', 'seoul', 'seoulWalk', 'drunk,rider,guitar', 'jb', 'seoulBoss', True] and z == 'seoul', [r, z]
@@ -192,6 +192,31 @@ async def t_jabak(pg):
           and s('imm') == (True, False) and s('drop') == (True, False) and s('dropG') == (False, False) and s('dropSide') == (False, False)
           and s('combo') == (True, False) and s('comboG') == (False, False))
     return ok, r
+
+@test('police_challenge')
+async def t_police(pg, reload):
+    # 무협고수 격파 뒤 경찰 무한 챌린지: 단계마다 늘어나는 경찰, 3단계마다 장갑차·5단계마다 로봇, 시간 초과 시 다음 단계 합류, 악명이 내려가도 철수 없음, 최고 기록과 이어하기
+    r = await ev(pg, """start();G.wave=5;G.sv={route:2,w:5,bn:3,mx:5,rd:1,hall:1};G.hallCleared=true;g.enterSeoul();G.midT=1e9;P.hp=P.max=1e7;const o={n:[],tiers:{},maxAlive:0,vil:0,left:0};
+      const live=()=>g.enemies.filter(e=>e.st!=='dead');g.pcStart();
+      for(let w=1;w<=10;w++){for(let i=0;i<600&&!(G.pc.on&&G.pc.w===w);i++)run(1);const total=G.pc.q.length;o.n.push(total);const ts=new Set();
+        for(let i=0;i<4000&&G.pc.on;i++){G.noto=0;P.hp=P.max;run(1);const L=live();o.maxAlive=Math.max(o.maxAlive,L.length);o.vil+=L.some(e=>!e.sheriff)?1:0;o.left+=L.some(e=>e.leaving)?1:0;L.forEach(e=>ts.add(e.tier));if(i%40===39)L.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1})}
+        o.tiers[w]=[...ts].sort().join('')}
+      for(let i=0;i<600&&!G.pc.on;i++)run(1);o.w=G.pc.w;
+      const lim=G.pc.lim;P.hp=P.max=1e7;for(let i=0;i<60*(lim-3);i++){P.hp=P.max;run(1)}const w0=G.pc.w,l0=G.pc.q.length+live().length;for(let i=0;i<60*60&&G.pc.w===w0;i++){P.hp=P.max;run(1)}run(120);o.late=[w0,G.pc.w,G.pc.q.length+live().length>l0,live().length<=14];
+      P.max=100;P.hp=0;const e=live()[0]||g.mkBoss(idx(l=>l.tier===1),P.x+1,P.z);P.hp=1;P.inv=0;for(let i=0;i<3000&&!P.dead;i++){P.inv=0;P.hp=Math.min(P.hp,1);run(1)}
+      o.dead=P.dead;o.best=g.pcBest().w;await new Promise(r=>setTimeout(r,1500));o.txt=document.getElementById('ovs').textContent;return o""")
+    pg2 = await reload()
+    z = await ev(pg2, "G.pick='d';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));run(400);const a=[G.zone,!!G.pc,G.pc&&G.pc.w,g.pcBest().w];G.resume=false;g.newGame();return [...a,!!G.pc,G.zone]")
+    ok = (r['n'][9] > r['n'][4] > r['n'][0] and r['maxAlive'] <= 14 and r['vil'] == 0 and r['left'] == 0 and all(('4' in r['tiers'][str(w)]) == (w % 3 == 0) and ('5' in r['tiers'][str(w)]) == (w % 5 == 0) for w in range(1, 11)) and r['late'] == [11, 12, True, True]
+          and r['w'] == 11 and r['dead'] and r['best'] == 12 and '12단계' in r['txt'] and z == ['seoul', True, 1, 12, False, 'plat'])
+    return ok, [r, z]
+
+@test('noto_decay')
+async def t_noto(pg):
+    # 악명 감소: 시민을 때린 뒤 3초가 지나면 초당 1.5, 빌런 처치는 (시민을 괴롭히던 빌런도) 5
+    r = await ev(pg, """start();unlockGuard();G.noto=80;G.notoCool=0;run(120);const o=[+(80-G.noto).toFixed(1)];
+      for(const h of [0,1]){const e=g.mkBoss(idx(l=>!l.boss&&!l.mid&&!l.sheriff&&l.kind==='brawler'),21,0);e.hp=1;e.awake=true;e.cd=99;face(e);if(h){e.harass=g.npcs[0]||{}}P.ki=100;G.noto=80;G.notoCool=9;for(let i=0;i<90&&e.st!=='dead';i++){e.cd=99;if(i%15===0)tap('KeyJ');else run(1)}o.push(e.st,+(80-G.noto).toFixed(1))}return o""")
+    return r == [3, 'dead', 5, 'dead', 5], r
 
 async def main():
     html = open(FILE, encoding='utf-8').read()
