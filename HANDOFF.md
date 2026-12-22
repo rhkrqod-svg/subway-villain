@@ -139,6 +139,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | seoul_night | 공항도둑 → 계단 → 서울 → 중간 보스 3명 → 무협고수 → 무한 모드, 저장 위치 |
   | jabak_skills | 무협고수 기술별 가드 가능 여부·스턴·면역·회피 |
   | police_challenge | 단계별 경찰 수·종류, 철수 없음, 게임 오버 기록, 이어하기 |
+  | noto_decay | 악명 감소: 초당 1.5, 빌런 처치당 5 |
   | police_bench_civ | 경찰 별1~5 경험치·드랍, 승강장·2층 벤치 들기·부수기, 시민 도망 속도 |
 
 - 새 기능을 넣으면 여기에도 테스트를 하나 추가하세요.

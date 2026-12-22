@@ -209,6 +209,13 @@ async def t_police(pg, reload):
           and r['w'] == 11 and r['dead'] and r['best'] == 11 and '11단계' in r['txt'] and z == ['seoul', True, 1, 11, False, 'plat'])
     return ok, [r, z]
 
+@test('noto_decay')
+async def t_noto(pg):
+    # 악명 감소: 시민을 때린 뒤 3초가 지나면 초당 1.5, 빌런 처치는 (시민을 괴롭히던 빌런도) 5
+    r = await ev(pg, """start();unlockGuard();G.noto=80;G.notoCool=0;run(120);const o=[+(80-G.noto).toFixed(1)];
+      for(const h of [0,1]){const e=g.mkBoss(idx(l=>!l.boss&&!l.mid&&!l.sheriff&&l.kind==='brawler'),21,0);e.hp=1;e.awake=true;e.cd=99;face(e);if(h){e.harass=g.npcs[0]||{}}P.ki=100;G.noto=80;G.notoCool=9;for(let i=0;i<90&&e.st!=='dead';i++){e.cd=99;if(i%15===0)tap('KeyJ');else run(1)}o.push(e.st,+(80-G.noto).toFixed(1))}return o""")
+    return r == [3, 'dead', 5, 'dead', 5], r
+
 async def main():
     html = open(FILE, encoding='utf-8').read()
     async with async_playwright() as p:
