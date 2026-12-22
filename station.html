@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="build" content="20261222a">
+<meta charset="utf-8"><meta name="build" content="20261222b">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overscroll-behavior:none}</style>
 <style>html{color-scheme:dark}body{margin:0;background:#050807}[hidden]{display:none!important}</style>
-<script>(function(){var cur="20261222a";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
+<script>(function(){var cur="20261222b";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
 (function(){try{var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h)}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}}catch(e){}})()</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="지하철 히어로">
@@ -1020,7 +1020,7 @@ function buildConcourse(){
   for(let x=3;x<60;x+=6)part(.22,.16,10,beam,x,3.18,0);
   for(let x=2;x<59;x+=4)for(const z of[-2.3,2.3])part(2.3,.04,.34,lightM,x,3.17,z);
   for(const z of[-4.89,4.89])part(60,.9,.03,tileD,30,.45,z);
-  const ys=[part(60,.012,.3,yel,30,.004,.7)];for(const x of[6,18,42,54])ys.push(part(.3,.012,3.6,yel,x,.005,2.6));
+  const ys=[part(60,.012,.3,yel,30,.004,.7)];for(const x of[6,18,42,54])ys.push(part(.3,.012,3.6,yel,x,.005,2.6));for(const o of ys)o.userData.old=0;
   /* tex helper */
   const TX=(w,h,draw)=>new T.MeshBasicMaterial({map:ctex(w,h,draw)});
   const plane=(mat,w,h,x,y,z,ry)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),mat);o.position.set(x,y,z);o.rotation.y=ry;g.add(o);return o};
