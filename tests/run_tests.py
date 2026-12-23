@@ -220,12 +220,16 @@ async def t_seoul(pg, reload):
 
 @test('seoul_road')
 async def t_road(pg):
-    # 차도 진입, 차에 치이면 최대 체력의 35%, 연속 피해 없음, 점프 회피, 빌런도 피해
-    r = await ev(pg, """start();g.enterSeoul();G.midT=1e9;g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(60);const o={},c=g.seoul.userData.cars[0],z=c.z;
-      P.hp=P.max=1000;P.inv=0;P.x=30;P.z=-12.8;run(2);o.road=P.z<-12;
-      const go=(y)=>{g.seoul.userData.cars.forEach((q,i)=>q.x=i?-1e6:P.x-6);P.hp=1000;P.inv=0;P.hurtT=0;P.x=30;P.z=z;P.vx=P.vz=0;c.x=26;for(let i=0;i<40;i++){if(y){P.y=1.6;P.vy=0}run(1)}return P.hp};
-      o.hit=go(0);o.jump=go(1);P.y=0;P.x=10;P.z=0;const e=g.mkEnemy('zombie',30,z);e.awake=false;e.wakeR=0;const h=e.hp;c.x=26;run(40);o.foe=e.hp<h*.6;return o""")
-    return r['road'] and 600 <= r['hit'] <= 700 and r['jump'] == 1000 and r['foe'], r
+    # 차도 진입, 사람 앞에서 멈춤, 바로 앞에 뛰어들면 충돌, 점프 회피, 때려 부수기와 폭발, 새 차
+    r = await ev(pg, """start();g.enterSeoul();G.midT=1e9;g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(60);const o={},C=g.seoul.userData.cars,c=C[0],z=c.z;
+      P.hp=P.max=1000;P.inv=0;P.x=30;P.z=-12.8;run(2);o.road=P.z<-12;C.forEach((q,i)=>{if(i)q.z=999});
+      const put=(d)=>{P.hp=1000;P.inv=0;P.hurtT=0;P.x=30;P.z=z;P.y=0;P.vx=P.vz=0;c.x=30-d;c.s=11;c.stop=0;c.hp=9;c.wr=0};
+      put(14);run(180);o.stop=[P.hp,+c.s.toFixed(2),+(P.x-c.x).toFixed(1)];P.z=0;run(120);o.go=c.s>5;
+      put(3);run(20);o.hit=P.hp;put(3);for(let i=0;i<30;i++){P.y=1.6;P.vy=0;run(1)}o.jump=P.hp;
+      P.x=10;P.z=0;P.y=0;const e=g.mkEnemy('zombie',30,z);e.awake=false;e.wakeR=0;const h=e.hp;c.x=16;c.s=11;c.stop=0;run(120);o.foe=e.hp===h&&c.s<.5;
+      put(9);c.s=0;c.x=30;P.z=z+1.6;P.x=30;P.ang=Math.PI;const h2=e.hp;let n=0;while(!c.wr&&n<60){P.inv=9;P.x=30;P.ang=Math.PI;e.x=33.8;e.z=z;e.st='walk';e.awake=false;g.pressed.atk=1;run(12);n++}o.wreck=c.wr>0;o.boom=e.hp<h2;P.x=5;P.z=0;run(600);o.back=c.wr===0&&c.hp===9;return o""")
+    return (r['road'] and r['stop'][0] == 1000 and r['stop'][1] < .3 and 2.3 < r['stop'][2] < 4 and r['go'] and 600 <= r['hit'] <= 850
+            and r['jump'] == 1000 and r['foe'] and r['wreck'] and r['boom'] and r['back']), r
 
 @test('jabak_skills')
 async def t_jabak(pg):
