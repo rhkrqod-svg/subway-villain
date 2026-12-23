@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="build" content="20261223c">
+<meta charset="utf-8"><meta name="build" content="20261223d">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overscroll-behavior:none}</style>
 <style>html{color-scheme:dark}body{margin:0;background:#050807}[hidden]{display:none!important}</style>
-<script>(function(){var cur="20261223c";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
+<script>(function(){var cur="20261223d";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
 (function(){try{var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h)}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}}catch(e){}})()</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="지하철 히어로">
@@ -1146,7 +1146,9 @@ const KI_MAX=100,KI_CAP_PER_POINT=10,KI_GAIN_PER_POINT=.03,KI_SKILLS=[["tGB","gu
 function kiSkillName(key){return ({guardBreak:PCH==="j"?"발도술":"헛점찌르기",escape:PCH==="j"?"일도양단":"음파밀치기",sp:PCH==="j"?"휠윈드":"단소 불기",mu:PCH==="j"?"일섬천검":"무음난무"})[key]}
 function areaBase(fin){return PCH==="j"?(fin?26:9):(fin?54:22)}
 function kiMax(){return KI_MAX+KI_CAP_PER_POINT*(P.st?.ki|0)}
-function addKi(n){P.ki=Math.min(kiMax(),(P.ki||0)+n*(G.duelMode?.14:.7)*(1+KI_GAIN_PER_POINT*P.st.ki)*(1+(P.S.ki||0))*(1+.15*SKL('s2')))}
+/* 기강 얻는 양 배율 (1:1 대결은 따로) */
+const KIG=.45;
+function addKi(n){P.ki=Math.min(kiMax(),(P.ki||0)+n*(G.duelMode?.14:KIG)*(1+KI_GAIN_PER_POINT*P.st.ki)*(1+(P.S.ki||0))*(1+.15*SKL('s2')))}
 const PRK='danso3d-prog',LOC_KEYS=['loc','locH','locD','locDJ','locHD','locHJ'];
 function locRecords(o){return Object.fromEntries(LOC_KEYS.map(k=>[k,o[k]&&typeof o[k]==='object'?o[k]:null]))}
 let PR={d:null,j:null};try{const o=JSON.parse(localStorage.getItem(PRK)||'null');if(o&&typeof o==='object')PR={d:o.d||null,j:o.j||null,seen:Array.isArray(o.seen)?o.seen.slice(0,200):[],al:Array.isArray(o.al)?[o.al[0]?1:0,o.al[1]?1:0]:[0,0],a1g:o.a1g?1:0,...locRecords(o),rs:+o.rs||0}}catch(e){}
