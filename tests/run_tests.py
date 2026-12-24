@@ -305,7 +305,7 @@ async def t_bio_story(pg, reload):
     z = await ev(pg2, """const out=[];
       for(const b of [undefined,2,3,9]){Object.assign(g.PR.locD,{bio:b});G.pick='d';G.mode='e';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,120));out.push(G.zone);G.resume=false}g.newGame();out.push(G.zone,G.bio);return out""")
     ok = (r['cs'] and r['seat'] == 11 and r['held'] and r['turned'] == 4 and r['phase'] == 'bioFight' and r['zones'] == ['bus', 'bridge', 'lab'] and r['boss'] == ['driver', 'han', 'zero'] and r['save'] == [1, 2, 3]
-          and r['waves'] == [10, 11, 12, 20, 21, 22, 30, 31, 32] and r['alive'] <= 9 and r['n'] == 'boom,brute,crawl,driver,han,run,scream,spider,spit,walk,zero' and r['end'] == ['over', '탈출 성공', 1, 1]
+          and r['waves'] == [10, 11, 12, 20, 21, 22, 30, 31, 32] and r['alive'] <= 9 and r['n'] == 'boom,brute,cop,crawl,driver,han,run,scream,spider,spit,walk,zero' and r['end'] == ['over', '탈출 성공', 1, 1]
           and z == ['seoul', 'bridge', 'lab', 'seoul', 'plat', 0])
     return ok, [r, z]
 
@@ -331,6 +331,23 @@ async def t_bio_intro(pg):
     r = await ev(pg, """start();G.wave=5;G.sv={w:5,c:0};G.bmax=9;g.bioSet(2);const free=G.bmax>50;G.cs=null;G.quiet=0;P.hp=P.max=9000;P.x=52;G.bs=2;G.phase='bioWalk';let n=0;while(!G.bint&&n++<300){G.pause=false;G.note=0;run(1)}
       const nm=document.getElementById('bnm').textContent,bar=document.getElementById('boss').hidden;g.bossIntroEnd();return [free,nm,bar,G.phase]""")
     return r == [True, '한강 괴물', True, 'bioBoss'], r
+
+
+@test('bio_cop')
+async def t_bio_cop(pg):
+    # 감염된 기동대원: 앞에서 때리면 막히고, 3번째 공격으로 방패가 깨진 뒤에는 맞고, 등 뒤는 처음부터 맞는다
+    r = await ev(pg, """start();G.wave=5;G.sv={w:5,c:0};g.bioSet(3);G.cs=null;G.phase='x';g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(60);P.x=30;P.z=0;P.ang=Math.PI/2;
+      const e=g.monSpawn('cop',31.2,0,{still:1});e.hp=e.max=1e5;const Q={dmg:10},f=(a,s)=>{e.ang=a;e.st='walk';e.dinvT=0;const h=e.hp;g.hitEnemy(e,Q,s);return h-e.hp};
+      const front=f(-Math.PI/2,1),brk=f(-Math.PI/2,3),st=e.st,after=f(-Math.PI/2,1);e.gbT=0;const back=f(Math.PI/2,1);return [front,brk,st,after>0,back>0]""")
+    return r == [0, 0, 'stun', True, True], r
+
+
+@test('hero_name')
+async def t_hero_name(pg):
+    # 자르반으로 하면 대사창의 주인공 이름과 무기가 자르반 것으로 나온다
+    r = await ev(pg, """start();G.pick='j';g.newGame();G.state='play';run(5);const d=document.getElementById('dlg'),o=[];g.bioSay('단소히어로','단소는 멀쩡하고.');o.push(d.firstElementChild.textContent,d.lastElementChild.textContent);
+      G.pick='d';g.newGame();G.state='play';run(5);g.bioSay('단소히어로','단소는 멀쩡하고.');o.push(d.firstElementChild.textContent,d.lastElementChild.textContent);return o""")
+    return r == ['자르반', '검은 멀쩡하고.', '단소히어로', '단소는 멀쩡하고.'], r
 
 
 @test('bio_boss')
