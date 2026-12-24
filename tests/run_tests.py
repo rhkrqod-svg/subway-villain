@@ -314,17 +314,17 @@ BIO = """start();P.hp=P.max=1e7;G.wave=5;G.sv={route:2,w:5,bn:3,mx:5,rd:1,hall:1
 
 @test('bio_story')
 async def t_bio_story(pg, reload):
-    # 2막: 버스 장면에서 승객이 괴물로 변하고, 세 구역의 무리 3번과 보스를 차례로 지나 결말까지 간다. 장마다 저장되고 이어하기는 그 장부터
+    # 2막과 3막: 버스 장면에서 승객이 괴물로 변하고, 여섯 구역의 무리 3번과 보스를 차례로 지나 첫차 결말까지 간다. 장마다 저장되고 이어하기는 그 장부터. 2막까지만 있던 때 끝낸 저장(fin 1)은 3막 첫 장부터
     r = await ev(pg, BIO + """const o={kinds:{},boss:[],zones:[],waves:[],alive:0,save:[]};g.bioSet(1);o.cs=!!G.cs;o.seat=g.bioA.length;const x0=P.x;kd('KeyD');run(120);ku('KeyD');o.held=P.x===x0;skip();o.turned=live().length;o.phase=G.phase;
-      let last='';for(let i=0;i<60*600&&G.state==='play';i++){step();const L=live();o.alive=Math.max(o.alive,L.length);L.forEach(e=>o.kinds[e.look.mon]=1);const k=G.bio+':'+G.bs+':'+G.phase;if(k!==last){last=k;if(G.phase==='bioBoss'){o.boss.push(G.hallBoss.look.bk);o.save.push(G.sv.bio)}if(G.phase==='bioFight')o.waves.push(G.bio*10+G.bs)}
+      let last='';for(let i=0;i<60*1500&&G.state==='play';i++){step();if(G.aid)o.aid=1;const L=live();o.alive=Math.max(o.alive,L.length);L.forEach(e=>o.kinds[e.look.mon]=1);const k=G.bio+':'+G.bs+':'+G.phase;if(k!==last){last=k;if(G.phase==='bioBoss'){o.boss.push(G.hallBoss.look.bk);o.save.push(G.sv.bio)}if(G.phase==='bioFight')o.waves.push(G.bio*10+G.bs)}
         if(!o.zones.includes(G.zone))o.zones.push(G.zone);if(G.phase==='bioWalk'&&G.bio>1)P.x+=.12;if(G.phase==='bioExit'&&!G.trans){o.ex=(o.ex||'')+G.bio;P.x=G.ex.x;P.z=G.ex.z}if(i%50===49)L.forEach(kill);if(G.trans)await wait(30)}
       await wait(50);o.end=[G.state,document.getElementById('ovt').textContent,G.sv.bio,G.sv.fin];o.n=Object.keys(o.kinds).sort().join();return o""")
     pg2 = await reload()
     z = await ev(pg2, """const out=[];
-      for(const b of [undefined,2,3,9]){Object.assign(g.PR.locD,{bio:b});G.pick='d';G.mode='e';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,120));out.push(G.zone);G.resume=false}g.newGame();out.push(G.zone,G.bio);return out""")
-    ok = (r['cs'] and r['seat'] == 11 and r['held'] and r['turned'] == 4 and r['phase'] == 'bioFight' and r['zones'] == ['bus', 'bridge', 'lab'] and r['boss'] == ['driver', 'han', 'zero'] and r['save'] == [1, 2, 3] and r['ex'] == '12'
-          and r['waves'] == [10, 11, 12, 20, 21, 22, 30, 31, 32] and r['alive'] <= 9 and r['n'] == 'boom,brute,cop,crawl,driver,han,run,scream,spider,spit,walk,zero' and r['end'] == ['over', '탈출 성공', 1, 1]
-          and z == ['seoul', 'bridge', 'lab', 'seoul', 'plat', 0])
+      for(const [b,f] of [[undefined],[2],[3],[9],[4],[5],[6],[1,1],[1,2],[1,0]]){Object.assign(g.PR.locD,{bio:b,fin:f});G.pick='d';G.mode='e';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,120));out.push(G.zone);G.resume=false}g.newGame();out.push(G.zone,G.bio);return out""")
+    ok = (r['cs'] and r['seat'] == 11 and r['held'] and r['turned'] == 4 and r['phase'] == 'bioFight' and r['zones'] == ['bus', 'bridge', 'lab', 'ruin', 'park', 'tower', 'train'] and r['boss'] == ['driver', 'han', 'zero', 'amb', 'clown', 'chief'] and r['save'] == [1, 2, 3, 4, 5, 6] and r['ex'] == '12345'
+          and r['waves'] == [c * 10 + i for c in range(1, 7) for i in range(3)] and r['alive'] <= 10 and r['n'] == 'amb,boom,brute,chief,clown,cop,crawl,croc,driver,eleph,elite,fly,han,lump,monkey,parrot,run,scream,spider,spit,tiger,walk,wall,zebra,zero' and r['end'] == ['over', '서울 첫차 출발', 1, 2]
+          and z == ['seoul', 'bridge', 'lab', 'seoul', 'ruin', 'park', 'tower', 'ruin', 'bus', 'bus', 'plat', 0])
     return ok, [r, z]
 
 @test('bio_monsters')
@@ -342,6 +342,31 @@ async def t_bio_mon(pg):
       {mk('walk',9);P.hp=P.max=100;P.hp=3;g.virAdd(100);const a=P.virT>0;let slow=0;for(let i=0;i<420;i++){G.pause=false;live().forEach(e=>{e.x=50;e.cd=99});slow=Math.max(slow,P.slowT||0);run(1)}o.vir=[a,slow>0,P.dead,P.hp>=1,P.virT<=0,P.vir<5]}
       return o""")
     ok = all(v == [True, False] for k, v in r.items() if '_' in k) and r['boom'] == [True, True] and r['boomDead'] == ['dead', 1, 2, True] and r['p2'] == [True, True, 3] and r['p2inv'] and r['vir'] == [True, True, False, True, True, True]
+    return ok, r
+
+@test('han_move')
+async def t_han_move(pg):
+    # 한강 괴물은 한자리에 서 있지 않는다: 난간을 타고 따라오고, 다리 위로 뛰어올라 쫓아오고, 반대편으로 뛰어들어 물속으로 돌아온다. 돌진을 피하면 난간에 박고 기절. 병원장은 타워와 땅을 오간다
+    r = await ev(pg, BIO + """const o={};const go=(ch,k,x)=>{g.bioSet(ch);skip();live().forEach(kill);run(20);G.phase='x';G.bmin=ch===2?46:42;G.bmax=ch===2?73.6:65;const e=g.monSpawn(k,x,0,{still:1});e.bip=0;e.said=1;if(k==='chief')e.han.tx=x+2;G.hallBoss=e;const q={m:{},sd:{},far:0,up:0};let lx=e.x,lz=e.z;
+        for(let i=0;i<60*75;i++){step();P.x=G.bmin+8+8*Math.sin(i/240);P.z=2*Math.cos(i/170);live().forEach(c=>{if(c!==e)kill(c)});q.m[e.han.m]=1;q.sd[e.han.sd]=1;q.far+=Math.hypot(e.x-lx,e.z-lz);lx=e.x;lz=e.z}return [Object.keys(q.m).sort().join(),Object.keys(q.sd).length,q.far>60]};
+      o.han=go(2,'han',60);o.chief=go(6,'chief',62);
+      g.bioSet(2);skip();live().forEach(kill);run(20);G.phase='x';G.bmin=46;G.bmax=73.6;const h=g.monSpawn('han',58,0,{still:1});h.bip=0;h.said=1;run(5);h.han.in=1;h.han.m='deck';h.x=59;h.z=0;P.x=52;P.z=0;P.hp=P.max=1e6;P.inv=0;g.gWind(h,'grush',.5);for(let i=0;i<200&&h.st!=='stun';i++){if(i>18){P.z=Math.min(4.6,P.z+.16)}run(1)}o.stun=[h.st,P.hp===1e6];return o""")
+    return r == {'han': ['deck,dive,leap,rail,rise,under', 2, True], 'chief': ['deck,dive,leap,rail,rise', 1, True], 'stun': ['stun', True]}, r
+
+@test('act3_monsters')
+async def t_act3_mon(pg):
+    # 3막 괴물 공격마다: 가만히 있으면 맞고, 정해진 방법으로 피하면 안 맞는다. 덩어리는 쓰러지면 둘로 갈라지고, 벽 타는 감염자는 매달려 있다 뛰어내린다
+    r = await ev(pg, BIO + """g.bioSet(5);skip();G.phase='x';G.bmin=.4;G.bmax=110;const o={},Z=5;
+      const mk=(k,d)=>{live().forEach(e=>{e.spl=1;kill(e)});run(30);for(const f of g.bioF)f.t=1e9;for(const e of g.eprojs)e.life=0;run(2);P.hp=P.max=1e6;P.x=60;P.z=0;P.y=0;P.vx=P.vz=P.vy=0;P.onG=true;P.inv=0;P.hurtT=0;P.vir=0;P.virT=0;P.slowT=0;P.ang=Math.PI/2;g.K.guard=false;const e=g.monSpawn(k,60+d,0,{still:1});e.hp=e.max=1e6;e.bip=0;e.said=1;e.cd=99;e.tkT=e.brT=99;e.smT=e.ubT=99;e.rT=0;G.hallBoss=e;return e};
+      const go=(k,atk,d,how)=>{const e=mk(k,d);e.cd=0;let i=0;while(e.atkKind!==atk&&i++<5000){G.pause=false;P.inv=9;P.x=60;P.z=0;if(e.st==='cool'||e.st==='strike'||e.st==='down')e.st='walk';e.x=60+d;e.z=0;e.y=0;e.vy=0;e.cd=0;e.rT=atk==='mrush'?0:9;run(1)}if(e.atkKind!==atk)return 'none:'+e.atkKind;for(const f of g.bioF.slice(0,atk==='mthorn'?-5:-1))f.t=1e9;P.inv=9;run(1);P.inv=0;P.hp=1e6;P.x=60;P.z=0;P.hurtT=0;
+        for(i=0;i<120;i++){e.cd=99;e.rT=99;if(how==='side'&&P.z<4.6&&(e.st!=='wind'||['mrush','mdash','mbeam','mroll'].includes(atk)))P.z+=.1;if(how==='back')P.x-=.13;if(how==='jump'){P.y=1.6;P.vy=0}run(1);if(P.hp<1e6)break}return P.hp<1e6};
+      const T=[['wall','mclaw',1.2,'back'],['wall','mlunge',3,'side'],['lump','mslam',2.2,'back'],['lump','mrush',6,'side'],['monkey','mpounce',3,'side'],['monkey','mspit',6,'side'],['zebra','mrush',6,'side'],['croc','mbite',1.7,'back'],['croc','mlunge',3.4,'side'],['parrot','mdash',5,'side'],['fly','mspit',5,'side'],['elite','mdash',5,'side'],['tiger','mclaw',1.6,'back'],['tiger','mleap',5,'side'],['eleph','mthorn',6,'jump'],['eleph','mstomp',2.4,'back'],['amb','mstomp',3,'back'],['amb','mbeam',7,'side'],['clown','mroll',7,'side'],['clown','mclaw',1.6,'back']];
+      for(const [k,a,d,h] of T)o[a+'_'+k]=[go(k,a,d,''),go(k,a,d,h)];
+      {const e=mk('lump',4);e.hp=0;e.st='dead';e.stT=1;run(3);o.split=live().length}
+      {const e=mk('wall',4);e.pch=1;e.py=4.2;e.pz=-5;run(20);const a=e.y>4;let t=0;for(let i=0;i<200;i++){run(1);if(e.y<.1&&e.pch<=0){t=1;break}}o.wall=[a,t]}
+      {const e=mk('clown',5);e.hp=e.max*.45;run(3);o.p2=[!!e.p2,live().length>1]}
+      return o""")
+    ok = all(v == [True, False] for k, v in r.items() if '_' in k) and r['split'] == 2 and r['wall'] == [True, 1] and r['p2'] == [True, True]
     return ok, r
 
 @test('bio_intro')
@@ -400,10 +425,10 @@ async def t_police_aid(pg):
 
 @test('boss_climb')
 async def t_boss_climb(pg):
-    # 무협고수 뒤로 버스 기사, 한강 괴물, 0번 환자 순서로 체력과 가장 아픈 한 방이 계속 커진다. 경찰은 단계마다 새 경찰이 앞 경찰보다 세고, 한 명씩은 무협고수보다 체력이 낮다
+    # 무협고수 뒤로 버스 기사, 한강 괴물, 0번 환자, 구급차 괴물, 관람차 삐에로, 거대 병원장 순서로 체력과 가장 아픈 한 방이 계속 커진다. 경찰은 단계마다 새 경찰이 앞 경찰보다 세고, 한 명씩은 무협고수보다 체력이 낮다
     r = await ev(pg, """const o={};const hit=(e,f)=>{P.max=P.hp=1e7;P.S.def=0;P.st.def=0;P.shield=0;P.inv=0;P.guard=false;P.y=0;P.x=e.x;P.z=e.z+.5;P.dead=false;const h=P.hp;f();return Math.round(h-P.hp)};
       for(const m of['e','h']){start();G.mode=m;G.wave=5;G.bn=3;const a=o[m]={hp:[],big:[],cop:[],dm:[]};const jb=g.mkEnemy('brawler',10,0,g.LOOKS.find(l=>l.bk==='jb'));a.hp.push(jb.max);a.big.push(Math.round(32*jb.dm));
-        for(const [k,c,p] of[['driver',1,1],['han',2,1],['zero',3,1.1]]){G.bio=c;const e=g.monSpawn(k,10,0,{still:1});a.hp.push(e.max);a.big.push(Math.round(g.bigHit(k)*e.dm*p));if(k==='zero'){e.dm*=p;a.ub=hit(e,()=>g.ubBlast(e))>0}}
+        for(const [k,c,p] of[['driver',1,1],['han',2,1],['zero',3,1.1],['amb',4,1.1],['clown',5,1.1],['chief',6,1]]){G.bio=c;const e=g.monSpawn(k,10,0,{still:1});a.hp.push(e.max);a.big.push(Math.round(g.bigHit(k)*e.dm*p));if(k==='zero'){e.dm*=p;a.ub=hit(e,()=>g.ubBlast(e))>0}}
         G.bio=0;g.enemies.length=0;for(const [w,t] of[[1,1],[2,2],[3,4],[4,3],[5,5],[5,5.5]]){g.pcStart(w);G.pc.w=w;const e=g.pcSpawn(t);a.cop.push(e.max);a.dm.push(e.dm)}}return o""")
     up = lambda v: all(y > x for x, y in zip(v, v[1:]))
     return all(up(r[m]['hp']) and up(r[m]['big']) and up(r[m]['cop']) and up(r[m]['dm']) and max(r[m]['cop']) < r[m]['hp'][0] and r[m]['ub'] for m in 'eh'), r
@@ -449,10 +474,10 @@ async def t_boss_aid(pg):
 async def t_bio_boss(pg):
     # 한강 괴물: 빨간 줄 밖은 안전, 쓸기는 점프로 넘기, 난간 앞에서 때릴 수 있음. 버스 기사: 급정거는 막기로 버티면 기사가 휘청, 핸들은 점프
     r = await ev(pg, BIO + """const o={};g.bioSet(2);skip();G.phase='x';G.bmin=46;G.bmax=73.6;const h=g.monSpawn('han',60,-4.75,{still:1});h.bip=0;h.said=1;h.tkT=99;G.hallBoss=h;run(120);
-      const set=(x,z)=>{P.hp=P.max=1e6;P.inv=0;P.hurtT=0;P.x=x;P.z=z;P.y=0;P.vx=P.vz=P.vy=0;P.onG=true;h.han.t=99};
+      const set=(x,z)=>{P.hp=P.max=1e6;P.inv=0;P.hurtT=0;P.x=x;P.z=z;P.y=0;P.vx=P.vz=P.vy=0;P.onG=true;h.han.m='rail';h.han.cd=99;h.x=60;h.han.sd=-1};
       set(58,1);g.hanSlam(h,58,1);run(80);o.slam=P.hp<1e6;run(80);set(58,1);g.hanSlam(h,61,1);run(80);o.slamSafe=P.hp===1e6;run(80);
       set(56,1);g.hanSweep(h,1);run(200);o.sweep=P.hp<1e6;set(56,1);g.hanSweep(h,1);for(let i=0;i<200;i++){P.y=1.2;P.vy=0;run(1)}o.sweepJump=P.hp===1e6;
-      set(60,-4.2);P.ang=Math.PI;run(2);P.ang=Math.PI;const hp=h.hp;for(let i=0;i<60;i++){P.ang=Math.PI;if(i%15===0)tap('KeyJ');else run(1)}o.reach=h.hp<hp;h.hp=1;g.hitEnemy(h,{dmg:99,aoe:1,nb:1},1);for(let i=0;i<300;i++){G.pause=false;run(1)}o.hanGone=!g.enemies.includes(h);
+      set(60,-4.2);P.ang=Math.PI;run(2);P.ang=Math.PI;const hp=h.hp;for(let i=0;i<60;i++){P.ang=Math.PI;h.x=P.x;if(i%15===0)tap('KeyJ');else run(1)}o.reach=h.hp<hp;h.hp=1;g.hitEnemy(h,{dmg:99,aoe:1,nb:1},1);for(let i=0;i<300;i++){G.pause=false;run(1)}o.hanGone=!g.enemies.includes(h);
       g.bioSet(1);for(const a of g.bioA)a.sit=1;G.cs=null;G.phase='x';G.bmin=.4;G.bmax=15.4;const mk=()=>{g.enemies.forEach(kill);run(20);const e=g.monSpawn('driver',11,0,{still:1});e.bip=0;e.said=1;e.tkT=99;e.cd=99;e.brT=99;e.hp=e.max=1e6;P.hp=P.max=1e6;P.inv=0;P.hurtT=0;P.x=6;P.z=0;P.y=0;P.vx=P.vz=0;P.onG=true;P.ang=Math.PI/2;return e};
       const act=(k,t,f)=>{const e=mk();e.st='wind';e.stT=t;e.atkKind=k;e.lk=-Math.PI/2;for(let i=0;i<150;i++){G.pause=false;e.cd=99;f&&f(e,i);run(1);if(e.st==='stun')o.stun=1}g.K.guard=false;return P.hp<1e6};
       o.brake=act('mbrake',.6);o.brakeGuard=act('mbrake',.6,()=>{g.K.guard=true;P.guard=true});o.wheel=act('mwheel',.4);o.wheelJump=act('mwheel',.4,()=>{P.y=1;P.vy=0});return o""")
