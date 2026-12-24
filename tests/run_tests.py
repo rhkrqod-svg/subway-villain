@@ -370,6 +370,13 @@ async def t_wave_aid(pg):
     e = [round(v / r['e'][0], 2) for v in r['e']]
     return e == [1, .9, .8, .7, .6, .6, .6, 1] and len(set(r['h'])) == 1, r
 
+@test('boss_poise')
+async def t_boss_poise(pg):
+    # 2막과 3막의 사람형 보스는 연타를 계속 맞아도 묶이지 않는다: 몇 대 맞으면 버티며 반격하고, 뒤의 보스일수록 더 빨리 버틴다. 기절 중에는 버티지 않는다
+    r = await ev(pg, BIO + """const o={};for(const m of['e','h']){o[m]=[];for(const [k,c] of[['driver',1],['zero',3],['amb',4],['clown',5]]){start();G.mode=m;G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(c);G.cs=null;G.quiet=1;const e=g.monSpawn(k,10,0,{still:1});e.hp=e.max=1e7;P.x=9;P.z=0;P.ang=Math.PI/2;e.ang=-Math.PI/2;let n=0;for(;n<30&&!(G.t<(e.psT||0));n++){e.st='hurt';e.stT=.1;g.hitEnemy(e,{dmg:10},1)}const w=e.st+e.atkKind;e.st='walk';g.hitEnemy(e,{dmg:10},1);const kept=e.st;e.psT=0;e.ps=0;let q=0;for(;q<30;q++){e.st='stun';e.stT=2;g.hitEnemy(e,{dmg:10},1)}o[m].push([n,w,kept,G.t<(e.psT||0)])}}return o""")
+    ok = lambda L: all(v[1] == 'windmclaw' and v[2] == 'walk' and not v[3] for v in L) and all(x[0] > y[0] for x, y in zip(L, L[1:]))
+    return ok(r['e']) and ok(r['h']) and all(a[0] > b[0] for a, b in zip(r['e'], r['h'])), r
+
 @test('zone_gaps')
 async def t_zone_gaps(pg):
     # 2막과 3막 구역에 괴물이 끼어 못 나오는 막힌 틈이 없다: 0.2 격자로 걸어서 닿지 않는 칸을 센다
