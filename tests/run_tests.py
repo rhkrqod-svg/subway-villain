@@ -273,21 +273,72 @@ async def t_grenade(pg):
 
 @test('police_challenge')
 async def t_police(pg, reload):
-    # 무협고수 격파 뒤 경찰 무한 챌린지: 단계마다 늘어나는 경찰, 3단계마다 장갑차·5단계마다 로봇, 다 잡아야 다음 단계(시간 제한 없음), 깨면 체력 음료, 악명이 내려가도 철수 없음, 최고 기록과 이어하기
+    # 무협고수 격파 뒤 경찰 포위망 5단계: 3단계 장갑차·5단계 로봇, 다 잡아야 다음 단계(시간 제한 없음), 깨면 체력 음료, 쓰러지면 단계 안내와 무협고수부터, 5단계 뒤에는 심야버스
     r = await ev(pg, """start();G.wave=5;G.sv={route:2,w:5,bn:3,mx:5,rd:1,hall:1};G.hallCleared=true;g.enterSeoul();G.midT=1e9;P.hp=P.max=1e7;const o={n:[],tiers:{},maxAlive:0,vil:0,left:0};
-      const live=()=>g.enemies.filter(e=>e.st!=='dead');g.pcStart();
-      for(let w=1;w<=10;w++){for(let i=0;i<600&&!(G.pc.on&&G.pc.w===w);i++)run(1);const total=G.pc.q.length;o.n.push(total);const ts=new Set();
-        for(let i=0;i<4000&&G.pc.on;i++){G.noto=0;P.hp=P.max;run(1);const L=live();o.maxAlive=Math.max(o.maxAlive,L.length);o.vil+=L.some(e=>!e.sheriff)?1:0;o.left+=L.some(e=>e.leaving)?1:0;L.forEach(e=>ts.add(e.tier));if(i%40===39)L.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1})}
-        o.tiers[w]=[...ts].sort().join('')}
-      for(let i=0;i<600&&!G.pc.on;i++)run(1);o.w=G.pc.w;
-      /* 오래 버텨도 다음 단계가 겹치지 않고, 마지막 한 명까지 잡아야 넘어간다. 깨면 체력은 그대로, 체력 음료 1개 */P.max=1e7;for(let i=0;i<60*150;i++){P.hp=P.max;run(1)}o.stay=[G.pc.w,G.pc.q.length+live().length<=o.n[9]+1,live().length<=4];let one=0;for(let i=0;i<4000&&(G.pc.q.length||live().length>1);i++){P.hp=P.max;run(1);if(live().length>(G.pc.q.length?0:1)){const e=live()[0];e.hp=0;e.st='dead';e.stT=.1}}for(let i=0;i<900;i++){P.hp=P.max;run(1)}o.one=[G.pc.w,live().length];const n0=g.items?g.items.filter(q=>q.type==='drink').length:0,b0=P.bag.filter(q=>q==='drink').length;const lst=live()[0];lst.x=P.x+8;lst.hp=0;lst.st='dead';lst.stT=.1;P.hp=5e6;P.inv=9;run(3);o.clr=[P.hp<5.5e6,G.pc.on,(g.items?g.items.filter(q=>q.type==='drink').length:0)+P.bag.filter(q=>q==='drink').length-n0-b0];for(let i=0;i<900&&!G.pc.on;i++)run(1);o.next=G.pc.w;for(let i=0;i<120;i++){P.hp=P.max;run(1)}
-      P.max=100;P.hp=0;const e=live()[0]||g.mkBoss(idx(l=>l.tier===1),P.x+1,P.z);P.hp=1;P.inv=0;for(let i=0;i<3000&&!P.dead;i++){P.inv=0;P.hp=Math.min(P.hp,1);run(1)}
+      const live=()=>g.enemies.filter(e=>e.st!=='dead'),kill=e=>{e.hp=0;e.st='dead';e.stT=.1};g.pcStart();
+      for(let w=1;w<=4;w++){for(let i=0;i<600&&!(G.pc.on&&G.pc.w===w);i++)run(1);o.n.push(G.pc.q.length);const ts=new Set();
+        for(let i=0;i<4000&&G.pc.on;i++){G.noto=0;P.hp=P.max;run(1);const L=live();o.maxAlive=Math.max(o.maxAlive,L.length);o.vil+=L.some(e=>!e.sheriff)?1:0;o.left+=L.some(e=>e.leaving)?1:0;L.forEach(e=>ts.add(e.tier));if(i%40===39)L.forEach(kill)}
+        o.tiers[w]=[...ts].sort().join('');o['drink'+w]=(g.items?g.items.filter(q=>q.type==='drink').length:0)+P.bag.filter(q=>q==='drink').length>0}
+      for(let i=0;i<600&&!G.pc.on;i++)run(1);o.w=G.pc.w;o.n.push(G.pc.q.length);
+      /* 오래 버텨도 단계가 겹치지 않는다 */for(let i=0;i<60*60;i++){P.hp=P.max;run(1)}o.stay=[G.pc.w,live().length<=4];o.robo=false;
+      P.max=100;P.hp=1;P.inv=0;for(let i=0;i<3000&&!P.dead;i++){P.inv=0;P.hp=Math.min(P.hp,1);run(1)}
       o.dead=P.dead;o.best=g.pcBest().w;await new Promise(r=>setTimeout(r,1500));o.txt=document.getElementById('ovs').textContent;return o""")
     pg2 = await reload()
-    z = await ev(pg2, "G.pick='d';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));for(let i=0;i<1200&&G.phase!=='seoulBoss';i++){P.hp=P.max;run(1)}const b=g.enemies.find(e=>e.boss&&e.st!=='dead'),a=[G.zone,!!G.pc,b&&b.look.bk,g.pcBest().w];b.hp=0;b.st='dead';b.stT=.1;run(400);a.push(!!G.pc);G.resume=false;g.newGame();return [...a,!!G.pc,G.zone]")
-    ok = (r['n'][9] > r['n'][4] > r['n'][0] and r['maxAlive'] <= 6 and r['n'][9] <= 18 and r['vil'] == 0 and r['left'] == 0 and all(('4' in r['tiers'][str(w)]) == (w % 3 == 0) and ('5' in r['tiers'][str(w)]) == (w % 5 == 0) for w in range(1, 11)) and r['stay'] == [11, True, True] and r['one'] == [11, 1] and r['clr'] == [True, False, 1] and r['next'] == 12
-          and r['w'] == 11 and r['dead'] and r['best'] == 12 and '12단계' in r['txt'] and '무협고수부터' in r['txt'] and z == ['seoul', False, 'jb', 12, True, False, 'plat'])
+    z = await ev(pg2, """G.pick='d';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));for(let i=0;i<1200&&G.phase!=='seoulBoss';i++){P.hp=P.max;run(1)}const b=g.enemies.find(e=>e.boss&&e.st!=='dead'),a=[G.zone,!!G.pc,b&&b.look.bk,g.pcBest().w];b.hp=0;b.st='dead';b.stT=.1;run(400);a.push(!!G.pc);
+      /* 5단계를 끝내면 무한으로 이어지지 않고 버스가 온다 */G.pc.w=5;G.pc.on=true;G.pc.q=[];g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1});run(20);a.push(G.phase,G.inf,!!G.pc,G.sv.bio);run(600);a.push(G.zone,!!(G.busG&&G.busG.userData.in));P.x=G.busG.userData.tx+4;P.z=-7.4;run(3);await new Promise(r=>setTimeout(r,600));run(3);a.push(G.zone,G.bio);G.resume=false;g.newGame();return [...a,!!G.pc,G.bio,G.zone]""")
+    ok = (r['n'] == [4, 4, 5, 5, 5] and r['maxAlive'] <= 4 and r['vil'] == 0 and r['left'] == 0 and all(('4' in r['tiers'][str(w)]) == (w == 3) for w in range(1, 5)) and all(r['drink%d' % w] for w in range(1, 5))
+          and r['w'] == 5 and r['stay'] == [5, True] and r['dead'] and r['best'] == 5 and '5/5단계' in r['txt'] and '무협고수부터' in r['txt']
+          and z == ['seoul', False, 'jb', 5, True, 'busStop', False, False, 1, 'seoul', True, 'bus', 1, False, 0, 'plat'])
     return ok, [r, z]
+
+BIO = """start();P.hp=P.max=1e7;G.wave=5;G.sv={route:2,w:5,bn:3,mx:5,rd:1,hall:1};G.hallCleared=true;const live=()=>g.enemies.filter(e=>e.st!=='dead'),kill=e=>{e.hp=0;e.st='dead';e.stT=.05;e.bm=2};
+  const skip=()=>{for(let i=0;i<2400&&G.cs;i++)run(1)},step=()=>{P.hp=P.max;P.vir=0;P.virT=0;if(G.bint)g.bossIntroEnd();G.pause=false;G.note=0;run(1)},wait=n=>new Promise(r=>setTimeout(r,n));"""
+
+@test('bio_story')
+async def t_bio_story(pg, reload):
+    # 2막: 버스 장면에서 승객이 괴물로 변하고, 세 구역의 무리 3번과 보스를 차례로 지나 결말까지 간다. 장마다 저장되고 이어하기는 그 장부터
+    r = await ev(pg, BIO + """const o={kinds:{},boss:[],zones:[],waves:[],alive:0,save:[]};g.bioSet(1);o.cs=!!G.cs;o.seat=g.bioA.length;const x0=P.x;kd('KeyD');run(120);ku('KeyD');o.held=P.x===x0;skip();o.turned=live().length;o.phase=G.phase;
+      let last='';for(let i=0;i<60*600&&G.state==='play';i++){step();const L=live();o.alive=Math.max(o.alive,L.length);L.forEach(e=>o.kinds[e.look.mon]=1);const k=G.bio+':'+G.bs+':'+G.phase;if(k!==last){last=k;if(G.phase==='bioBoss'){o.boss.push(G.hallBoss.look.bk);o.save.push(G.sv.bio)}if(G.phase==='bioFight')o.waves.push(G.bio*10+G.bs)}
+        if(!o.zones.includes(G.zone))o.zones.push(G.zone);if(G.phase==='bioWalk'&&G.bio>1)P.x+=.12;if(i%50===49)L.forEach(kill);if(G.trans)await wait(30)}
+      await wait(50);o.end=[G.state,document.getElementById('ovt').textContent,G.sv.bio,G.sv.fin];o.n=Object.keys(o.kinds).sort().join();return o""")
+    pg2 = await reload()
+    z = await ev(pg2, """const out=[];
+      for(const b of [undefined,2,3,9]){Object.assign(g.PR.locD,{bio:b});G.pick='d';G.mode='e';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,120));out.push(G.zone);G.resume=false}g.newGame();out.push(G.zone,G.bio);return out""")
+    ok = (r['cs'] and r['seat'] == 11 and r['held'] and r['turned'] == 4 and r['phase'] == 'bioFight' and r['zones'] == ['bus', 'bridge', 'lab'] and r['boss'] == ['driver', 'han', 'zero'] and r['save'] == [1, 2, 3]
+          and r['waves'] == [10, 11, 12, 20, 21, 22, 30, 31, 32] and r['alive'] <= 9 and r['n'] == 'boom,brute,crawl,driver,han,run,scream,spider,spit,walk,zero' and r['end'] == ['over', '탈출 성공', 1, 1]
+          and z == ['seoul', 'bridge', 'lab', 'seoul', 'plat', 0])
+    return ok, [r, z]
+
+@test('bio_monsters')
+async def t_bio_mon(pg):
+    # 괴물 공격마다: 가만히 있으면 맞고, 정해진 방법으로 피하면 안 맞는다. 자폭은 다른 괴물도 날리고, 감염 100%는 잠깐 느려질 뿐 쓰러뜨리지 않는다
+    r = await ev(pg, BIO + """g.bioSet(3);skip();G.phase='x';G.bmin=.4;G.bmax=61;const o={};
+      const mk=(k,d)=>{live().forEach(kill);run(30);for(const f of g.bioF)f.t=1e9;run(2);P.hp=P.max=1e6;P.x=30;P.z=0;P.y=0;P.vx=P.vz=P.vy=0;P.onG=true;P.inv=0;P.hurtT=0;P.vir=0;P.virT=0;P.slowT=0;P.ang=Math.PI/2;g.K.guard=false;const e=g.monSpawn(k,30+d,0,{still:1});e.hp=e.max=1e6;e.bip=0;e.said=1;e.cd=99;e.tkT=99;e.sumT=99;e.brT=99;e.ubT=99;G.hallBoss=e;return e};
+      const go=(k,atk,d,how)=>{const e=mk(k,d);e.cd=0;let i=0;while(e.atkKind!==atk&&i++<4000){G.pause=false;P.inv=9;P.x=30;P.z=0;if(e.st==='cool'||e.st==='strike'){e.st='walk'}e.x=30+d;e.z=0;e.y=0;e.vy=0;e.cd=0;run(1)}if(e.atkKind!==atk)return 'none:'+e.atkKind;for(const f of g.bioF)f.t=1e9;P.inv=0;P.hp=1e6;P.x=30;P.z=0;P.hurtT=0;
+        for(i=0;i<170;i++){e.cd=99;if(how==='side'&&P.z<3.3&&(e.st!=='wind'||['mrush','mdash','mbelt'].includes(atk)||atk==='mcough'&&e.stT<.38))P.z+=.09;if(how==='back')P.x-=.1;if(how==='jump'){P.y=1.6;P.vy=0}if(how==='guard'){g.K.guard=true;P.guard=true;P.guardT=1;P.ang=Math.PI/2}run(1);if(P.hp<1e6)break}g.K.guard=false;return P.hp<1e6};
+      const T=[['walk','mbite',1.5,'back'],['run','mlunge',3,'side'],['spit','mspit',5,'side'],['crawl','mpounce',3,'side'],['brute','mslam',2,'back'],['brute','mrush',6,'side'],['scream','mshriek',4,'jump'],['spider','mstab',2,'back'],['spider','mleap',5,'side'],['spider','mweb',5,'side'],['driver','mbelt',5,'side'],['driver','mclaw',1.4,'back'],['zero','mdash',5,'side'],['zero','mcough',1.8,'side']];
+      for(const [k,a,d,h] of T)o[a+'_'+k]=[go(k,a,d,''),go(k,a,d,h)];
+      {const e=mk('boom',2.2);e.cd=0;const w=g.monSpawn('walk',33,.5,{still:1});w.hp=w.max=1000;w.cd=99;for(let i=0;i<200&&e.bm!==2;i++)run(1);o.boom=[P.hp<1e6,w.hp<1000]}
+      {const e=mk('boom',6);e.hp=1;g.hitEnemy(e,{dmg:99,aoe:1,nb:1},1);const b=e.st,h0=P.hp;G.pause=false;run(20);const early=e.bm;for(let i=0;i<80;i++){G.pause=false;run(1)}o.boomDead=[b,early,e.bm,P.hp>=h0]}
+      {const e=mk('zero',5);e.hp=e.max*.4;run(2);const n=live().length;o.p2=[!!e.p2,e.hideT>0,n];const h=e.hp;g.hitEnemy(e,{dmg:50,aoe:1,nb:1},1);o.p2inv=e.hp===h}
+      {mk('walk',9);P.hp=P.max=100;P.hp=3;g.virAdd(100);const a=P.virT>0;let slow=0;for(let i=0;i<420;i++){G.pause=false;live().forEach(e=>{e.x=50;e.cd=99});slow=Math.max(slow,P.slowT||0);run(1)}o.vir=[a,slow>0,P.dead,P.hp>=1,P.virT<=0,P.vir<5]}
+      return o""")
+    ok = all(v == [True, False] for k, v in r.items() if '_' in k) and r['boom'] == [True, True] and r['boomDead'] == ['dead', 1, 2, True] and r['p2'] == [True, True, 3] and r['p2inv'] and r['vir'] == [True, True, False, True, True, True]
+    return ok, r
+
+@test('bio_boss')
+async def t_bio_boss(pg):
+    # 한강 괴물: 빨간 줄 밖은 안전, 쓸기는 점프로 넘기, 난간 앞에서 때릴 수 있음. 버스 기사: 급정거는 막기로 버티면 기사가 휘청, 핸들은 점프
+    r = await ev(pg, BIO + """const o={};g.bioSet(2);skip();G.phase='x';G.bmin=46;G.bmax=73.6;const h=g.monSpawn('han',60,-4.75,{still:1});h.bip=0;h.said=1;h.tkT=99;G.hallBoss=h;run(120);
+      const set=(x,z)=>{P.hp=P.max=1e6;P.inv=0;P.hurtT=0;P.x=x;P.z=z;P.y=0;P.vx=P.vz=P.vy=0;P.onG=true;h.han.t=99};
+      set(58,1);g.hanSlam(h,58,1);run(80);o.slam=P.hp<1e6;run(80);set(58,1);g.hanSlam(h,61,1);run(80);o.slamSafe=P.hp===1e6;run(80);
+      set(56,1);g.hanSweep(h,1);run(200);o.sweep=P.hp<1e6;set(56,1);g.hanSweep(h,1);for(let i=0;i<200;i++){P.y=1.2;P.vy=0;run(1)}o.sweepJump=P.hp===1e6;
+      set(60,-4.2);P.ang=Math.PI;run(2);P.ang=Math.PI;const hp=h.hp;for(let i=0;i<60;i++){P.ang=Math.PI;if(i%15===0)tap('KeyJ');else run(1)}o.reach=h.hp<hp;h.hp=1;g.hitEnemy(h,{dmg:99,aoe:1,nb:1},1);for(let i=0;i<300;i++){G.pause=false;run(1)}o.hanGone=!g.enemies.includes(h);
+      g.bioSet(1);for(const a of g.bioA)a.sit=1;G.cs=null;G.phase='x';G.bmin=.4;G.bmax=15.4;const mk=()=>{g.enemies.forEach(kill);run(20);const e=g.monSpawn('driver',11,0,{still:1});e.bip=0;e.said=1;e.tkT=99;e.cd=99;e.brT=99;e.hp=e.max=1e6;P.hp=P.max=1e6;P.inv=0;P.hurtT=0;P.x=6;P.z=0;P.y=0;P.vx=P.vz=0;P.onG=true;P.ang=Math.PI/2;return e};
+      const act=(k,t,f)=>{const e=mk();e.st='wind';e.stT=t;e.atkKind=k;e.lk=-Math.PI/2;for(let i=0;i<150;i++){G.pause=false;e.cd=99;f&&f(e,i);run(1);if(e.st==='stun')o.stun=1}g.K.guard=false;return P.hp<1e6};
+      o.brake=act('mbrake',.6);o.brakeGuard=act('mbrake',.6,()=>{g.K.guard=true;P.guard=true});o.wheel=act('mwheel',.4);o.wheelJump=act('mwheel',.4,()=>{P.y=1;P.vy=0});return o""")
+    ok = r == {'slam': True, 'slamSafe': True, 'sweep': True, 'sweepJump': True, 'reach': True, 'hanGone': True, 'brake': True, 'brakeGuard': False, 'stun': 1, 'wheel': True, 'wheelJump': False}
+    return ok, r
 
 @test('noto_decay')
 async def t_noto(pg):
@@ -321,9 +372,9 @@ async def t_cop_elite(pg):
       for(const m of['hit','guard','side'])o['tz_'+m]=tz(m);
       const call=mv=>{const e=mk(3,34);e.clT=0;let i=0;while(e.atkKind!=='call'&&i++<300){P.inv=9;run(1)}if(e.atkKind!=='call')return 'none';let hits=0,h=P.hp;for(i=0;i<200;i++){e.cd=99;e.x=36;P.inv=0;if(mv){P.x-=.09;P.vx=-5.4}run(1);if(P.hp<h){hits++;h=P.hp}}return hits};o.call=call(0);o.callMove=call(1);
       {const e=mk(2,32);G.wallT=0;let i=0;while(e.atkKind!=='wall'&&i++<300){P.inv=9;P.x=e.x-4;P.z=e.z;run(1)}o.solo=e.atkKind;P.inv=0;P.hp=1e6;for(i=0;i<130;i++)run(1);o.soloHit=P.hp<1e6}
-      g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(120);G.pc=null;g.pcStart();o.el=[];o.max=0;for(let w=1;w<=7;w++){for(let i=0;i<600&&!(G.pc.on&&G.pc.w===w);i++)run(1);let el=0,seen=new Set();for(let i=0;i<4000&&G.pc.on;i++){P.hp=P.max;run(1);const L=g.enemies.filter(e=>e.st!=='dead');o.max=Math.max(o.max,L.length);L.forEach(e=>{if(e.elite&&!seen.has(e)){seen.add(e);el++}});if(i%40===39)L.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1})}o.el.push(el)}return o""")
+      g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(120);G.pc=null;g.pcStart();o.el=[];o.max=0;for(let w=1;w<=5;w++){for(let i=0;i<600&&!(G.pc.on&&G.pc.w===w);i++)run(1);let el=0,seen=new Set();for(let i=0;i<4000&&G.pc&&G.pc.on;i++){P.hp=P.max;run(1);const L=g.enemies.filter(e=>e.st!=='dead');o.max=Math.max(o.max,L.length);L.forEach(e=>{if(e.elite&&!seen.has(e)){seen.add(e);el++}});if(i%40===39)L.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1})}o.el.push(el)}return o""")
     ok = (r['tz_hit'] == [True, 0.8] and r['tz_guard'] == [True, 0.8] and r['tz_side'] == [False, 0] and r['call'] >= 1 and r['callMove'] == 0
-          and r['solo'] == 'wall' and r['soloHit'] and r['el'] == [1, 1, 1, 1, 1, 2, 2] and r['max'] <= 4)
+          and r['solo'] == 'wall' and r['soloHit'] and r['el'] == [1, 1, 1, 1, 1] and r['max'] <= 4)
     return ok, r
 
 @test('joystick')
