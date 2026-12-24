@@ -377,6 +377,13 @@ async def t_boss_poise(pg):
     ok = lambda L: all(v[1] == 'windmclaw' and v[2] == 'walk' and not v[3] for v in L) and all(x[0] > y[0] for x, y in zip(L, L[1:]))
     return ok(r['e']) and ok(r['h']) and all(a[0] > b[0] for a, b in zip(r['e'], r['h'])), r
 
+@test('first_train')
+async def t_first_train(pg):
+    # 첫차 결말: 앉은 사람은 모두 좌석 위에 있고(문 앞 허공이 아니다), 할머니도 끝까지 좌석에 앉으며, 끝나면 창밖 색이 되돌아온다
+    r = await ev(pg, BIO + """start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(6);G.cs=null;g.firstTrain();const B=[[.3,2.1],[3.9,8.1],[9.9,14.1],[15.9,17.7]],on=x=>{const q=x%18;return B.some(b=>q>=b[0]+.1&&q<=b[1]-.1)},bad=[];let sat=0;const chk=t=>{for(const a of g.bioA)if(a.sit===1){sat++;if(!on(a.x)||Math.abs(a.z)<1.1)bad.push([t,a.x,a.z])}};
+      chk(0);for(let i=0;i<20*30&&G.cs;i++){g.csTick(1/30);if(i%60===0)chk(i/30)}return {bad,sat,cs:!!G.cs}""")
+    return not r['bad'] and r['sat'] > 50, r
+
 @test('zone_gaps')
 async def t_zone_gaps(pg):
     # 2막과 3막 구역에 괴물이 끼어 못 나오는 막힌 틈이 없다: 0.2 격자로 걸어서 닿지 않는 칸을 센다

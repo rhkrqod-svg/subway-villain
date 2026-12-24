@@ -265,6 +265,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | act3_monsters | 3막 괴물 공격 20가지의 명중과 회피, 덩어리 갈라짐, 벽에서 뛰어내리기, 삐에로 앙코르 |
   | boss_retry | 보스에게 지면 보스 바로 앞에서 다시 시작, 이기면 초기화 |
   | boss_poise | 사람형 보스가 연타에 묶이지 않고 버티며 반격하는지, 뒤의 보스일수록 빨리 버티는지 |
+  | first_train | 첫차 결말에서 앉은 사람이 모두 좌석 위에 있는지 |
   | zone_gaps | 2막과 3막 구역에 괴물이 끼는 막힌 틈이 없는지 |
   | wave_aid | 초보에서 같은 장의 무리에게 질 때마다 괴물 약하게 하기 |
   | act1_clue | 1막 승강장에 마스크 쓴 0번 환자가 보이고 2막에서는 사라짐 |
