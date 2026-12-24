@@ -335,11 +335,11 @@ async def t_bio_intro(pg):
 
 @test('bio_cop')
 async def t_bio_cop(pg):
-    # 감염된 기동대원: 앞에서 때리면 막히고, 3번째 공격으로 방패가 깨진 뒤에는 맞고, 등 뒤는 처음부터 맞는다
+    # 감염된 기동대원: 앞에서 때리면 막히고, 3번째 공격이나 앞에서 네 번 때리면 방패가 깨진 뒤에는 맞고, 등 뒤는 처음부터 맞는다
     r = await ev(pg, """start();G.wave=5;G.sv={w:5,c:0};g.bioSet(3);G.cs=null;G.phase='x';g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(60);P.x=30;P.z=0;P.ang=Math.PI/2;
       const e=g.monSpawn('cop',31.2,0,{still:1});e.hp=e.max=1e5;const Q={dmg:10},f=(a,s)=>{e.ang=a;e.st='walk';e.dinvT=0;const h=e.hp;g.hitEnemy(e,Q,s);return h-e.hp};
-      const front=f(-Math.PI/2,1),brk=f(-Math.PI/2,3),st=e.st,after=f(-Math.PI/2,1);e.gbT=0;const back=f(Math.PI/2,1);return [front,brk,st,after>0,back>0]""")
-    return r == [0, 0, 'stun', True, True], r
+      const front=f(-Math.PI/2,1),brk=f(-Math.PI/2,3),st=e.st,after=f(-Math.PI/2,1);e.gbT=0;const back=f(Math.PI/2,1);e.gbT=0;e.gbN=0;const many=[1,2,3,4].map(()=>{f(-Math.PI/2,1);return e.st});return [front,brk,st,after>0,back>0,many.join()]""")
+    return r == [0, 0, 'stun', True, True, 'walk,walk,walk,stun'], r
 
 
 @test('hero_name')
@@ -367,6 +367,34 @@ async def t_police_resume(pg):
     r = await ev(pg, """start();G.pick='d';const o=[],go=async L=>{g.PR.locD=Object.assign({route:2,w:5,bn:3,mx:5,rd:1,hall:1,cp:1,t:1},L);G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));G.state='play';for(let i=0;i<900&&!(G.pc&&G.pc.on);i++){G.pause=false;G.note=0;P.hp=P.max=1e6;run(1)}return [G.zone,G.pc&&G.pc.w,g.enemies.some(e=>e.look.bk==='jb')]};
       o.push(await go({}));o.push(await go({pw:3}));G.pc.q=[];g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1});run(10);o.push([G.pc.on,g.PR.locD.pw,g.PR.locD.cp]);o.push((await go({pw:99}))[1]);G.resume=false;g.newGame();o.push([G.zone,!!G.pc]);return o""")
     return r == [['seoul', 1, False], ['seoul', 3, False], [False, 4, 1], 5, ['plat', False]], r
+
+
+@test('bio_hop')
+async def t_bio_hop(pg):
+    # 불탄 버스 뒤 틈에는 들어갈 수 없고, 오래 못 다가온 괴물은 옆으로 뛰어넘어 온다. 가까이 있거나 공격 중이면 그대로 둔다
+    r = await ev(pg, """start();G.wave=5;G.sv={w:5,c:0};g.bioSet(2);G.cs=null;G.quiet=1;const o=[];P.hp=P.max=1e6;
+      const e=g.monSpawn('walk',9,0);e.awake=true;P.x=30;P.z=0;G.phase='x';G.bmax=75;for(let i=0;i<60*8.5;i++){G.pause=false;G.note=0;e.st='walk';e.x=9;e.z=0;P.x=30;P.z=0;g.bioTick(1/60);if(e.x!==9)break}
+      o.push(+Math.abs(e.x-30).toFixed(1)<=3.2,e.y>1);
+      const inside=(x,z)=>g.bioG.bridge.userData.cols.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+.3);o.push(inside(1.3,4.6),inside(2.4,4.3),inside(8,3));return o""")
+    return r == [True, True, True, True, False], r
+
+
+@test('train_dir')
+async def t_train_dir(pg):
+    # 이전 역 쪽 문 앞에 서서 "다음 역으로"를 골라도 다음 역으로 간다. 고르지 않고 문으로 걸어가면 이전 역으로 간다
+    r = await ev(pg, """const o=[];for(const pick of['go','back']){start();G.wave=3;G.mxW=3;G.sv={w:3,c:0};g.setZone('plat');g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=0});G.phase='fight';P.x=12;P.z=4.4;
+      for(let i=0;i<3000&&!G.trc;i++){P.x=12;P.z=4.4;P.hp=P.max;G.note=0;if(!G.trc)G.pause=false;run(1);if(i%30===0)await new Promise(r=>setTimeout(r,25))}
+      const a=!!G.trc,z=G.zone;await new Promise(r=>setTimeout(r,450));window.dispatchEvent(new KeyboardEvent('keydown',{code:pick==='go'?'Enter':'Digit3'}));for(let i=0;i<900&&!G.trans;i++)run(1);o.push([a,z,G.dir]);await new Promise(r=>setTimeout(r,600))}return o""")
+    return r == [[True, 'plat', 1], [True, 'plat', -1]], r
+
+
+@test('boss_aid')
+async def t_boss_aid(pg):
+    # 초보: 같은 보스에게 질 때마다 다음 도전에서 보스 체력이 10%씩(최대 40%) 줄고, 고수는 그대로다
+    r = await ev(pg, """const o={};for(const m of['e','h']){o[m]=[];for(let i=0;i<6;i++){G.mode=m;start();G.mode=m;G.wave=5;G.sv={w:5,c:0};g.bioSet(3);G.cs=null;G.quiet=1;G.pause=false;G.note=0;g.bioWave(3);const b=G.hallBoss;o[m].push(b.max);P.inv=0;P.hp=1;G.bint=null;G.pause=false;for(let k=0;k<20&&!P.dead;k++){P.inv=0;P.shield=0;P.hp=1;g.hurtPlayer(b,9999)}if(!P.dead)return 'alive'}}return o""")
+    if not isinstance(r, dict): return False, r  # 쓰러뜨리지 못함
+    e = [round(v / r['e'][0], 2) for v in r['e']]
+    return e == [1, .9, .8, .7, .6, .6] and len(set(r['h'])) == 1, [e, r['h']]
 
 
 @test('bio_boss')
