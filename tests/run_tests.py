@@ -466,13 +466,13 @@ async def t_police_resume(pg):
 
 @test('police_aid')
 async def t_police_aid(pg):
-    # 초보: 같은 경찰 단계에서 질 때마다 경찰 체력 -10%(최대 -40%), 단계를 깨면 처음으로. 고수는 그대로
+    # 초보: 같은 경찰 단계에서 질 때마다 경찰 체력 -10%(최대 -60%), 단계를 깨면 처음으로. 고수는 그대로
     r = await ev(pg, """const o={};for(const m of['e','h']){const h=[];const one=()=>{G.mode=m;start();G.mode=m;G.wave=5;G.hallCleared=true;G.sv={w:5,c:0};g.enterSeoul();G.midT=1e9;g.pcStart(1);const f=()=>g.enemies.find(e=>e.sheriff&&e.tier<4&&!e.elite&&e.st!=='dead');for(let i=0;i<900&&!f();i++){G.pause=false;G.note=0;P.hp=P.max;run(1)}return f()};
-      for(let i=0;i<6;i++){const e=one();h.push(e.max);P.shield=0;P.inv=0;P.guard=false;P.hp=1;g.hurtPlayer(e,99999);if(!P.dead)return 'alive'}
+      for(let i=0;i<8;i++){const e=one();h.push(e.max);P.shield=0;P.inv=0;P.guard=false;P.hp=1;g.hurtPlayer(e,99999);if(!P.dead)return 'alive'}
       one();G.pc.q=[];g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1});run(10);h.push(one().max);o[m]=h}return o""")
     if not isinstance(r, dict): return False, r
     e = [round(v / r['e'][0], 2) for v in r['e']]
-    return e == [1, .9, .8, .7, .6, .6, 1] and len(set(r['h'])) == 1, [e, r['h']]
+    return e == [1, .9, .8, .7, .6, .5, .4, .4, 1] and len(set(r['h'])) == 1, [e, r['h']]
 
 
 @test('boss_climb')
