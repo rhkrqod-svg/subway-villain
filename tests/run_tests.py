@@ -390,11 +390,11 @@ async def t_train_dir(pg):
 
 @test('boss_aid')
 async def t_boss_aid(pg):
-    # 초보: 같은 보스에게 질 때마다 다음 도전에서 보스 체력이 10%씩(최대 40%) 줄고, 고수는 그대로다
+    # 초보: 같은 보스에게 질 때마다 다음 도전에서 보스 체력이 15%씩(최대 60%) 줄고, 고수는 그대로다
     r = await ev(pg, """const o={};for(const m of['e','h']){o[m]=[];for(let i=0;i<6;i++){G.mode=m;start();G.mode=m;G.wave=5;G.sv={w:5,c:0};g.bioSet(3);G.cs=null;G.quiet=1;G.pause=false;G.note=0;g.bioWave(3);const b=G.hallBoss;o[m].push(b.max);P.inv=0;P.hp=1;G.bint=null;G.pause=false;for(let k=0;k<20&&!P.dead;k++){P.inv=0;P.shield=0;P.hp=1;g.hurtPlayer(b,9999)}if(!P.dead)return 'alive'}}return o""")
     if not isinstance(r, dict): return False, r  # 쓰러뜨리지 못함
     e = [round(v / r['e'][0], 2) for v in r['e']]
-    return e == [1, .9, .8, .7, .6, .6] and len(set(r['h'])) == 1, [e, r['h']]
+    return e == [1, .85, .7, .55, .4, .4] and len(set(r['h'])) == 1, [e, r['h']]
 
 
 @test('bio_boss')
