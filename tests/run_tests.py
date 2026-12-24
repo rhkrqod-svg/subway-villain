@@ -217,15 +217,15 @@ async def t_police_bench_civ(pg):
     return ok, r
 @test('seoul_night')
 async def t_seoul(pg, reload):
-    # 공항도둑 격파 -> 1번 출구 계단 -> 서울 밤거리 -> 중간 보스 3명 -> 무협고수 -> 무한 모드, 저장은 서울부터
+    # 공항도둑 격파 -> 1번 출구 계단 -> 서울 밤거리 -> 중간 보스 3명 -> 무협고수 -> 피해자인 척하는 장면 -> 경찰 포위망, 저장은 서울부터
     r = await ev(pg, """start();const wait=ms=>new Promise(r=>setTimeout(r,ms)),o=[],kill=()=>g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1}),live=()=>g.enemies.filter(e=>e.st!=='dead');
       G.wave=5;G.bn=3;G.sv={route:2,w:5,bn:3,mx:5,rd:1};g.enterConcourse(false);kill();P.x=22;P.hp=P.max=9999;run(90);kill();run(30);o.push(G.phase);
       P.x=58;P.z=-.6;run(2);await wait(600);o.push(G.zone);P.x=23;run(2);await wait(600);o.push(G.zone,G.phase);
       const mids=[];for(let n=0;n<3;n++){let th=0;for(let i=0;i<900&&!live().some(e=>e.mid);i++){run(1);const L=live();if(L.length&&!L.some(e=>e.mid)){th=Math.max(th,L.length);kill()}}if(th<3)o.push('no thugs');mids.push(live().find(e=>e.mid).look.atk);kill();run(10)}o.push(mids.join());
-      for(let i=0;i<900&&G.phase!=='seoulBoss';i++)run(1);const b=live().find(e=>e.boss);o.push(b&&b.look.bk,G.phase);kill();run(260);o.push(G.inf&&!!G.pc);return o""")
+      for(let i=0;i<900&&G.phase!=='seoulBoss';i++)run(1);const b=live().find(e=>e.boss);o.push(b&&b.look.bk,G.phase);kill();run(260);o.push(G.phase);run(900);o.push(G.inf&&!!G.pc);return o""")
     pg2 = await reload()
     z = await ev(pg2, "G.pick='d';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));return G.zone")
-    return r == ['hallExit', 'stair', 'seoul', 'seoulWalk', 'drunk,rider,guitar', 'jb', 'seoulBoss', True] and z == 'seoul', [r, z]
+    return r == ['hallExit', 'stair', 'seoul', 'seoulWalk', 'drunk,rider,guitar', 'jb', 'seoulBoss', 'seoulNews', True] and z == 'seoul', [r, z]
 
 @test('jb_rematch')
 async def t_jb_rematch(pg):
@@ -317,12 +317,12 @@ async def t_bio_story(pg, reload):
     # 2막: 버스 장면에서 승객이 괴물로 변하고, 세 구역의 무리 3번과 보스를 차례로 지나 결말까지 간다. 장마다 저장되고 이어하기는 그 장부터
     r = await ev(pg, BIO + """const o={kinds:{},boss:[],zones:[],waves:[],alive:0,save:[]};g.bioSet(1);o.cs=!!G.cs;o.seat=g.bioA.length;const x0=P.x;kd('KeyD');run(120);ku('KeyD');o.held=P.x===x0;skip();o.turned=live().length;o.phase=G.phase;
       let last='';for(let i=0;i<60*600&&G.state==='play';i++){step();const L=live();o.alive=Math.max(o.alive,L.length);L.forEach(e=>o.kinds[e.look.mon]=1);const k=G.bio+':'+G.bs+':'+G.phase;if(k!==last){last=k;if(G.phase==='bioBoss'){o.boss.push(G.hallBoss.look.bk);o.save.push(G.sv.bio)}if(G.phase==='bioFight')o.waves.push(G.bio*10+G.bs)}
-        if(!o.zones.includes(G.zone))o.zones.push(G.zone);if(G.phase==='bioWalk'&&G.bio>1)P.x+=.12;if(i%50===49)L.forEach(kill);if(G.trans)await wait(30)}
+        if(!o.zones.includes(G.zone))o.zones.push(G.zone);if(G.phase==='bioWalk'&&G.bio>1)P.x+=.12;if(G.phase==='bioExit'&&!G.trans){o.ex=(o.ex||'')+G.bio;P.x=G.ex.x;P.z=G.ex.z}if(i%50===49)L.forEach(kill);if(G.trans)await wait(30)}
       await wait(50);o.end=[G.state,document.getElementById('ovt').textContent,G.sv.bio,G.sv.fin];o.n=Object.keys(o.kinds).sort().join();return o""")
     pg2 = await reload()
     z = await ev(pg2, """const out=[];
       for(const b of [undefined,2,3,9]){Object.assign(g.PR.locD,{bio:b});G.pick='d';G.mode='e';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,120));out.push(G.zone);G.resume=false}g.newGame();out.push(G.zone,G.bio);return out""")
-    ok = (r['cs'] and r['seat'] == 11 and r['held'] and r['turned'] == 4 and r['phase'] == 'bioFight' and r['zones'] == ['bus', 'bridge', 'lab'] and r['boss'] == ['driver', 'han', 'zero'] and r['save'] == [1, 2, 3]
+    ok = (r['cs'] and r['seat'] == 11 and r['held'] and r['turned'] == 4 and r['phase'] == 'bioFight' and r['zones'] == ['bus', 'bridge', 'lab'] and r['boss'] == ['driver', 'han', 'zero'] and r['save'] == [1, 2, 3] and r['ex'] == '12'
           and r['waves'] == [10, 11, 12, 20, 21, 22, 30, 31, 32] and r['alive'] <= 9 and r['n'] == 'boom,brute,cop,crawl,driver,han,run,scream,spider,spit,walk,zero' and r['end'] == ['over', '탈출 성공', 1, 1]
           and z == ['seoul', 'bridge', 'lab', 'seoul', 'plat', 0])
     return ok, [r, z]
@@ -398,13 +398,32 @@ async def t_police_aid(pg):
     return e == [1, .9, .8, .7, .6, .6, 1] and len(set(r['h'])) == 1, [e, r['h']]
 
 
+@test('boss_climb')
+async def t_boss_climb(pg):
+    # 무협고수 뒤로 버스 기사, 한강 괴물, 0번 환자 순서로 체력과 가장 아픈 한 방이 계속 커진다. 경찰은 단계마다 새 경찰이 앞 경찰보다 세고, 한 명씩은 무협고수보다 체력이 낮다
+    r = await ev(pg, """const o={};const hit=(e,f)=>{P.max=P.hp=1e7;P.S.def=0;P.st.def=0;P.shield=0;P.inv=0;P.guard=false;P.y=0;P.x=e.x;P.z=e.z+.5;P.dead=false;const h=P.hp;f();return Math.round(h-P.hp)};
+      for(const m of['e','h']){start();G.mode=m;G.wave=5;G.bn=3;const a=o[m]={hp:[],big:[],cop:[],dm:[]};const jb=g.mkEnemy('brawler',10,0,g.LOOKS.find(l=>l.bk==='jb'));a.hp.push(jb.max);a.big.push(Math.round(32*jb.dm));
+        for(const [k,c,p] of[['driver',1,1],['han',2,1],['zero',3,1.1]]){G.bio=c;const e=g.monSpawn(k,10,0,{still:1});a.hp.push(e.max);a.big.push(Math.round(g.bigHit(k)*e.dm*p));if(k==='zero'){e.dm*=p;a.ub=hit(e,()=>g.ubBlast(e))>0}}
+        G.bio=0;g.enemies.length=0;for(const [w,t] of[[1,1],[2,2],[3,4],[4,3],[5,5],[5,5.5]]){g.pcStart(w);G.pc.w=w;const e=g.pcSpawn(t);a.cop.push(e.max);a.dm.push(e.dm)}}return o""")
+    up = lambda v: all(y > x for x, y in zip(v, v[1:]))
+    return all(up(r[m]['hp']) and up(r[m]['big']) and up(r[m]['cop']) and up(r[m]['dm']) and max(r[m]['cop']) < r[m]['hp'][0] and r[m]['ub'] for m in 'eh'), r
+
+
+@test('police_drink')
+async def t_police_drink(pg):
+    # 경찰 단계를 깨도 체력은 저절로 차지 않고, 체력 음료 1개만 나온다
+    r = await ev(pg, """start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.enterSeoul();G.midT=1e9;g.pcStart(1);const L=()=>g.enemies.filter(e=>e.st!=='dead');for(let i=0;i<900&&!L().some(e=>e.sheriff);i++)run(1);
+      G.pc.q=[];g.enemies.length=0;P.max=1000;P.hp=300;P.x=30;const n=g.items.filter(q=>q.type==='drink').length+P.bag.filter(q=>q==='drink').length;for(let i=0;i<5&&G.pc.on;i++)run(1);return [G.pc.on,Math.round(P.hp),g.items.filter(q=>q.type==='drink').length+P.bag.filter(q=>q==='drink').length-n]""")
+    return r == [False, 300, 1], r
+
+
 @test('bio_hop')
 async def t_bio_hop(pg):
-    # 불탄 버스 뒤 틈에는 들어갈 수 없고, 오래 못 다가온 괴물은 옆으로 뛰어넘어 온다. 가까이 있거나 공격 중이면 그대로 둔다
+    # 다리에 멈춘 버스 속으로는 들어갈 수 없고, 오래 못 다가온 괴물은 옆으로 뛰어넘어 온다. 가까이 있거나 공격 중이면 그대로 둔다
     r = await ev(pg, """start();G.wave=5;G.sv={w:5,c:0};g.bioSet(2);G.cs=null;G.quiet=1;const o=[];P.hp=P.max=1e6;
       const e=g.monSpawn('walk',9,0);e.awake=true;P.x=30;P.z=0;G.phase='x';G.bmax=75;for(let i=0;i<60*8.5;i++){G.pause=false;G.note=0;e.st='walk';e.x=9;e.z=0;P.x=30;P.z=0;g.bioTick(1/60);if(e.x!==9)break}
       o.push(+Math.abs(e.x-30).toFixed(1)<=3.2,e.y>1);
-      const inside=(x,z)=>g.bioG.bridge.userData.cols.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+.3);o.push(inside(1.3,4.6),inside(2.4,4.3),inside(8,3));return o""")
+      const inside=(x,z)=>g.bioG.bridge.userData.cols.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+.3);o.push(inside(1.3,-3.9),inside(5.2,-3.6),inside(5.6,-1.5));return o""")
     return r == [True, True, True, True, False], r
 
 
@@ -419,11 +438,11 @@ async def t_train_dir(pg):
 
 @test('boss_aid')
 async def t_boss_aid(pg):
-    # 초보: 같은 보스에게 질 때마다 다음 도전에서 보스 체력이 15%씩(최대 60%) 줄고, 고수는 그대로다
-    r = await ev(pg, """const o={};for(const m of['e','h']){o[m]=[];for(let i=0;i<6;i++){G.mode=m;start();G.mode=m;G.wave=5;G.sv={w:5,c:0};g.bioSet(3);G.cs=null;G.quiet=1;G.pause=false;G.note=0;g.bioWave(3);const b=G.hallBoss;o[m].push(b.max);P.inv=0;P.hp=1;G.bint=null;G.pause=false;for(let k=0;k<20&&!P.dead;k++){P.inv=0;P.shield=0;P.hp=1;g.hurtPlayer(b,9999)}if(!P.dead)return 'alive'}}return o""")
+    # 초보: 같은 보스에게 질 때마다 다음 도전에서 보스 체력이 15%씩, 네 번 뒤에는 5%씩(최대 75%) 줄고, 고수는 그대로다
+    r = await ev(pg, """const o={};for(const m of['e','h']){o[m]=[];for(let i=0;i<9;i++){G.mode=m;start();G.mode=m;G.wave=5;G.sv={w:5,c:0};g.bioSet(3);G.cs=null;G.quiet=1;G.pause=false;G.note=0;g.bioWave(3);const b=G.hallBoss;o[m].push(b.max);P.inv=0;P.hp=1;G.bint=null;G.pause=false;for(let k=0;k<20&&!P.dead;k++){P.inv=0;P.shield=0;P.hp=1;g.hurtPlayer(b,9999)}if(!P.dead)return 'alive'}}return o""")
     if not isinstance(r, dict): return False, r  # 쓰러뜨리지 못함
     e = [round(v / r['e'][0], 2) for v in r['e']]
-    return e == [1, .85, .7, .55, .4, .4] and len(set(r['h'])) == 1, [e, r['h']]
+    return e == [1, .85, .7, .55, .4, .35, .3, .25, .25] and len(set(r['h'])) == 1, [e, r['h']]
 
 
 @test('bio_boss')
