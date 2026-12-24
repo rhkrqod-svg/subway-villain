@@ -273,7 +273,7 @@ async def t_grenade(pg):
 
 @test('police_challenge')
 async def t_police(pg, reload):
-    # 무협고수 격파 뒤 경찰 포위망 5단계: 3단계 장갑차·5단계 로봇, 다 잡아야 다음 단계(시간 제한 없음), 깨면 체력 음료, 쓰러지면 단계 안내와 무협고수부터, 5단계 뒤에는 심야버스
+    # 무협고수 격파 뒤 경찰 포위망 5단계: 3단계 장갑차·5단계 로봇, 다 잡아야 다음 단계(시간 제한 없음), 깨면 체력 음료, 쓰러지면 단계 안내와 그 단계부터(무협고수 없이), 5단계 뒤에는 심야버스
     r = await ev(pg, """start();G.wave=5;G.sv={route:2,w:5,bn:3,mx:5,rd:1,hall:1};G.hallCleared=true;g.enterSeoul();G.midT=1e9;P.hp=P.max=1e7;const o={n:[],tiers:{},maxAlive:0,vil:0,left:0};
       const live=()=>g.enemies.filter(e=>e.st!=='dead'),kill=e=>{e.hp=0;e.st='dead';e.stT=.1};g.pcStart();
       for(let w=1;w<=4;w++){for(let i=0;i<600&&!(G.pc.on&&G.pc.w===w);i++)run(1);o.n.push(G.pc.q.length);const ts=new Set();
@@ -284,11 +284,11 @@ async def t_police(pg, reload):
       P.max=100;P.hp=1;P.inv=0;for(let i=0;i<3000&&!P.dead;i++){P.inv=0;P.hp=Math.min(P.hp,1);run(1)}
       o.dead=P.dead;o.best=g.pcBest().w;await new Promise(r=>setTimeout(r,1500));o.txt=document.getElementById('ovs').textContent;return o""")
     pg2 = await reload()
-    z = await ev(pg2, """G.pick='d';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));for(let i=0;i<1200&&G.phase!=='seoulBoss';i++){P.hp=P.max;run(1)}const b=g.enemies.find(e=>e.boss&&e.st!=='dead'),a=[G.zone,!!G.pc,b&&b.look.bk,g.pcBest().w];b.hp=0;b.st='dead';b.stT=.1;run(400);a.push(!!G.pc);
+    z = await ev(pg2, """G.pick='d';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));for(let i=0;i<600&&!(G.pc&&G.pc.on);i++){P.hp=P.max;run(1)}const a=[G.zone,!!G.pc,G.pc&&G.pc.w,g.enemies.some(e=>e.look.bk==='jb'),g.pcBest().w,G.sv.pw];
       /* 5단계를 끝내면 무한으로 이어지지 않고 버스가 온다 */G.pc.w=5;G.pc.on=true;G.pc.q=[];g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1});run(20);a.push(G.phase,G.inf,!!G.pc,G.sv.bio);run(600);a.push(G.zone,!!(G.busG&&G.busG.userData.in));P.x=G.busG.userData.tx+4;P.z=-7.4;run(3);await new Promise(r=>setTimeout(r,600));run(3);a.push(G.zone,G.bio);G.resume=false;g.newGame();return [...a,!!G.pc,G.bio,G.zone]""")
     ok = (r['n'] == [4, 4, 5, 5, 5] and r['maxAlive'] <= 4 and r['vil'] == 0 and r['left'] == 0 and all(('4' in r['tiers'][str(w)]) == (w == 3) for w in range(1, 5)) and all(r['drink%d' % w] for w in range(1, 5))
-          and r['w'] == 5 and r['stay'] == [5, True] and r['dead'] and r['best'] == 5 and '5/5단계' in r['txt'] and '무협고수부터' in r['txt']
-          and z == ['seoul', False, 'jb', 5, True, 'busStop', False, False, 1, 'seoul', True, 'bus', 1, False, 0, 'plat'])
+          and r['w'] == 5 and r['stay'] == [5, True] and r['dead'] and r['best'] == 5 and '5/5단계' in r['txt'] and '경찰 5단계부터' in r['txt'] and '무협고수' not in r['txt']
+          and z == ['seoul', True, 5, False, 5, 5, 'busStop', False, False, 1, 'seoul', True, 'bus', 1, False, 0, 'plat'])
     return ok, [r, z]
 
 BIO = """start();P.hp=P.max=1e7;G.wave=5;G.sv={route:2,w:5,bn:3,mx:5,rd:1,hall:1};G.hallCleared=true;const live=()=>g.enemies.filter(e=>e.st!=='dead'),kill=e=>{e.hp=0;e.st='dead';e.stT=.05;e.bm=2};
@@ -359,6 +359,14 @@ async def t_bio_events(pg):
       const dark=i=>{g.bioSet(3);G.cs=null;P.x=21;g.bioWave(i);for(let k=0;k<120;k++){G.pause=false;G.note=0;P.hp=P.max=1e6;P.inv=9;run(1)}return +G.dark.toFixed(1)};
       o.d0=dark(0);o.d1=dark(1);G.phase='bioWalk';G.bs=1;P.x=22;run(240);o.after=+G.dark.toFixed(1);dark(1);g.bioSet(2);o.reset=G.dark;return o""")
     return r == dict(guard=[True, True, False], stand=[True, True, True], d0=0, d1=1, after=0, reset=0), r
+
+
+@test('police_resume')
+async def t_police_resume(pg):
+    # 단계를 깨면 다음 단계가 저장되고, 단계 기록이 없는 예전 저장은 1단계부터, 어느 쪽도 무협고수는 나오지 않는다
+    r = await ev(pg, """start();G.pick='d';const o=[],go=async L=>{g.PR.locD=Object.assign({route:2,w:5,bn:3,mx:5,rd:1,hall:1,cp:1,t:1},L);G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));G.state='play';for(let i=0;i<900&&!(G.pc&&G.pc.on);i++){G.pause=false;G.note=0;P.hp=P.max=1e6;run(1)}return [G.zone,G.pc&&G.pc.w,g.enemies.some(e=>e.look.bk==='jb')]};
+      o.push(await go({}));o.push(await go({pw:3}));G.pc.q=[];g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1});run(10);o.push([G.pc.on,g.PR.locD.pw,g.PR.locD.cp]);o.push((await go({pw:99}))[1]);G.resume=false;g.newGame();o.push([G.zone,!!G.pc]);return o""")
+    return r == [['seoul', 1, False], ['seoul', 3, False], [False, 4, 1], 5, ['plat', False]], r
 
 
 @test('bio_boss')
