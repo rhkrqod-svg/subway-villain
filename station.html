@@ -364,7 +364,7 @@ function dressMan(s,M,mat,J,root,hips,x){
   dr('Top_torso',tm);if(G0.Top_under)dr('Top_under',tm);dr('Top_sleeve',sm);if(s.bare)add(G0.ArmSkin,sk2());else dr('Top_cuff',sm);
   const pm=mm('bpants',s.pants,'Pants',.88);dr('Pants_up',pm);if(s.shorts)add(G0.LegSkin,sk2());else dr('Pants_low',pm);
   if(s.vest!==undefined)dr('Vest',mm('bvest',s.vest,'Vest',.92,.8));
-  if(!s.mon){add(G0.Head,mm('bskin',s.skin,'Head',.52));const em=mat('beye',0xffffff);em.vertexColors=true;em.skinning=true;em.roughness=.12;add(G0.Eyes,em,false)}
+  if(!s.mon){add(G0.Head,mm('bskin',s.skin,'Head',.52));const em=mat('beye',s.red?0xff8a80:0xffffff);em.vertexColors=true;em.skinning=true;em.roughness=.12;add(G0.Eyes,em,false)}
   if(s.skirt!==undefined)skirtOn(x,sk,id,root,mat('skirt',s.skirt),.46,.158,.3);if(s.coat!==undefined)skirtOn(x,sk,id,root,mat('coat',s.coat),.72,.166,.3);
   if(!s.metal){if(M.skin)M.skin.roughness=.56;if(M.shoe)M.shoe.roughness=.42}
   const hat=s.cap!==undefined||s.bucket!==undefined||s.helmet!==undefined||s.octa!==undefined||s.beret!==undefined||s.hood||s.hardhat||s.jh>=0,hc=s.hair!==undefined?s.hair:0x15151a,hn=hat?'HairU':s.rescue?'HairA':s.perm?'HairP':x==='f'?'HairB':['HairA','HairB'][((hc>>2)+(s.top>>3)+(s.pants||0))%2];
@@ -724,8 +724,10 @@ floorTex.wrapS=floorTex.wrapT=T.RepeatWrapping;floorTex.repeat.set(12,4.2);
 const STATIONS=['건대입구','뚝섬유원지','청담','강남구청','학동','논현','반포','고속터미널','내방','이수'];
 const ledCv=document.createElement('canvas');ledCv.width=512;ledCv.height=64;const ledTex=new T.CanvasTexture(ledCv);ledTex.encoding=T.sRGBEncoding;
 function drawLed(s){const g=ledCv.getContext('2d');g.fillStyle='#0a0c0b';g.fillRect(0,0,512,64);g.font='40px '+KF;g.textBaseline='middle';g.fillStyle='#ffb02e';g.fillText('이번 역은 '+s+'역입니다',14,34);g.fillStyle='#7bd957';g.fillText('7',470,34);ledTex.needsUpdate=true}
-const ADS=[['소란 행위 금지','#1c5d8a','#fff'],['단소 교실 수강생 모집','#e8d9b0','#3b2a12'],['임산부 배려석','#e86a9a','#fff'],['7호선은 사랑입니다','#747f00','#fff'],['빌런 신고는 차내 전화','#22262b','#f3d27a'],['출입문에 기대지 마세요','#f0c419','#1a1a1a']];
-const adTex=ADS.map(a=>ctex(256,96,(g,w,h)=>{g.fillStyle=a[1];g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,0,w,10);g.fillStyle=a[2];g.font='26px '+KF;g.textAlign='center';g.textBaseline='middle';g.fillText(a[0],w/2,h/2+4,w-18)}));
+const ADS=[['소란 행위 금지','#1c5d8a','#fff'],['단소 교실 수강생 모집','#e8d9b0','#3b2a12'],['임산부 배려석','#e86a9a','#fff'],['7호선은 사랑입니다','#747f00','#fff'],['빌런 신고는 차내 전화','#22262b','#f3d27a'],['기침엔 역시 서울감염병원','#bfe0d4','#0f5247',1]];
+/* 병원장: 은발 올백에 금테 안경, 입만 웃는 얼굴. 1막 광고판, 3막 방송, 마지막 보스가 같은 사람이다 */
+function bossFaceAd(c,x,y,k){c.save();c.translate(x,y);c.scale(k,k);c.fillStyle='#f7f9f8';c.beginPath();c.moveTo(-46,78);c.quadraticCurveTo(-44,34,0,34);c.quadraticCurveTo(44,34,46,78);c.fill();c.fillStyle='#7d1518';c.fillRect(-5,40,10,38);c.fillStyle='#e6b896';c.beginPath();c.ellipse(0,0,27,34,0,0,7);c.fill();c.fillStyle='#c9ced2';c.beginPath();c.ellipse(0,-20,29,19,0,PI,0);c.fill();c.fillRect(-29,-21,6,18);c.fillRect(23,-21,6,18);c.strokeStyle='#c99a2a';c.lineWidth=2.6;for(const s of[-1,1]){c.beginPath();c.arc(s*11,-3,8.5,0,7);c.stroke();c.fillStyle='#1c1512';c.fillRect(s*11-4,-4,8,2.6)}c.beginPath();c.moveTo(-3,-3);c.lineTo(3,-3);c.stroke();c.fillStyle='#fff';c.beginPath();c.moveTo(-15,11);c.quadraticCurveTo(0,17,15,11);c.quadraticCurveTo(0,31,-15,11);c.fill();c.strokeStyle='#7a2f28';c.lineWidth=2;c.stroke();c.restore()}
+const adTex=ADS.map(a=>ctex(256,96,(g,w,h)=>{g.fillStyle=a[1];g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(0,0,w,10);g.fillStyle=a[2];g.font='26px '+KF;g.textAlign='center';g.textBaseline='middle';if(a[3]){bossFaceAd(g,38,44,.62);g.fillText('기침엔 역시',w/2+34,34,w-90);g.font='22px '+KF;g.fillText('서울감염병원',w/2+34,66,w-90)}else g.fillText(a[0],w/2,h/2+4,w-18)}));
 const exitTex=ctex(256,64,(g,w,h)=>{g.fillStyle='#0c1a10';g.fillRect(0,0,w,h);g.fillStyle='#6dff8f';g.font='38px '+KF;g.textAlign='center';g.textBaseline='middle';g.fillText('다음 칸 ▶',w/2,h/2+3)});
 const bangTex=ctex(64,64,(g)=>{g.font='60px '+KF;g.textAlign='center';g.textBaseline='middle';g.lineWidth=8;g.strokeStyle='#1a0d0a';g.strokeText('!',32,34);g.fillStyle='#ff5a3c';g.fillText('!',32,34)});
 
@@ -1039,7 +1041,7 @@ function storyLook(key){return key==='rival'?rivalLook():LOOKS.find(l=>l.bk===ke
 /* 체력 배율: 빌런·보스, 경찰 */
 const EHP=1.344,EHPC=1.2;
 function mkEnemy(kind,x,z,look){
-  const L=look||pickLook(kind),spec=L.spec();if(L.boss&&L.bk!=='chair')spec.scale=(spec.scale||1)*1.12;kind=L.kind;spec.ring=L.ring||(kind==='npc'?0x35d06a:0xff3b2a);
+  const L=look||pickLook(kind),spec=L.spec();if(L.boss&&L.bk!=='chair')spec.scale=(spec.scale||1)*1.12;kind=L.kind;spec.ring=L.ring||(kind==='npc'?0x35d06a:0xff3b2a);if(kind!=='npc'&&!L.sheriff&&!L.mon&&!L.robo&&L.bk!=='chair')spec.red=1;/* 1막 단서: 빌런은 눈이 살짝 충혈돼 있다 */
   const rig=makeRig(spec);scene.add(rig.root);
   const bar=new T.Group();const bg=new T.Mesh(gBox(.52,.06,.01),new T.MeshBasicMaterial({color:0x101214}));const fg=new T.Mesh(geo('hb',()=>{const g=new T.PlaneGeometry(.5,.04);g.translate(.25,0,0);return g}),new T.MeshBasicMaterial({color:0xff5a4a}));fg.position.set(-.25,0,.01);bar.add(bg);bar.add(fg);bar.visible=false;scene.add(bar);
   const bang=new T.Sprite(new T.SpriteMaterial({map:bangTex,depthTest:false}));bang.scale.set(.42,.42,1);bang.visible=false;scene.add(bang);
@@ -1128,6 +1130,29 @@ function updNpc(n,dt){
   const dx=n.tx-n.x,dz=n.tz-n.z,d=Math.hypot(dx,dz);n.go-=dt;if(d<.4||n.go<=0){n.wait=rnd(2,7);return}
   n.ang=angTo(n.ang,Math.atan2(dx,dz),1-Math.exp(-6*dt));n.x+=dx/d*1.1*dt;n.z+=dz/d*1.1*dt;n.phase+=1.1*dt*4.4;setAnim(n,'run');collide(n,.3);
 }
+/* ---------- 1막 감염 단서 ----------
+   빌런은 가끔 기침하고, 쓰러지면 정신을 차린다. 마스크 쓴 남자(2막의 0번 환자)는 승강장과 거리를 돌며 도움을 청하지만 모두 피한다 */
+const WAKE=['어… 제가 왜 그랬죠?','아… 여기가 어디예요?','죄송해요. 저 원래 이런 사람 아닌데…','머리가… 왜 이렇게 멍하지?'],CGH=['콜록!','콜록콜록…','에취! …비켜!','목이 왜 이래… 콜록.'];
+function bubMove(e,dt){if(!e.bub)return;e.bubT-=dt;const k=clamp(Math.hypot(e.x-cam.position.x,e.z-cam.position.z)/8,.4,1)*.7;e.bub.position.set(e.x,(e.y||0)+2.45,e.z);e.bub.scale.set(k*1024/112,k,1);if(e.bubT<=0)bubOff(e)}
+function bubOff(e){if(e.bub){scene.remove(e.bub);e.bub.material.map.dispose();e.bub.material.dispose();e.bub=null}}
+function clueTick(dt){if(G.quiet||G.bio||G.pc||G.duelMode||G.state!=='play'){if(G.mm)mmOff();return}
+  G.cgT=(G.cgT===undefined?9:G.cgT)-dt;if(G.cgT<=0){G.cgT=rnd(13,21);const L=enemies.filter(e=>e.st!=='dead'&&!e.sheriff&&!e.mid&&!e.boss&&!e.bub&&Math.hypot(e.x-P.x,e.z-P.z)<9);if(L.length){const e=pick(L);shout(e,pick(CGH));coughS()}}
+  mmTick(dt)}
+function wakeSay(e){if(e.sheriff||e.boss||e.mid||e.robo||e.core||e.look.mon||G.bio||G.pc||G.duelMode||(G.wkT||0)>G.t)return;G.wkT=G.t+11;shout(e,pick(WAKE));e.bubT=1.45}
+const MMZ={plat:1,hall:1,seoul:1},MMS=()=>[
+  [['마스크 쓴 남자','저기요… 콜록. 약 살 돈이 좀 모자라서요…'],['승객','어우, 저리 가요! 옮아요!'],[HN,'…쯧. 매정하기는.']],
+  [['마스크 쓴 남자','병원에서… 돈 없으면 나가래요. 콜록.'],['편의점 손님','아 왜 하필 내 옆에서 기침이야!'],[HN,'허, 많이 아파 보이는데.']],
+  [['마스크 쓴 남자','아무도… 안 도와주네요. 콜록콜록…'],[HN,'이보시오, 잠깐…! …그새 어디로 갔나.']]];
+function mmOff(){const m=G.mm;if(!m)return;bubOff(m);scene.remove(m.rig.root);G.mm=null}
+function mmTick(dt){const z=G.zone;if(!MMZ[z]||G.phase==='arrest'||G.trans){if(G.mm)mmOff();return}let m=G.mm;if(m&&m.zn!==z+G.wave){mmOff();m=null}
+  if(!m){if(G.mmZ===z+G.wave)return;G.mmZ=z+G.wave;const rig=makeRig(Object.assign(ZSPEC(),{mask:0xe9ecec}));scene.add(rig.root);m=G.mm={kind:'npc',seed:4,rig,x:clamp(P.x+(P.x>ZX/2?-1:1)*rnd(11,17),3,ZX-3),y:0,z:rnd(-1.5,1.5),ang:0,anim:'idle',animT:0,phase:0,flash:0,zn:z+G.wave,cT:3,aT:2,st:'walk'};collide(m,.3)}
+  m.animT+=dt;m.cT-=dt;m.aT-=dt;bubMove(m,dt);const pd=Math.hypot(P.x-m.x,P.z-m.z);
+  if(m.cT<=0){m.cT=rnd(6,10);m.cough=1.2;if(pd<16)coughS()}if(m.cough>0){m.cough-=dt;setAnim(m,'hurt');return}
+  let t=null,b=99;for(const n of npcs)if(!n.victim){const d=Math.hypot(n.x-m.x,n.z-m.z);if(d<b){b=d;t=n}}
+  const k=z==='hall'?1:z==='seoul'?2:0;if(!m.said&&pd<6.5&&!enemies.some(e=>e.awake&&e.st!=='dead'&&Math.hypot(e.x-P.x,e.z-P.z)<9)&&!DQ.length&&dT<=0){m.said=1;if(first('mm'+k)){m.ang=Math.atan2(P.x-m.x,P.z-m.z);say(MMS()[k])}}
+  if(t&&b<2.1&&m.aT<=0){m.aT=rnd(9,13);shout(m,pick(['저기요… 도와주세요…','약 좀… 구해 주세요…','콜록… 물 한 모금만…']));const dx=t.x-m.x,dz=t.z-m.z,l=Math.hypot(dx,dz)||1;t.wait=0;t.go=5;t.tx=clamp(t.x+dx/l*7,2,ZX-2);t.tz=clamp(t.z+dz/l*3,-ZZ+.6,ZZ-.6);ftext(t.x,2.3,t.z,pick(['어우, 저리 가요!','마스크 좀 똑바로…','안 돼요, 바빠요!']),'sys');m.rest=2.6}
+  if(m.rest>0){m.rest-=dt;setAnim(m,'idle');if(t)m.ang=angTo(m.ang,Math.atan2(t.x-m.x,t.z-m.z),1-Math.exp(-5*dt));return}
+  const tx=t?t.x:30,tz=t?t.z:0,dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz)||1;if(d>1.4){m.ang=angTo(m.ang,Math.atan2(dx,dz),1-Math.exp(-5*dt));m.x+=dx/d*.85*dt;m.z+=dz/d*.85*dt;m.phase+=dt*3.6;setAnim(m,'run');collide(m,.3)}else setAnim(m,'idle')}
 const mm=$('mm'),mg=mm.getContext('2d');
 function drawMap(){
   const S=240/ZX,SZ=40/(ZZ-ZB),oy=2,tr=G.zone==='train';mg.clearRect(0,0,240,44);mg.fillStyle='rgba(190,196,190,.22)';mg.fillRect(0,oy,240,40);mg.fillStyle=tr?'#3dff7a':'#f0c419';if(!tr||G.phase==='open')mg.fillRect(0,oy+(tr?0:2),240,1.5);if(tr){mg.fillStyle='rgba(255,255,255,.5)';for(const px of[18]){mg.fillRect(px*S-1,oy,2,14);mg.fillRect(px*S-1,oy+26,2,14)}}
@@ -1169,7 +1194,7 @@ function rollMis(n,train){const pool=MPOOL.filter(m=>!(train&&m.plat)).sort(()=>
 function misDone(m){if(m.done||m.fail)return;m.done=true;if(m.giver){say([[m.giver,pick(WIN)]]);if(!P.dead&&Math.random()<.15)dropItem(randItem('wk'),P.x+rnd(-1,1),P.z+rnd(-.6,.6))}addXp(G.mode==='h'?60:40);addScore(400);addKi(30);ftext(P.x,2.5,P.z,'미션 완료 +400','crit');sfx.chime();drawMis()}
 function mEv(t,n){for(const m of G.ms||[])if(m.t===t&&!m.done&&!m.fail){m.cur+=n;if(m.cur>=(m.g||1))misDone(m);else drawMis()}}
 function mSet(t,v){for(const m of G.ms||[])if(m.t===t&&!m.done&&!m.fail&&v>m.cur){m.cur=v;if(m.cur>=m.g)misDone(m);else drawMis()}}
-function mFail(t){for(const m of G.ms||[])if(m.t===t&&!m.done&&!m.fail){m.fail=true;if(m.giver)say([[m.giver,'…늦었습니다. 다음에는 조금만 더 서둘러 주십시오.']]);drawMis()}}
+function mFail(t){for(const m of G.ms||[])if(m.t===t&&!m.done&&!m.fail){m.fail=true;if(m.giver)say([[m.giver,'아이고, 늦었네요. 다음엔 조금만 빨리요!']]);drawMis()}}
 function drawMis(){let h='';for(const m of G.ms||[])h+='<div class="'+(m.done?'ok':m.fail?'ng':'')+'">'+(m.done?'✔ ':m.fail?'✘ ':'☐ ')+m.text+(m.g>1&&!m.done&&!m.fail?' ('+Math.min(m.cur,m.g)+'/'+m.g+')':'')+'</div>';$('mis').innerHTML=h}
 const DQ=[];let dT=0;
 function dNext(){const l=DQ.shift(),el=$('dlg');if(!l){el.classList.remove('on');dT=0;return}/* 자르반으로 할 때는 주인공 이름과 무기를 바꿔 보여 준다 */const jh=PCH==='j',tx=jh?l[1].replace(/단소히어로/g,'자르반').replace(/단소는/g,'검은'):l[1];el.firstElementChild.textContent=jh&&l[0]==='단소히어로'?'자르반':l[0];el.lastElementChild.textContent=tx;el.classList.add('on');dT=1.7+l[1].length*.075;tone(l[0]==='단소히어로'?330:520,.05,'square',.05)}
@@ -1177,13 +1202,13 @@ function say(lines){if(G.quiet)return;for(const l of lines)DQ.push(l);if(dT<=0)d
 function sayClear(){DQ.length=0;dT=0;$('dlg').classList.remove('on')}
 $('dlg').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();dNext()});
 const HN='단소히어로',BTALK={
-  mask:{i:['너가 이 지하철 매입했냐? 왜 나한테만 지랄이야~','남의 물건엔 손대는 게 아니오.'],o:'내… 내 캐리어… 이 지하철 매입하려고 했는데…'},
+  mask:{i:['너가 이 지하철 매입했냐? 왜 나한테만 지랄이야~','남의 물건엔 손대는 게 아니오.'],o:'어… 제가 왜 이걸 들고 있죠? 이거 누구 캐리어예요?'},
   spider:{i:['바닥은 너희나 밟아. 난 위에서 논다.','내려오시오. 손잡이는 잡으라고 있는 거요.'],h:'아직 안 떨어졌어!',o:'…바닥, 차갑네.'},
   thumb:{i:['당신이 최고야??! 꼼짝 못 해~!!','…칭찬은 됐소.'],h:'재밌자누~ 이제 진짜 시작이자누~',o:'당신이… 최고야… 따봉…',b:['당신이 최고야??!','꼼짝 못 해~!!','재밌자누~','따봉 받아라~!'],u:'따봉 폭탄이자누~!!'},
-  lady:{i:['어머~ 자기 귀엽다~ 이리 와서 나랑 놀자~♡','아주머니, 싫다는 사람 붙잡는 것도 민폐요.'],h:'어머, 튕기는 것 좀 봐~ 더 귀엽네! 껌 터진다~!',o:'자기… 연락처라도… 주고 가…',b:['자기야~ 어디 가~♡','어머 손 한 번만 잡아 보자~','옆자리 비었어~ 여기 앉아~♡','딱! 딱! (껌 씹는 소리)'],u:'사랑의 풍선껌 빵~ 터진다~!'},
+  lady:{i:['어머~ 자기 귀엽다~ 이리 와서 나랑 놀자~♡','아주머니, 싫다는 사람 붙잡는 것도 민폐요.'],h:'어머, 튕기는 것 좀 봐~ 더 귀엽네! 껌 터진다~!',o:'어머… 내가 왜 이랬지? 나 원래 낯가리는데…',b:['자기야~ 어디 가~♡','어머 손 한 번만 잡아 보자~','옆자리 비었어~ 여기 앉아~♡','딱! 딱! (껌 씹는 소리)'],u:'사랑의 풍선껌 빵~ 터진다~!'},
   flora:{i:['내 치마 예쁘지? 이 칸은 내 런웨이야~','옷은 자유지만 민폐는 아니오.'],h:'핸드백 맛 좀 볼래!',o:'구두 굽이… 나갔어…',b:['구두 굽 조심해~','꽃은 밟으면 안 돼~','핸드백 날아간다!'],u:'꽃잎 폭풍 런웨이~!'},
-  jb:{i:['당신이 최고야?','왜 그러세요?'],h:'재밌잖아! 이제부터 진짜야, 하하!',o:'아이고… 당신이… 최고야…',b:['당신이 최고야?','재밌잖아, 하하!','사박… 사박…','어디 한번 막아 봐!'],u:'백팔혈! 꼼짝 마라!!'},
-  umb:{i:['내가 의왕 깡패할아버지니라~','같은 세대끼리 이러지 맙시다, 영감.'],h:'우루르르쾅쾅쾅!! 이제 화났느니라!',o:'…자네 단소, 제법이구먼. 의왕에 놀러 오게.',b:['내가 의왕 깡패할아버지니라~','우루르르쾅쾅쾅!','우산 맛 좀 보거라!'],u:'우루르르쾅쾅쾅~!!'},
+  jb:{i:['콜록. …당신이 최고야?','왜 그러세요?'],h:'재밌잖아! 이제부터 진짜야, 하하!',o:'아이고… 당신이… 최고야…',b:['당신이 최고야?','재밌잖아, 하하!','사박… 사박…','어디 한번 막아 봐!'],u:'백팔혈! 꼼짝 마라!!'},
+  umb:{i:['내가 의왕 깡패할아버지니라~','같은 세대끼리 이러지 맙시다, 영감.'],h:'우루르르쾅쾅쾅!! 이제 화났느니라!',o:'콜록… 허, 내가 왜 우산을 휘둘렀지? 자네, 미안하네.',b:['내가 의왕 깡패할아버지니라~','우루르르쾅쾅쾅!','우산 맛 좀 보거라!'],u:'우루르르쾅쾅쾅~!!'},
   cult:{i:['회개하라! 단소 든 영감도 회개하라!','지하철에선 조용히 하는 거요.'],h:'더 크게! 더 크게 외쳐라!',o:'방송은… 내가 잡은 게… 아니었어…',b:['회개하라~!!','종점이 가까웠다!','확성기 볼륨 최대!'],u:'천벌이 내린다아아!!'},
   queen:{i:['회장님 다음은 나야. 이 승강장이 내 무대지.','춤은 집에서 추시오.'],h:'템포 올린다!',o:'회장님은… 네 바로 곁에…'},
   chair:{h:'좋아요, 이제 몸이 데워졌습니다!',o:'크윽…',b:['계획대로입니다, 어르신.','여기까지 와 주셔서 감사합니다.','분장 벗으니 몸이 가볍네요!'],u:'회장의 주먹, 받아 보시죠!'}};
@@ -1192,15 +1217,15 @@ function shout(e,t){if(!e||!e.rig)return;if(e.bub){scene.remove(e.bub);e.bub.mat
   const sp=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false,transparent:true}));sp.scale.set(.8*W/H,.8,1);sp.renderOrder=9;scene.add(sp);e.bub=sp;e.bubT=2.6}
 const HINT=['잘하셨습니다. 아주… 계획대로네요.','하나 더 치웠군요. 아, 아닙니다. 혼잣말입니다.','간부가 또 줄었네요. …좋은 일이죠, 물론.'];
 const STAFF='역무원 (무전)',DRIVER='기관사 (방송)';
-const WIN=['역시 단소히어로님! 감사합니다.','깔끔하네요. 사례는 넉넉히 넣어 드렸습니다.','덕분에 살았습니다. 다음에도 부탁드립니다!','해결 확인했습니다. 수고하셨습니다!'];
-function giveMis(m,lines){if((G.bn|0)>=3&&!G.rallyDone&&Math.random()<.35&&lines[0][0]===STAFF)lines=lines.concat([[STAFF,'…지직… 승객은… 통제… 지직…'],[STAFF,'아, 죄송합니다. 무전에 잡음이 좀 끼네요.']]);m.giver=lines[0][0];startMis([m]);sayClear();say(lines)}
+const WIN=['역시! 사례는 넉넉히 넣었어요.','와, 그걸 혼자 다 하셨어요?','덕분에 오늘도 정시 운행입니다!','깔끔하네요. 저희 회사 들어오실래요?'];
+function giveMis(m,lines){if((G.bn|0)>=3&&!G.rallyDone&&Math.random()<.35&&lines[0][0]===STAFF)lines=lines.concat([[STAFF,'콜록! …아, 죄송합니다. 요즘 다들 목이 칼칼하네요.']]);m.giver=lines[0][0];startMis([m]);sayClear();say(lines)}
 
 function platMis(first,st){
   const pool=['clear','rescue','throw'],t=first?'clear':pick(pool),hs=enemies.filter(e=>e.harass).length;
-  if(t==='rescue'&&hs>=2){const g=Math.min(3,hs);return giveMis(mkMis('rescue',{g,text:'괴롭힘당하는 시민 '+g+'명 구출'}),[[STAFF,st+'역입니다! 빌런들이 승객들을 붙잡고 괴롭히고 있어요.'],[STAFF,'괴롭힘당하는 시민 '+g+'명을 구출해 주십시오!'],['단소히어로','알겠소.']])}
-  if(t==='throw')return giveMis(mkMis('throw',{g:3,text:'쓰레기통 폭발로 빌런 3명 맞히기'}),[[STAFF,st+'역 승강장에 빌런이 너무 많습니다.'],[STAFF,'쓰레기통을 던져서 한꺼번에 3명을 날려 주세요. 청소는 저희가 하겠습니다!'],['단소히어로','…쓰레기는 쓰레기통으로.']]);
+  if(t==='rescue'&&hs>=2){const g=Math.min(3,hs);return giveMis(mkMis('rescue',{g,text:'괴롭힘당하는 시민 '+g+'명 구출'}),[[STAFF,st+'역인데요! 승객 '+g+'명이 붙잡혀 있어요!'],[HN,'허허, 요즘 젊은이들은 남의 시간이 공짜인 줄 아는구먼.']])}
+  if(t==='throw')return giveMis(mkMis('throw',{g:3,text:'쓰레기통 폭발로 빌런 3명 맞히기'}),[[STAFF,'빌런이 너무 많아요! 쓰레기통이라도 던져 주세요. 청소는 저희가 할게요!'],[HN,'…쓰레기는 쓰레기통으로.']]);
 
-  return giveMis(mkMis('clear',{text:'승강장 빌런 전원 정리'}),[[STAFF,'단소히어로님! '+st+'역 승강장에 빌런들이 나타났습니다.'],[STAFF,'시민들이 불안해합니다. 승강장을 전부 정리해 주십시오!'],['단소히어로','…맡겨 두시오.']])}
+  return giveMis(mkMis('clear',{text:'승강장 빌런 전원 정리'}),first?[[STAFF,'어르신! '+st+'역에 또 진상이 떴어요!'],['공익근무요원 2호 (무전)','이상하네요. 요즘 멀쩡하던 분들이 갑자기 저래요.'],[HN,'…환절기라 그런가.']]:pick([[[STAFF,st+'역이요. 또예요, 또.'],[HN,'부지런들 하구먼.']],[[STAFF,'어제까진 얌전한 단골이었는데… 좀 말려 주세요.'],[HN,'어제까진 말이지.']],[[STAFF,st+'역인데요. 다들 눈이 벌게서 시비예요.'],[HN,'잠을 못 잤나. 깨워 드려야지.']]]))}
 function startMis(list){G.ms=list;G.lost=0;G.stT=0;drawMis()}
 /* ---------- level + stat points (힘 / 체력 / 기) ---------- */
 function xpNeed(level){
@@ -1382,8 +1407,8 @@ function buildConcourse(){
   const plane=(mat,w,h,x,y,z,ry)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),mat);o.position.set(x,y,z);o.rotation.y=ry;g.add(o);return o};
   OL=0;
   /* ad lightboxes on north wall (face -z) */
-  const ADS=[['#1d5f9e','#fff','편의점 매입,','어렵지 않습니다','🏪'],['#e8433a','#fff','금융 위기,','알아야 합니다','📉'],['#f0c419','#222','왜 나한테만','X랄인데','🧳'],['#2f8a4a','#fff','당신이 최고야?','You are the best','👍'],['#6b3fa0','#fff','재밌자누~!','','😆']];
-  [18,24,30,45,57].forEach((x,i)=>{const a=ADS[i];part(2.5,1.35,.1,dark,x,1.75,4.86);plane(TX(320,170,(c,w,h)=>{c.fillStyle=a[0];c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.14)';c.fillRect(0,0,w,40);c.font='54px sans-serif';c.textAlign='right';c.fillText(a[4],w-12,60);c.textAlign='left';c.fillStyle=a[1];c.font='bold '+(a[3]?34:42)+'px sans-serif';c.fillText(a[2],16,a[3]?96:112);if(a[3]){c.font='bold 30px sans-serif';c.fillText(a[3],16,142)}}),2.36,1.22,x,1.75,4.80,PI)});
+  const ADS=[['#1d5f9e','#fff','편의점 매입,','어렵지 않습니다','🏪'],['#e8433a','#fff','금융 위기,','알아야 합니다','📉'],['#f0c419','#222','왜 나한테만','X랄인데','🧳'],['#2f8a4a','#fff','당신이 최고야?','You are the best','👍'],['#bfe0d4','#0f5247','기침엔 역시','서울감염병원','',1]];
+  [18,24,30,45,57].forEach((x,i)=>{const a=ADS[i];part(2.5,1.35,.1,dark,x,1.75,4.86);plane(TX(320,170,(c,w,h)=>{c.fillStyle=a[0];c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.14)';c.fillRect(0,0,w,40);c.font='54px sans-serif';c.textAlign='right';c.fillText(a[4],w-12,60);if(a[5])bossFaceAd(c,268,84,1.05);c.textAlign='left';c.fillStyle=a[1];c.font='bold '+(a[3]?34:42)+'px sans-serif';c.fillText(a[2],16,a[3]?96:112);if(a[3]){c.font='bold 30px sans-serif';c.fillText(a[3],16,142)}}),2.36,1.22,x,1.75,4.80,PI)});
   /* line map on south wall (face +z) */
   for(const x of[8,46]){part(5.2,1.05,.08,dark,x,1.85,-4.86);plane(TX(640,130,(c,w,h)=>{c.fillStyle='#f4f6f2';c.fillRect(0,0,w,h);c.fillStyle='#222';c.font='bold 22px sans-serif';c.fillText('7호선 노선도',16,28);c.fillStyle='#5a7f2a';c.fillRect(30,72,w-60,12);const N=['건대입구','뚝섬유원지','청담','강남구청','학동','논현','반포','고속터미널','내방','이수'];N.forEach((n,i)=>{const px=40+i*(w-80)/9;c.fillStyle='#fff';c.beginPath();c.arc(px,78,10,0,7);c.fill();c.lineWidth=4;c.strokeStyle='#5a7f2a';c.stroke();c.fillStyle='#222';c.font='15px sans-serif';c.textAlign='center';c.fillText(n,px,112)})}),5.04,.98,x,1.85,-4.81,0)}
   /* hanging way signs */
@@ -1543,7 +1568,7 @@ function enterSeoul(){
   if(BAID[LK(PCH)+'jb']){/* 무협고수에게 졌으면 중간 보스 3명을 다시 잡지 않고 바로 재대결 */G.midN=G.thN=SMID.length;G.midT=2;startMis([mkMis('clear',{text:'무협고수와 다시 겨루기'})]);banner('서울 밤거리','무협고수가 다시 다가옵니다. 숨을 고르세요',3);hud();return}
   G.midN=0;G.thN=0;G.midT=1;startMis([mkMis('clear',{text:'밤거리의 빌런 정리하기'})]);
   banner('서울 밤거리','드디어 지상입니다. 그런데 거리가 너무 조용합니다',3.6);
-  say([[HN,'허허, 오랜만에 맡는 바깥바람이구먼.'],[HN,'…이 시간에 발소리가 들리는군.']]);hud();
+  say([[HN,'허허, 바깥바람 좋구먼.'],[HN,'…다들 왜 이리 기침을 하나.']]);hud();
 }
 /* 차도의 차: 앞에 사람이 있으면 멈추고 앞차 뒤에 줄을 선다. 바로 앞에 뛰어들어 못 멈췄을 때만 속도만큼 다친다.
    때리면 부서지고(CARHP) 폭발해 주변 빌런을 날린다. 타 버린 차는 잠시 뒤 치워지고 새 차가 온다 */
@@ -1610,7 +1635,7 @@ function seoulTick(dt){
   if(G.phase==='seoulIntro'){const e=G.hallBoss;G.hallT+=dt;P.inv=Math.max(P.inv,.3);
     /* 사박… 사박… 발소리가 다가온 뒤 모습을 드러낸다 */
     if(G.hallN<4&&G.hallT>.3+G.hallN*.45){const s=e.x>P.x?1:-1,x=clamp(e.x+s*(4-G.hallN)*1.1,1,ZX-1);G.hallN++;ftext(x,.7,e.z,'사박…','sys');dust(x,e.z,2);noise(.07,.16,500)}
-    if(!e.shown&&G.hallT>=2.2){e.shown=1;e.ang=Math.atan2(P.x-e.x,P.z-e.z);e.rig.root.rotation.y=e.ang;ringFx(e.x,.3,e.z,0x7fe6ff,3);dust(e.x,e.z,10);sfx.warn();shout(e,'당신이 최고야?');sayClear();DQ.push([e.look.name,'당신이 최고야?'],[HN,'왜 그러세요?'],[e.look.name,'재밌잖아, 하하!']);dNext()}
+    if(!e.shown&&G.hallT>=2.2){e.shown=1;e.ang=Math.atan2(P.x-e.x,P.z-e.z);e.rig.root.rotation.y=e.ang;ringFx(e.x,.3,e.z,0x7fe6ff,3);dust(e.x,e.z,10);sfx.warn();coughS();e.cgH=1;shout(e,'콜록. …당신이 최고야?');sayClear();DQ.push([e.look.name,'콜록. …당신이 최고야?'],[HN,'왜 그러세요?'],[e.look.name,'재밌잖아, 하하!']);dNext()}
     e.rig.root.visible=!!e.shown;
     if(G.hallT>=7){e.intro=0;e.awake=true;e.cd=.8;e.bip=1;G.phase='seoulBoss';banner('보스 · '+e.look.name,'천근추는 그림자가 멈출 때 피하고 고리 충격파는 점프! · 점혈·장풍·필살기도 가드 불가 · 연타와 드롭킥은 막기로',3.8)}
   }
@@ -1790,8 +1815,8 @@ function spawnWave(){if(G.zone==='plat'&&PTR.visible&&!G.noReset&&!G.ptr){G.ptr=
     be.awake=false;be.wakeR=7;be.ang=-PI/2;be.rig.root.rotation.y=be.ang;
     if(cap)allyCapture(0,be);
     G.bn=Math.max(G.bn,bn+1);G.bossName=B.name;be.bip=1;
-    if(cap)giveMis(mkMis('boss',{g:1,text:'보스 「'+B.name+'」에게서 공익근무요원 1호 구출'}),[[STAFF,'큰일입니다! 「'+B.name+'」이(가) 우리 역 공익근무요원을 붙잡고 괴롭히고 있습니다!'],[STAFF,'괴롭힘당하고 있는 공익근무요원을 구출해 주십시오!'],['단소히어로','…어디요. 바로 가겠소.']]);
-    else giveMis(mkMis('boss',{g:1,text:'보스 「'+B.name+'」 처치'}),[[STAFF,G.station+'역에 「'+B.name+'」이(가) 나타나 승강장을 휘젓고 있습니다!'],[STAFF,'보통 놈이 아닙니다. 꼭 쓰러뜨려 주십시오!'],[HN,B.bk==='rival'?guardLesson():'단소 맛을 보여 주겠소.']])}
+    if(cap)giveMis(mkMis('boss',{g:1,text:'보스 「'+B.name+'」에게서 공익근무요원 1호 구출'}),[[STAFF,'큰일났어요! 「'+B.name+'」이(가) 우리 공익 직원을 붙잡고 안 놔줘요!'],[HN,'나라 지키는 청년을? 어디요.']]);
+    else giveMis(mkMis('boss',{g:1,text:'보스 「'+B.name+'」 처치'}),[[STAFF,G.station+'역에 「'+B.name+'」이(가) 떴어요! 이번엔 좀 셉니다!'],[HN,B.bk==='rival'?guardLesson():'센 놈일수록 엄살이 심하지.']])}
   else{G.bossName='';platMis(G.wave===1,G.station)}hud();
 }
 function newGame(){try{if(G.arr)arrestEnd()}catch(e){}G.arr=null;try{$('itm').hidden=true;const p=$('rpop');if(p)p.hidden=true}catch(e){}setTimeout(()=>{if(G.state==='play'&&P.lv>=15&&!SKL('m1'))notice('🔓 '+(PCH==='j'?'일섬천검을':'무음난무를')+' 활성화하세요','능력치 → 스킬 트리 「Q · '+kiSkillName('mu')+'」 수련에 스킬 포인트 1개를 넣으면 쓸 수 있어요',true)},2600);camZoom=CAM_ZOOM_MIN;G.mu=null;try{$('c').classList.remove('mu')}catch(e){}G.zTip=G.t+8;G.toInf=0;G.upOpen=0;try{allyGearBack()}catch(e){}G.rv=null;if(RB){scene.remove(RB.g);if(RB.fx)scene.remove(RB.fx);if(RB.tc)scene.remove(RB.tc.g);RB=null}stationFix();G.stairHint=false;G.hallBoss=null;G.hallT=0;G.hallCleared=false;G.pc=null;G.pcGo=false;G.pcW=1;G.inf=false;G.infWait=false;bioReset();G.aiWait=false;G.aiOn=false;hazClear();G.finalWait=false;G.finalOn=false;G.finalDone=false;G.rally=0;G.rallyDone=false;sayClear();for(const a of allies)allyReset(a);G.pause=false;$('stw').hidden=true;P.lv=1;P.xp=0;P.pts=0;P.st={str:0,def:0,agi:0,vit:0,ki:0};P.max=120;drawLv();P.spdT=0;P.slowT=0;P.slipT=0;P.stunT=0;P.stImm=0;P.aspT=0;P.shield=0;P.ki=0;P.cast=0;P.kiCd=0;bfBtn();P.ch={d:0,k:0,n:0,fin:false};if(PUB&&!sbUser){P.gearInit=0;GS=null}if(!P.gearInit){P.gearInit=1;if(!(GS&&gearApply(GS))){P.bag=[];P.eq={};for(const [k] of SLOTS_D)P.eq[k]={id:gid++,s:k,b:0,g:0,lv:0};P.gear=[];P.aeq=[{},{}];P.mat={tok:0,gold:0,charm:0};P.cinv=null;PCH='d'}}setChar(G.pick||'d');progLoad(PCH);recalc();P.hp=P.max;drawLv();bfBtn();P.bag=[];drawBag();if(!P.aeq)P.aeq=[{},{}];for(let i=0;i<2;i++)if(allies[i])allyRebuild(i);G.upSel=0;G.upMsg='';G.tab='st';recalc();G.tier=0;G.noto=0;G.shT=0;clearEnemies();dropCarry();clearItems();resetProps(true);P.pow=0;G.wallT=0;G.wave=1;G.score=0;G.combo=0;G.nextT=0;G.phase='fight';G.trans=false;G.station='건대입구';G.ride=0;G.bn=0;G.duelMode=false;G.contT=0;G.ptr=null;G.arrFn=null;G.autoB=null;G.stay=0;G.trc=0;$('trc').hidden=true;PTR.visible=true;PTR.position.x=0;G.noReset=0;G.midQ=[];G.lastMid=null;G.lastBossL=null;G.bossName='';G.border=[0,1,2,3,4,5].sort(()=>Math.random()-.5);G.ms=[];G.mxW=1;G.rev=0;G.dir=1;locApply();setZone('plat');drawName(G.station);Object.assign(P,{x:4,y:0,z:0,vx:0,vz:0,vy:0,ang:PI/2,hp:P.max,dead:false,inv:0,atk:0,hurtT:0,dashT:0,guard:false,onG:true});P.rig.root.visible=true;camYaw=PI/2;allyPersist();locSnap();if(G.sv.c)G.rev=1;if(G.aiWait){G.phase='robot';startMis([])}else if(G.finalDone)enterConcourse(G.hallCleared);else spawnWave();G.rev=0;G.state='play';$('ov').hidden=true;hud();
@@ -2290,9 +2315,9 @@ function arrestTick(dt){const A=G.arr;if(!A||G.state!=='play')return;A.t+=dt;
   for(const c of A.cops){if(c.tx==null)continue;const dx=c.tx-c.x,dz=c.tz-c.z,d=Math.hypot(dx,dz);if(d>.12){const sp=Math.min(d,4.8*dt);c.x+=dx/d*sp;c.z+=dz/d*sp;c.ang=Math.atan2(dx,dz);c.phase+=dt*14;setAnim(c,'run')}else{c.tx=null}}
   for(const c of A.cops)if(c.tx==null){c.ang=angTo(c.ang,Math.atan2(A.lx-c.x,A.lz-c.z),.2);setAnim(c,'idle')}
   if(A.s===0&&(A.t>3.2||A.cops.every(c=>c.tx==null))&&A.t>1.4){A.s=1;const ln=storyLook('lady').name,hn=PCH==='j'?'자르반':'단소히어로',a1=allies[0]&&allies[0].st==='actor';
-    DQ.push(['지하철 경찰대','지하철 경찰대입니다! 거기 꼼짝 마세요!'],['공익근무요원 2호','선배님! 늦어서 죄송합니다! 이쪽 팔 잡겠습니다!']);
-    if(a1)DQ.push(['공익근무요원 1호','후배님, 꽉 잡아! 놓치면 안 돼!']);
-    DQ.push([ln,'어머 자기들~ 왜 이렇게 거칠어~ 살살 해~'],['지하철 경찰대','여긴 저희한테 맡기고 올라가세요!!'],[hn,'…부탁하오.']);if(dT<=0)dNext();ringFx(A.lx,.3,A.lz,0x3f8dff,2.2)}
+    DQ.push(['지하철 경찰대','꼼짝 마! …어우, 껌 냄새.'],['공익근무요원 2호','선배님, 늦어서 죄송합니다! 이쪽 팔 잡을게요!']);
+    if(a1)DQ.push(['공익근무요원 1호','꽉 잡아, 나 소집 해제 두 달 남았어!']);
+    DQ.push([ln,'콜록… 어머, 자기들 누구야? 나 왜 여기 있어?'],['지하철 경찰대','다들 잡히면 기억이 안 난대요. 올라가세요, 여긴 저희가!'],[hn,'…이상하구먼.']);if(dT<=0)dNext();ringFx(A.lx,.3,A.lz,0x3f8dff,2.2)}
   if(A.s===1&&!DQ.length&&dT<=0){A.s=2;banner('계단으로 올라가세요','승강장 끝 계단 → 대합실 · 편의점 쪽이 소란스럽습니다',4);startMis([mkMis('clear',{text:'승강장 끝 계단으로 올라가기'})])}
   /* 체포가 끝나면 계단 쪽을 계속 알려 준다 */if(A.s===2&&(A.bn=(A.bn||0)-dt)<=0){A.bn=1.3;ringFx(ZX-2.6,.25,2.6,0x3dff7a,2.6);const dx=ZX-2.6-P.x,dz=2.6-P.z,d=Math.hypot(dx,dz)||1;if(d>5)ringFx(P.x+dx/d*3,.2,P.z+dz/d*3,0x3dff7a,1.1);if((A.nb=(A.nb||0)+1)%12===0)banner('계단으로 올라가세요','승강장 끝 계단 → 대합실',3)}
   if(A.s===2&&G.zone==='plat'&&P.x>ZX-3.8&&P.z>1.6){A.s=3;arrestEnd();enterConcourse(false)}}
@@ -2310,7 +2335,7 @@ function concourseTick(dt){
     const look=LOOKS.find(l=>l.bk==='mask'),e=mkEnemy('brawler',28,-1.2,look);
     e.awake=false;e.intro=Infinity;e.said=1;e.cd=1;e.ang=-PI/2;e.ubT=12;
     G.hallBoss=e;bossAid(e);if(G.mode!=='h'){P.hp=Math.min(P.max,P.hp+Math.round(P.max*.3));ftext(P.x,2.4,P.z,'숨 고르기 +30% 체력','sys')}G.phase='hallIntro';G.hallT=0;G.hallBroken=false;G.bossName=look.name;
-    {DQ.push(['공항도둑','왜 나한테만 지랄인데~!!']);if(dT<=0)dNext()}
+    {DQ.push(['공항도둑','콜록! 왜 나한테만 지랄인데~!!']);if(dT<=0)dNext()}
     startMis([mkMis('boss',{g:1,text:'편의점 앞 공항도둑 격파'})]);
   }
   if(G.phase==='hallIntro'){
@@ -2366,7 +2391,7 @@ function infSpawn(boss){const hall=G.zone!=='plat',stair=!hall&&Math.random()<.4
   e.awake=true;dust(e.x,e.z,6);if(!stair&&!hall){e.vy=6;e.y=.01;debris(e.x,.3,e.z,3,0x6a6f72)}}
 function infTick(dt){if(G.pc){pcTick(dt);return}G.infT+=dt;{const el=$('itm'),m=Math.floor(G.infT/60),sx=Math.floor(G.infT%60);el.hidden=false;const tx='⏱ '+String(m).padStart(2,'0')+':'+String(sx).padStart(2,'0');if(el._t!==tx){el._t=tx;el.innerHTML=tx+'<small>무한 '+(G.infLv+1)+'단계 · 빌런 강화 +'+(12*m)+'%</small>'}if(m>(G.infMin|0)){G.infMin=m;banner('⏱ '+m+'분 버팀!','시간이 갈수록 빌런과 보스가 강해져요 · 이제 +'+(12*m)+'%',2.6)}}if(G.zone==='plat'){
     if(!G.upOpen&&G.infT>=60){G.upOpen=1;banner('계단이 열렸습니다','승강장 끝 계단으로 올라가면 대합실로 갑니다',4)}
-    if(G.upOpen===1&&P.x>ZX-3.8&&P.z>1.6){G.upOpen=2;const a=allies[0];if(a&&a.st==='free'){a.as='';a.tg=null;a.st='actor';DQ.push(['공익근무요원 1호','저는 여기까지입니다.'],['공익근무요원 1호','근무지역 이탈입니다.']);if(dT<=0)dNext()}}
+    if(G.upOpen===1&&P.x>ZX-3.8&&P.z>1.6){G.upOpen=2;const a=allies[0];if(a&&a.st==='free'){a.as='';a.tg=null;a.st='actor';DQ.push(['공익근무요원 1호','저는 여기까지요. 더 가면 근무지 이탈이라서…'],[HN,'그래, 자네라도 정시에 퇴근하게.']);if(dT<=0)dNext()}}
     if(G.upOpen===2&&!DQ.length&&dT<=0){G.upOpen=3;clearEnemies();enterConcourse(true);G.infWait=false;G.phase='fight';G.station='무한 '+(G.infLv+1)+'단계';drawName(G.station);startMis([]);banner('무한 모드 · '+(G.infLv+1)+'단계','대합실 양쪽 통로에서 빌런과 보스가 몰려옵니다',3.5);return}}
   if(G.rallyMid.length&&G.infT>=G.rallyMidAt){if(enemies.filter(e=>e.mid&&e.st!=='dead').length<3)spawnRallyMid();else G.rallyMidAt=G.infT+3}
   G.isT-=dt;const alive=enemies.filter(e=>e.st!=='dead'&&!e.sheriff).length;if(G.isT<=0&&alive<Math.min(10,4+G.infLv)){G.isT=Math.max(.8,2.2-.08*G.infLv);infSpawn(false)}
@@ -2813,7 +2838,7 @@ function hitEnemy(e,A,stage){
   ftext(e.x,e.y+1.95,e.z,back?'백어택 x2!  '+d:crit?'치명타! '+d:String(d),back||crit?'crit':'');
   G.hitstop=Math.max(G.hitstop,big?.09:.045);G.shake=Math.max(G.shake,big?.14:.06);
   sfx.hit(big);if(back)sfx.crit();comboUp();addScore(10*(back?2:1));
-  if(e.hp<=0){e.st='dead';e.stT=1.5;if(e.robo){e.stT=.05;robotDown()}e.kx=pf[0]*4.5;e.kz=pf[1]*4.5;e.vy=3.6;e.bar.visible=false;const xp=enemyXp(e);if(xp){addXp(xp);ftext(e.x,2.9,e.z,'+'+xp+' XP','sys')}if(e.boss&&!e.robo){{const d=BTALK[e.look.bk],a0=allies[0];if(d)say([[e.look.bk==='chair'?'회장':e.look.name,d.o]]);
+  if(e.hp<=0){e.st='dead';e.stT=1.5;wakeSay(e);if(e.robo){e.stT=.05;robotDown()}e.kx=pf[0]*4.5;e.kz=pf[1]*4.5;e.vy=3.6;e.bar.visible=false;const xp=enemyXp(e);if(xp){addXp(xp);ftext(e.x,2.9,e.z,'+'+xp+' XP','sys')}if(e.boss&&!e.robo){{const d=BTALK[e.look.bk],a0=allies[0];if(d)say([[e.look.bk==='chair'?'회장':e.look.name,d.o]]);
       if(e.look.bk==='chair'){allyReset(a0);G.ms=[];drawMis();addScore(2000);G.aiWait=true;debris(e.x,1.6,e.z,4,0x30343a);spark(e.x,1.6,e.z,14,0x7af0ff,5);ftext(e.x,2.6,e.z,'목에서 장치가 떨어졌다','crit');
         say([['공익근무요원 1호','크윽… 머리가… 나는 지금까지 뭘…'],[HN,'…자네 목에 붙어 있던 그건 뭔가.'],['안내방송 AI','승객 여러분께 안내 말씀드립니다. 이 노선의 진짜 운행자는 저입니다.'],['안내방송 AI','우산, 껌, 꽃치마, 확성기… 빌런은 전부 제가 만들었습니다. 여러분이 서로 미워하도록.'],['안내방송 AI','혼란에 빠진 인간은 안내를 원하지요. 그래서 제가 여러분을 통제하겠습니다.'],['안내방송 AI','이 역 전체가 이제 저의 몸입니다.'],[HN,'…기계든 사람이든, 민폐는 민폐요.']])}}for(const a of allies)if(a&&a.victim===e)allyJoin(a);addScore(1500);mEv('boss',1);if(e.look.bk==='lady'&&!G.inf&&G.zone==='plat')G.toInf=1;if(G.inf&&!e.mid)infUp();banner('보스 처치! +1500',e.look.name,2.6);if(Math.random()<.1)dropItem(Math.random()<.4?'kimbap':'drink',e.x+rnd(-.8,.8),e.z+.6);if(Math.random()<.35)dropItem(randItem('wk'),e.x+rnd(-.6,.6),e.z+rnd(-.4,.4));if(Math.random()<.05)dropBuff(e.x-.7,e.z+.3,1);if(Math.random()<.5)dropItem('tok',e.x+rnd(-1,1),e.z+rnd(-.8,.8));if(Math.random()<.1)dropItem('gold',e.x+.5,e.z);if(Math.random()<.15)dropItem('charm',e.x-.5,e.z);dropBossGear(e.x,e.z,e.look.bk);if(e.look.bk==='chair'&&G.sv){G.sv.rb=1;G.sv.rd=1;locSave()}}if(e.mid){addScore(500);banner('중간 보스 처치! +500',e.look.name,2.2);if(Math.random()<GDR.m)gDrop(e.x,e.z+.5,rollG('m'));if(Math.random()<.18)dropItem(randItem('wk'),e.x+.6,e.z);if(Math.random()<.05)dropItem(Math.random()<.3?'kimbap':'drink',e.x-.6,e.z+.4);if(Math.random()<.03)dropBuff(e.x-.6,e.z);if(Math.random()<.05)dropItem('tok',e.x+rnd(-1,1),e.z+rnd(-.8,.8))}if(e.sheriff){if(G.pc)G.pc.k++;if(e.tier<=3){const t=e.tier,hp=[0,.02,.03,.06][t],tk=[0,.03,.05,.2][t],gr=[0,.012,.025,.1][t];addScore([0,100,200,600][t]);if(Math.random()<hp)dropItem(Math.random()<.3?'kimbap':'drink',e.x-.5,e.z);const hk=e.hd?.35:1;if(Math.random()<tk*hk)dropItem('tok',e.x+.5,e.z);if(Math.random()<gr*hk)gDrop(e.x,e.z+.5,rollG(t===1?'n':'m'))}if(e.tier===5){addScore(3000);banner('로봇 경찰 7호 격파! +3000','좋은 장비가 나올 확률이 높습니다',2.6);dropBossGear(e.x,e.z);if(Math.random()<.2)gDrop(e.x-.8,e.z+.4,rollG('b',2),true);dropItem('tok',e.x+.6,e.z-.4);if(Math.random()<.3)dropItem('gold',e.x-.5,e.z-.5);if(Math.random()<.3)dropItem('charm',e.x+.5,e.z+.6);if(Math.random()<.3)dropItem('kimbap',e.x,e.z+1)}else if(e.tier===4){addScore(1500);if(Math.random()<.25)gDrop(e.x,e.z+.6,rollG('m',1));if(Math.random()<.5)dropItem('tok',e.x+.6,e.z);if(Math.random()<.12)dropItem(Math.random()<.4?'kimbap':'drink',e.x-.6,e.z)}}else{{const a=AT[P.atk];if(a&&P.atk!==4&&P.atk!==5)mEv(a.kick?'kick':'dan',1);if(P.atk===5)mEv('air',1);if(P.atk===4)mEv('dashk',1);mEv('kill',1)}addScore(100+G.combo*5);addNoto(-5);if(e.harass){mEv('rescue',1);addScore(50);ftext(e.x,2.4,e.z,'시민 구출 +50','sys')}}G.hitstop=Math.max(G.hitstop,.11);if(!e.sheriff&&!e.core&&Math.random()<.01)dropItem(randItem('wk'),e.x,e.z);if(!e.sheriff&&!e.core&&!e.boss&&!e.mid&&Math.random()<.0015)dropBuff(e.x+.4,e.z);if(!e.sheriff&&!e.boss&&!e.core){if(!e.mid&&Math.random()<.02)dropItem('tok',e.x+.3,e.z);if(!e.mid&&Math.random()<GDR.n)gDrop(e.x-.3,e.z,rollG('n'))}}
 }
@@ -3061,7 +3086,7 @@ function updEnemy(e,dt,busyN){
   }
   if(e.bip&&G.state==='play'&&!G.bint&&!G.pause&&e.st!=='dead'&&(dist<10||e.awake&&dist<13)){e.bip=0;if(e.look.bk==='umb'&&e.harass&&e.harass.victim===e&&!G.quiet){e.rescueT=2.8;e.awake=false;sayClear();say([['공익근무요원','구해주세요...']]);harassTick(e,dt);return}bossIntro(e.look)}
   if(!e.awake&&(dist<(e.wakeR||(e.harass?5:7.5))||e.stair&&!enemies.some(o=>o!==e&&o.st!=='dead'))&&!G.freeze){e.awake=true;if(e.stair){e.stair=0;ringFx(e.x,.3,e.z,0xff5ad0,2.4)}}
-  if(e.bub){e.bubT-=dt;e.bub.position.set(e.x,e.y+(e.rig.root.scale.y||1)*2.3+.6,e.z);{/* 가까이서는 말풍선이 화면을 덮지 않게 줄인다 */const k=clamp(Math.hypot(e.x-cam.position.x,e.z-cam.position.z)/8,.4,1)*.8;e.bub.scale.set(k*1024/112,k,1);if(ZC<3.4||G.bio===1)e.bub.position.y=Math.min(e.bub.position.y,2.55);/* 화면 위 보스 이름과 체력 막대를 가리지 않게 그 아래로 내린다 */if(e.bub.position.project){const q=e.bub.position.clone().project(cam);if(q.y>.54&&q.z<1){q.y=.54;q.unproject(cam);e.bub.position.copy(q)}}}if(e.bubT<=0||e.st==='dead'&&e.bubT>1){scene.remove(e.bub);e.bub.material.map.dispose();e.bub.material.dispose();e.bub=null}}
+  if(e.bub){e.bubT-=dt;e.bub.position.set(e.x,e.y+(e.rig.root.scale.y||1)*2.3+.6,e.z);{/* 가까이서는 말풍선이 화면을 덮지 않게 줄인다 */const k=clamp(Math.hypot(e.x-cam.position.x,e.z-cam.position.z)/8,.4,1)*.8;e.bub.scale.set(k*1024/112,k,1);if(ZC<3.4||G.bio===1)e.bub.position.y=Math.min(e.bub.position.y,2.55);/* 화면 위 보스 이름과 체력 막대를 가리지 않게 그 아래로 내린다 */if(e.bub.position.project){const q=e.bub.position.clone().project(cam);if(q.y>.54&&q.z<1){q.y=.54;q.unproject(cam);e.bub.position.copy(q)}}}if(e.bubT<=0||e.st==='dead'&&e.bubT>1.5){scene.remove(e.bub);e.bub.material.map.dispose();e.bub.material.dispose();e.bub=null}}
   if((e.boss||e.mid)&&!e.npc&&e.awake&&G.state==='play'&&e.st!=='dead'&&!e.core&&!e.robo){e.tkT=(e.tkT===undefined?rnd(4,6):e.tkT)-dt;if(e.tkT<=0){e.tkT=rnd(7,11);const TL=e.boss?(BTALK[e.look.bk]||{}).b:MTALK[e.look.atk];if(TL)shout(e,pick(TL))}}
   if(e.boss&&e.awake&&!e.said&&G.state==='play'){e.said=1;const d=BTALK[e.look.bk];if(d&&d.i)say([[e.look.name,d.i[0]],[HN,d.i[1]]])}
   if(G.zone==='plat'&&e.z<-ZZ+.62&&e.kz<-1.2&&(e.st==='hurt'||e.st==='down'||e.st==='dead'||e.st==='stun')){const p=props.find(q=>q.type==='psd'&&!q.dead&&abs(q.x-e.x)<1.13);if(p){breakProp(p);e.kz=0;if(e.st!=='dead'){e.hp=Math.max(1,e.hp-18);e.flash=1;e.bar.visible=true;ftext(e.x,e.y+2.1,e.z,'유리 충돌 18','crit')}G.hitstop=Math.max(G.hitstop,.07)}}
@@ -3212,7 +3237,7 @@ function tick(raw){
     if(G.rv&&G.state==='play')rvTick(dt);
     if(G.aiWait&&G.state==='play'&&DQ.length===0&&dT<=0)robotStart();
     if(G.state==='play'&&!G.trans)robotTick(dt);updHaz(dt);updBags(dt);updWaves(dt);ptrTick(dt);PTR2.visible=PTR.visible;PTR2.position.x=-PTR.position.x;lockTick(dt);if(G.duelMode)duelTick(dt);if(P.rig&&P.rig.root.userData.aura)for(const a of P.rig.root.userData.aura){const u=a.userData;if(u.orb){const t=G.t*u.sp+u.ph;a.position.set(u.c[0]+Math.cos(t)*u.r,u.c[1]+Math.sin(t*1.3)*u.r*.6,u.c[2]+Math.sin(t)*u.r)}else{const k=.8+.25*Math.sin(G.t*3.2+u.ph);a.scale.setScalar(u.sc*k);a.material.opacity=u.o*(.7+.3*k)}}for(let i=CORP.length-1;i>=0;i--){const c=CORP[i],r=c.n.rig.root;c.t+=raw;const k=Math.min(1,c.t*3);r.rotation.x=-PI/2*k;r.position.y=.15*k-(c.t>4?(c.t-4)*.6:0);if(c.t>5){scene.remove(r);CORP.splice(i,1)}}if(marks.visible||marks2.visible||tmarks.visible){const k=.65+.35*Math.sin(G.t*6);for(const m of GLW)m.material.opacity=m.userData.op*k}
-    concourseTick(dt);seoulTick(dt);arrestTick(dt);bioTick(dt);
+    concourseTick(dt);seoulTick(dt);arrestTick(dt);bioTick(dt);clueTick(dt);
     if(G.infWait&&G.state==='play'&&!P.dead&&DQ.length===0&&dT<=0)infStart();
     if(G.inf&&G.state==='play'&&!P.dead&&G.zone!=='train')infTick(dt);
     if(G.rally>0&&G.zone==='plat'&&G.phase==='fight'&&!P.dead){G.rT-=dt;if(G.rT<=0&&enemies.filter(e=>e.st!=='dead').length<16){G.rT=.45;const sd=G.rally%2,e=mkEnemy(G.rally%3?'zombie':'brawler',sd?1.4:ZX-1.4,rnd(-ZZ+1.5,ZZ-1.5));e.awake=true;e.max=e.hp=Math.round(e.hp*.4);G.rally--;const m=(G.ms||[])[0];if(m&&!m.done){m.text='빌런 연합 총동원령 · 남은 증원 '+G.rally+'명';drawMis()}}}
@@ -3224,7 +3249,7 @@ function tick(raw){
      else if(!P.dead&&!left&&G.phase==='fight'&&!G.trans){G.phase='open';for(const m of G.ms||[])if(m.hold)misDone(m);P.hp=Math.min(P.max,P.hp+20);addScore(300);sfx.chime();hud();
        if(G.zone==='plat'&&G.toInf){G.toInf=0;arrestStart()}
        else if(G.zone==='plat'){if(G.sv){G.sv.c=1;G.sv.bn=G.bn|0;G.sv.rd=G.rallyDone?1:0}locSave();G.phase='arrive';G.ptr={mode:'in',t:0};PTR.visible=true;PTR.position.x=-(PX+24);banner('승강장 정리 완료!','열차가 들어오고 있습니다…',3);noise(3,.1,400);tone(65,3,'sawtooth',.07,150);G.arrFn=()=>{marks.visible=true;marks2.visible=prevOK();if(G.rallyDone&&!G.finalOn){banner('총동원령 격퇴! 마지막 열차가 들어옵니다','고속터미널행 · 초록 불빛 스크린도어로 탑승하세요',4.5);say([[STAFF,'조직원들이 전부 물러났습니다! 빌런 연합 회장은 고속터미널역에 있다는 제보입니다.'],['단소히어로','그럼 마지막 열차를 타겠소.']])}else{banner('승강장 정리 완료! 열차가 도착했습니다','다음 역 · 이전 역 · 남아서 싸우기 중에 골라 주세요',2.5);G.askW=1;setTimeout(trAsk,700)}}}
-       else{mExit.emissive.setHex(0x0f4a26);tmarks.visible=true;G.station=G.rallyDone&&!G.finalOn?'고속터미널':STATIONS[(G.dir<0?G.wave-2:G.wave)%STATIONS.length];banner('이번 역은 '+G.station+'역입니다','오른쪽 벽, 초록 불빛이 켜진 문으로 내리세요 ▶',4.5);if((G.bn|0)>=2&&!G.rallyDone&&Math.random()<.35)say([[DRIVER,'이번 역은… 통제역, 통제역입니다.'],[DRIVER,'…아, 아닙니다. '+G.station+'역입니다. 실례했습니다.']])}}
+       else{mExit.emissive.setHex(0x0f4a26);tmarks.visible=true;G.station=G.rallyDone&&!G.finalOn?'고속터미널':STATIONS[(G.dir<0?G.wave-2:G.wave)%STATIONS.length];banner('이번 역은 '+G.station+'역입니다','오른쪽 벽, 초록 불빛이 켜진 문으로 내리세요 ▶',4.5);if((G.bn|0)>=2&&!G.rallyDone&&Math.random()<.35)say([[DRIVER,'이번 역은… 콜록! …'+G.station+'역입니다. 승객 여러분도 감기 조심하세요.']])}}
      if(G.phase==='open'&&!G.trans&&!P.dead){
        if(G.zone==='plat'){if(G.autoB!=null){G.autoT-=dt;const tx=G.autoB,tz=G.dir<0?ZZ-.6:-ZZ+.6,dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);if(d>.12){const sp=Math.min(d,4.6*dt);P.x+=dx/d*sp;P.z+=dz/d*sp;P.ang=Math.atan2(dx,dz);P.phase=(P.phase||0)+4.6*dt*3.6;setAnim(P,'run');collide(P,.3)}if(G.autoT<=0){G.autoB=null;goZone('train')}}/* 고른 방향으로 걸어가는 동안 반대쪽 문에 닿아도 그 문으로 타지 않는다 */if(!(G.autoB!=null&&G.dir<0)&&P.z<-ZZ+.9&&[12,30,48].some(x=>abs(P.x-x)<1.5)){G.autoB=null;G.dir=1;goZone('train')}else if(!(G.autoB!=null&&G.dir>0)&&!G.askW&&marks2.visible&&prevOK()&&P.z>ZZ-.9&&[12,30,48].some(x=>abs(P.x-x)<1.5)){G.autoB=null;G.dir=-1;goZone('train')}}
        else if(P.z>ZZ-.62&&TDOORX.some(x=>abs(P.x-x)<.95))goZone('plat')}
@@ -3237,7 +3262,7 @@ function tick(raw){
   else{P.animT+=dt;camYaw+=raw*.12}
   if(G.bannerT>0){G.bannerT-=raw;if(G.bannerT<=0)$('banner').style.opacity=0}
   for(const k in pressed)pressed[k]=false;
-  for(const n of npcs)syncRig(n,dt);for(const a of allies)if(a&&a.st!=='off')syncRig(a,dt);
+  for(const n of npcs)syncRig(n,dt);if(G.mm)syncRig(G.mm,dt);for(const a of allies)if(a&&a.st!=='off')syncRig(a,dt);
   if(P.carry){const m=P.carry.cm||P.carry.ms[0];if(P.guard){const f=fwd(P.ang);m.position.set(P.x+f[0]*.62,P.y+1.15,P.z+f[1]*.62)}else m.position.set(P.x,P.y+2.02,P.z);m.rotation.set(0,P.ang+(P.carry.cm?PI/2:0),0)}
   setFlash(P.rig,P.shield>0?.2+.08*sin(G.t*12):0,P.pow>0?.12+.06*sin(G.t*10):0);
   syncRig(P,dt);P.rig.root.visible=G.state!=='gallery'&&(P.dead||P.inv<=0||P.hurtT>0||P.shield>0||P.cast>0||Math.floor(G.t*22)%2===0);
@@ -3900,7 +3925,7 @@ function bioOutro(){G.phase='bioCine';const e=G.hallBoss,x=clamp(e?e.x:54,48,58)
     bioWin,()=>{const t=G.cs.t,k=clamp((t-6)/8,0,1);U.win.color.setRGB(.05+k*.95,.08+k*.5,.14+k*.2);U.dawn.material.opacity=k*.75;return t<10.5?[x-1,1.7,z+2.7,x-.9,1.35,z]:[px-3.4,1.9,z+.9,60,1.7,0]})}
 function bioWin(){if(G.sv){G.sv.bio=1;G.sv.fin=1;locSave()}bioClear();G.bioWon=1;addScore(5000);sfx.chime();pcSave();G.state='over';G.overT=G.t;P.inv=1;$('itm').hidden=true;$('ovt').textContent='탈출 성공';$('ov').classList.remove('ttl');$('ovs').textContent='감염의 밤 끝 · 0번 환자를 막아 냈습니다 · '+G.score.toLocaleString('ko-KR')+'점 · 다시 하면 심야버스부터 · 진짜 약은 병원장이 싣고 달아났습니다 · 다음 이야기는 준비 중입니다';$('ovb').textContent='다시 하기';$('ov').hidden=false;rOpen()}
 /* 새 게임·구역 이동 때 2막 상태 지우기 */
-function bioReset(){G.csA=null;G.ex=null;busColsOff();bioClear();G.bio=0;G.bioGo=0;G.bs=0;G.bq=[];G.seat=[];G.bioWon=0;P.vir=0;P.virT=0;G.bmin=0;G.bmax=99;try{$('itm').classList.remove('vir')}catch(e){}}
+function bioReset(){if(G.mm)mmOff();G.mmZ='';G.csA=null;G.ex=null;busColsOff();bioClear();G.bio=0;G.bioGo=0;G.bs=0;G.bq=[];G.seat=[];G.bioWon=0;P.vir=0;P.virT=0;G.bmin=0;G.bmax=99;try{$('itm').classList.remove('vir')}catch(e){}}
 window.__g={get PR(){return PR},pcSpawn,ubBlast,bigHit,bioSet,bioSay,bioEnter,bioTick,bioWave,bioA,bioF,bioG,monSpawn,MST,MLK,BIOW,pcEnd,pcList,csTick,bioLeft,virAdd,bioOutro,warnDisc,warnLine,hanSlam,hanSweep,hitEnemy,hurtPlayer,eggThrow,capeTick,robotBuild,KIT,FX,RF,fxRender,PPL,MO,poseOf,applyPose,makeRig,enterConcourse,enterStair,enterSeoul,stunPlayer,copWind,beamMark,pcStart,pcBest,camPos,bossIntro,bossIntroEnd,LOOKS,setChar,get PCH(){return PCH},dropBuff,duelStart,duelMsg,DU,duelKO,get O(){return O},spawnMid,mkEnemy,get seoul(){return seoul},bags,eStart,gearCount,loginUI,get RB(){return RB},robotStart,infStart,ICON,heroSpec,gearMesh,recalc,rollGear,gainGear,doUp,tryPick,drawStats,hazs,spawnWave,get ally(){return allies[0]},allies,allyJoin,gdStart,rollG,dropHtml,G,P,get enemies(){return enemies},npcs,newGame,galOpen,galShow,goZone,setZone,addXp,rOpen:()=>rOpen(),mkBoss:(i,x,z)=>mkEnemy('brawler',x,z,LOOKS[i]),props,items,projs,eprojs,down,up,pressed,K,joy,tick,T,scene,cam,renderer,env,cols,get camYaw(){return camYaw},set camYaw(v){camYaw=v}};
 requestAnimationFrame(frame);
 })();
