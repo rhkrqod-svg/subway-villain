@@ -312,6 +312,38 @@ async def t_cop_skills(pg):
           and r['beam_hit'] == [True, 'cool'] and r['beam_guard'] == [True, 'cool'] and r['beam_side'][0] is False and r['beam_jump'][0] is False and r['beam_sweep'][0] is True)
     return ok, r
 
+@test('cop_elite')
+async def t_cop_elite(pg):
+    # 테이저(가드 불가·짧은 스턴·옆으로 회피), 지원 포격 3발(계속 움직이면 회피), 혼자 하는 방패 돌격, 정예(마지막 등장·더 단단함), 동시에 최대 4명
+    r = await ev(pg, """start();g.enterSeoul();G.midT=1e9;const o={};
+      const mk=(t,x)=>{g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(120);G.noto=1000;G.tier=5;G.notoCool=1e9;G.reT=1e9;G.wallT=1e9;G.tzT=1e9;P.hp=P.max=1e6;P.x=28;P.z=0;P.y=0;P.vx=P.vz=0;P.inv=0;P.hurtT=0;P.stunT=0;P.stImm=0;P.ang=Math.PI/2;g.K.guard=false;const e=g.mkBoss(idx(l=>l.tier===t),x,0);e.awake=true;e.hp=e.max=1e6;e.cd=0;e.clT=e.whT=1e9;return e};
+      const tz=m=>{const e=mk(1,32);G.tzT=0;e.tzT=0;let i=0;while(e.atkKind!=='taser'&&i++<300){P.inv=9;P.x=e.x-4;P.z=e.z;run(1)}if(e.atkKind!=='taser')return 'none';P.inv=0;P.hp=1e6;if(m==='guard'){g.K.guard=true;P.guardT=1}let st=0;for(i=0;i<80&&(e.st==='wind'||e.st==='strike');i++){if(m==='side'&&e.st==='wind'&&e.stT<.3)P.z=e.z+1.6;run(1);st=Math.max(st,P.stunT||0)}g.K.guard=false;return [P.hp<1e6,+st.toFixed(1)]};
+      for(const m of['hit','guard','side'])o['tz_'+m]=tz(m);
+      const call=mv=>{const e=mk(3,34);e.clT=0;let i=0;while(e.atkKind!=='call'&&i++<300){P.inv=9;run(1)}if(e.atkKind!=='call')return 'none';let hits=0,h=P.hp;for(i=0;i<200;i++){e.cd=99;e.x=36;P.inv=0;if(mv){P.x-=.09;P.vx=-5.4}run(1);if(P.hp<h){hits++;h=P.hp}}return hits};o.call=call(0);o.callMove=call(1);
+      {const e=mk(2,32);G.wallT=0;let i=0;while(e.atkKind!=='wall'&&i++<300){P.inv=9;P.x=e.x-4;P.z=e.z;run(1)}o.solo=e.atkKind;P.inv=0;P.hp=1e6;for(i=0;i<130;i++)run(1);o.soloHit=P.hp<1e6}
+      g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(120);G.pc=null;g.pcStart();o.el=[];o.max=0;for(let w=1;w<=7;w++){for(let i=0;i<600&&!(G.pc.on&&G.pc.w===w);i++)run(1);let el=0,seen=new Set();for(let i=0;i<4000&&G.pc.on;i++){P.hp=P.max;run(1);const L=g.enemies.filter(e=>e.st!=='dead');o.max=Math.max(o.max,L.length);L.forEach(e=>{if(e.elite&&!seen.has(e)){seen.add(e);el++}});if(i%40===39)L.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1})}o.el.push(el)}return o""")
+    ok = (r['tz_hit'] == [True, 0.8] and r['tz_guard'] == [True, 0.8] and r['tz_side'] == [False, 0] and r['call'] >= 1 and r['callMove'] == 0
+          and r['solo'] == 'wall' and r['soloHit'] and r['el'] == [0, 1, 1, 1, 1, 2, 2] and r['max'] <= 4)
+    return ok, r
+
+@test('joystick')
+async def t_joy(pg):
+    # 조이스틱: 원 밖을 눌러도 그 자리에서 시작, 55%만 밀어도 최고 속도, 멀리 끌면 중심이 따라옴, 떼면 멈춤, 스틱을 돌리면 지금 화면 방향으로
+    r = await ev(pg, """start();document.getElementById('touch').classList.add('on');document.getElementById('ov').hidden=true;const z=document.getElementById('joyz'),jb=document.getElementById('joy'),q=jb.getBoundingClientRect(),R=q.width/2,cx=q.left+R,cy=q.top+R,o={R:R>20};
+      const ev=(t,x,y)=>z.dispatchEvent(new PointerEvent(t,{pointerId:7,clientX:x,clientY:y,bubbles:true}));const v=()=>+Math.hypot(g.joy.x,g.joy.y).toFixed(2);
+      ev('pointerdown',cx,cy);o.rest=v();ev('pointermove',cx+R*.55,cy);o.full=v();ev('pointermove',cx+R*.3,cy);o.part=v();ev('pointermove',cx+R*3,cy);ev('pointermove',cx+R*1.7,cy);o.flip=g.joy.x<0;ev('pointerup',cx,cy);o.up=v();
+      ev('pointerdown',cx+R*1.4,cy-R*.5);o.off=v();ev('pointermove',cx+R*1.4,cy-R*1.3);o.offUp=[+g.joy.x.toFixed(1),+g.joy.y.toFixed(1)];ev('pointercancel',0,0);o.cancel=v();
+      for(const e of g.enemies){e.hp=1e6;e.x=55;e.z=4;e.awake=false;e.wakeR=.01}P.x=15;P.z=0;P.inv=99;g.camYaw=P.ang=0;run(2);g.joy.x=1;run(90);g.joy.x=.7;g.joy.y=.7;run(2);g.joy.x=0;g.joy.y=1;run(2);const a=Math.atan2(P.vx,P.vz)-g.camYaw;o.diff=Math.abs(Math.round(Math.atan2(Math.sin(a),Math.cos(a))*57.3));g.joy.x=g.joy.y=0;return o""")
+    ok = (r['R'] and r['rest'] == 0 and r['full'] == 1 and 0.3 < r['part'] < 0.6 and r['flip'] and r['up'] == 0 and r['off'] == 0 and r['offUp'] == [0, 1] and r['cancel'] == 0 and r['diff'] <= 12)
+    return ok, r
+
+@test('arrest_hold')
+async def t_arrest(pg):
+    # 체포된 풍선껌녀는 기술에 맞아도 깨어나지 않고 주인공을 때리지 않는다
+    r = await ev(pg, """start();G.wave=4;G.toInf=1;P.lv=20;P.sk={k1:1,k2:1,s3:1};g.recalc();P.hp=P.max=1e6;g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1});let i=0;while(G.phase!=='arrest'&&i++<1500)run(1);
+      const l=g.enemies.find(e=>e.npc&&e.look.bk==='lady');if(!l)return 'none';P.hp=1e6;let woke=0;for(i=0;i<600;i++){P.ki=300;P.x=l.x-1;P.z=l.z;P.ang=Math.PI/2;if(i%40===0)g.pressed[['guardBreak','escape'][i/40%2]]=1;run(1);if(l.st!=='stun')woke++}return [woke,P.hp]""")
+    return r == [0, 1000000], r
+
 async def main():
     html = open(FILE, encoding='utf-8').read()
     async with async_playwright() as p:
