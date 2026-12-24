@@ -344,6 +344,21 @@ async def t_arrest(pg):
       const l=g.enemies.find(e=>e.npc&&e.look.bk==='lady');if(!l)return 'none';P.hp=1e6;let woke=0;for(i=0;i<600;i++){P.ki=300;P.x=l.x-1;P.z=l.z;P.ang=Math.PI/2;if(i%40===0)g.pressed[['guardBreak','escape'][i/40%2]]=1;run(1);if(l.st!=='stun')woke++}return [woke,P.hp]""")
     return r == [0, 1000000], r
 
+@test('heavy_skills')
+async def t_heavy(pg):
+    # 장갑차 3연속 포격·물대포(밀림, 막으면 덜, 옆이면 안 맞음), 로봇 로켓 펀치(갈 때·올 때, 막기 가능, 옆 회피)와 왕복 빔(두 번 점프)
+    r = await ev(pg, """start();g.enterSeoul();G.midT=1e9;const o={};
+      const mk=(t,d,k)=>{g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(150);G.noto=1000;G.tier=5;G.notoCool=1e9;G.reT=1e9;P.hp=P.max=1e6;P.x=28;P.z=0;P.y=0;P.vx=P.vz=P.vy=0;P.onG=true;P.inv=0;P.hurtT=0;P.stunT=0;P.ang=Math.PI/2;g.K.guard=false;const e=g.mkBoss(idx(l=>l.tier===t),28+d,0);e.awake=true;e.hp=e.max=1e6;e.cd=0;e.tcd=0;e.wcT=e.svT=e.rkT=e.bmT=1e9;e[k]=0;e.ang=-Math.PI/2;return e};
+      const water=m=>{const e=mk(4,6,'wcT');let i=0;while(e.ta!=='water'&&i++<200)run(1);if(e.ta!=='water')return 'none';if(m==='guard'){g.K.guard=true;P.guardT=1}while(e.ta==='water'){if(m==='side'&&e.tT<1.65)P.z=3.2;e.wcT=1e9;run(1)}g.K.guard=false;return [P.hp<1e6,+(28-P.x).toFixed(1)]};
+      o.w=water();o.wG=water('guard');o.wS=water('side');
+      const salvo=mv=>{const e=mk(4,9,'svT');let i=0;while(e.ta!=='salvo'&&i++<200)run(1);if(e.ta!=='salvo')return 'none';let h=P.hp,n=0;for(i=0;i<220;i++){e.wcT=e.svT=1e9;if(!e.ta)e.tcd=9;P.inv=0;if(mv){P.x-=.09;P.vx=-5.4}run(1);if(P.hp<h){n++;h=P.hp}}return n};o.s=salvo(0);o.sM=salvo(1);
+      const rk=m=>{const e=mk(5,5,'rkT');let i=0;while(e.atkKind!=='rocket'&&i++<300)run(1);if(e.atkKind!=='rocket')return 'none';P.x=e.x-5;P.z=e.z;P.hp=1e6;let n=0,h=P.hp;for(i=0;i<170;i++){e.cd=99;P.inv=0;P.hurtT=0;if(m==='guard'){g.K.guard=true;P.guardT=1;P.ang=Math.atan2(e.x-P.x,e.z-P.z)}if(m==='side'){if(e.st==='wind'&&e.stT<.3)P.z=e.z+2}else if(e.st==='strike'){P.x=e.x+Math.sin(e.ang)*5;P.z=e.z+Math.cos(e.ang)*5}run(1);if(P.hp<h){n++;h=P.hp}if(i>20&&e.st!=='wind'&&e.st!=='strike')break}g.K.guard=false;return [n,e.st]};
+      o.r=rk();o.rG=rk('guard');o.rS=rk('side');
+      const bm=m=>{const e=mk(5,5,'bmT');e.hp=e.max*.4;let i=0;while(e.atkKind!=='beam'&&i++<300)run(1);if(e.atkKind!=='beam')return 'none';while(e.st==='wind'){P.inv=9;P.x=e.x-5;P.z=e.z;run(1)}let n=0,h=P.hp=1e6;for(i=0;i<200&&e.st==='strike';i++){P.inv=0;P.hurtT=0;P.x=e.x-5;P.z=e.z;if(m){const a=Math.abs(Math.atan2(Math.sin(e.ang+Math.PI/2),Math.cos(e.ang+Math.PI/2)));P.y=a<.3?1.2:0;P.vy=0}run(1);if(P.hp<h){n++;h=P.hp}}P.y=0;return n};o.b=bm(0);o.bJ=bm(1);return o""")
+    ok = (r['w'][0] and r['w'][1] > 2.5 and r['wG'][0] is False and r['wG'][1] < r['w'][1] * .65 and r['wS'][0] is False and r['s'] >= 2 and r['sM'] == 0
+          and r['r'] == [2, 'cool'] and r['rG'][0] == 0 and r['rS'][0] == 0 and r['b'] == 2 and r['bJ'] == 0)
+    return ok, r
+
 async def main():
     html = open(FILE, encoding='utf-8').read()
     async with async_playwright() as p:
