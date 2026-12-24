@@ -406,6 +406,12 @@ async def t_zone_gaps(pg):
         const st=[[Math.floor(3/s),Math.floor(nz/2)]];while(st.length){const [i,j]=st.pop();if(i<0||j<0||i>=nx||j>=nz||B[i*nz+j])continue;B[i*nz+j]=2;st.push([i+1,j],[i-1,j],[i,j+1],[i,j-1])}o[z]=[B.filter(v=>v===0).length,B.filter(v=>v===2).length]}return o""")
     return len(r) == 5 and all(v[0] <= 3 and v[1] > 5000 for v in r.values()), r
 
+@test('corner_free')
+async def t_corner_free(pg):
+    # 벽에 붙은 차나 버스 뒤 구석에 밀려 들어간 괴물은 도로 쪽으로 빠져나온다(전에는 끼어서 서로 못 때렸다)
+    r = await ev(pg, BIO + """const o={};start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;for(const [c,z,zx,zz] of[[2,'bridge',96,5.2],[3,'lab',62,4.2],[4,'ruin',96,5.6],[5,'park',112,5.8],[6,'tower',70,6]]){g.bioSet(c);G.cs=null;G.quiet=1;const C=g.bioG[z].userData.cols;let bad=0,n=0;const e=g.monSpawn('run',10,0,{still:1});for(let x=2;x<zx-2;x+=.5)for(const s of[-1,1]){e.x=x;e.z=s*(zz-.02);for(let i=0;i<3;i++)g.collide(e,.3);n++;if(Math.abs(e.z)>zz-.2||C.some(q=>Math.hypot(q.x-e.x,q.z-e.z)<q.r+.2))bad++}o[z]=[bad,n]}return o""")
+    return len(r) == 5 and all(v[0] == 0 and v[1] > 100 for v in r.values()), r
+
 @test('act1_clue')
 async def t_act1_clue(pg):
     # 1막 승강장에 마스크를 쓴 0번 환자가 멀리 서 있고, 2막에서는 사라진다
