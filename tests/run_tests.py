@@ -245,6 +245,25 @@ async def t_jabak(pg):
           and s('combo') == (True, False) and s('comboG') == (False, False))
     return ok, r
 
+@test('jb_leap')
+async def t_leap(pg):
+    # 천근추: 공중 무적, 가드 불가 낙하, 멈춘 그림자 밖으로 피하기, 충격파 2겹은 점프로만 넘기, 빗나가면 빈틈, 분노하면 연속(초보 2·고수 3)
+    r = await ev(pg, """start();g.enterSeoul();G.midT=1e9;const o={};
+      const go=(opt={})=>{G.mode=opt.hard?'h':'e';g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(120);for(const k in g.pressed)delete g.pressed[k];const e=boss('jb');if(opt.rage){e.rage=true;e.ubT=1e9}
+        P.dead=false;P.hp=P.max=1e6;P.y=0;P.vx=P.vz=P.vy=0;P.onG=true;P.stunT=0;P.stImm=9;P.inv=0;P.hurtT=0;P.atk=0;P.x=22;P.z=0;P.ang=Math.PI/2;e.x=24;e.z=0;e.st='wind';e.stT=.1;e.atkKind='leap';e.cd=99;
+        let land=0,air=0,hits=0,hp=P.hp,was=false,open=0,safe=true,slam=0,jumps=0;g.K.guard=!!opt.guard;
+        for(let i=0;i<(opt.rage?620:330);i++){e.cd=99;if(!opt.guard)P.ang=Math.PI/2;const L=e.lp;
+          if(L){was=true;const h=e.hp;if(i%7===0){g.hitEnemy(e,{dmg:20},1)}if(e.hp<h)safe=false;air=Math.max(air,e.y);if(opt.dodge&&L.s==='lock'&&L.t<.05&&land<9){P.x+=P.x<24?2.6:-2.6}}
+          const w=(e.lw||[]).find(q=>{const d=Math.hypot(P.x-q.x,P.z-q.z);return d-q.r>0&&d-q.r<1.5});
+          if(opt.jump&&w&&P.onG&&!P.y&&P.hurtT<=0){tap('Space');jumps++}
+          const n0=L?L.n:0;run(1);if(L&&(e.lp!==L||L.n<n0)){land++;if(P.hp<hp)slam++}
+          if(P.hp<hp){hits++;hp=P.hp}if(was&&!e.lp&&e.st==='stun')open++}
+        g.K.guard=false;return {land,air:Math.round(air),hits,slam,open:+(open/60).toFixed(1),safe,jumps,vis:e.y===0&&!(e.hideT>0),w:!e.lw}};
+      o.stay=go();o.guard=go({guard:1});o.dodge=go({dodge:1});o.clean=go({dodge:1,jump:1});o.rageE=go({rage:1,dodge:1,jump:1});o.rageH=go({rage:1,hard:1,dodge:1,jump:1});G.mode='e';return o""")
+    ok = (r['stay']['slam'] == 1 and r['guard']['slam'] == 1 and r['dodge']['slam'] == 0 and r['dodge']['hits'] == 2 and r['clean']['hits'] == 0 and r['clean']['jumps'] == 2 and r['clean']['open'] > 1.8
+          and r['rageE']['land'] == 2 and r['rageH']['land'] == 3 and all(v['safe'] and v['vis'] and v['w'] and v['air'] == 9 for v in r.values()))
+    return ok, r
+
 @test('grenade')
 async def t_grenade(pg):
     # 공항도둑 수류탄: 떨어지고 나서 한 번만 피해를 주고, 원 밖으로 피하면 안 맞고, 연막이 남지 않는다
