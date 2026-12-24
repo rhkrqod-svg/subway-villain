@@ -138,7 +138,7 @@
 
   - **3막 괴물** (`a3Pick`/`a3Start`/`a3Tick`/`a3Pose`): 벽 타는 감염자(건물에 매달려 있다가 뛰어내림), 뭉친 사람들(쓰러지면 두 명으로 갈라짐), 변종 원숭이·얼룩말·악어·앵무새, 머리 둘 호랑이, 가시 코끼리, 날아다니는 감염체, 정예 변종. 네발 동물의 몸은 `quadBuild`/`quadPose`, 사람형 괴물의 덧붙인 몸은 `a3Body`, 거대 괴물(한강 괴물, 거대 병원장)은 `hanBuild`/`chiefBuild`/`gPose`.
   - 3막 보스: 구급차 괴물(사이렌으로 감염자 부르기, 전조등은 가드 불가, 돌진), 관람차 삐에로(풍선 폭탄, 굴러가는 바퀴, 절반에서 앙코르), 거대 병원장(타워에 매달려 약병 비와 붉은 숨 → 땅으로 뛰어내려 근접전. `chiefAid`가 동료를 부름).
-  - 3막 구역: `buildRuin`, `buildPark`, `buildTower`. 진행과 장면은 `bioRuin`/`ruinOut`, `bioPark`/`parkOut`, `bioTower`/`chiefIntro`, `finale`, `firstTrain`. 무너진 거리에서는 건물 조각이 떨어지고 괴물도 맞음(`a3Event`).
+  - 3막 구역: `buildRuin`, `buildPark`, `buildTower`. 배경 소리는 `a3Amb`(먼 사이렌, 음 나간 오르골, 바람). 진행과 장면은 `bioRuin`/`ruinOut`, `bioPark`/`parkOut`, `bioTower`/`chiefIntro`, `finale`, `firstTrain`. 무너진 거리에서는 건물 조각이 떨어지고 괴물도 맞음(`a3Event`).
   - **감염 수치** (`P.vir`): 괴물에게 맞으면 초보 9·고수 13 오르고 초당 1.7 내려감. 100이면 5초 동안 느려지고 체력이 조금씩 줄지만 이것으로 쓰러지지는 않음.
   - 무리 중 장치 (`bioEvent`): 버스 2·3번째 무리는 11~14초마다 급정거(괴물은 넘어지고 주인공은 막기·점프로 버팀, 피해는 없음). 병동 2번째 무리는 정전.
   - 끼임 방지 (`monHop`): 보스가 아닌 괴물이 8초 동안 다가오지 못하면 주인공 옆으로 뛰어온다.
@@ -262,6 +262,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | han_move | 한강 괴물이 난간·다리 위·물속을 오가고 양쪽에서 나오는지, 돌진을 피하면 기절, 거대 병원장의 타워와 땅 오가기 |
   | act3_monsters | 3막 괴물 공격 20가지의 명중과 회피, 덩어리 갈라짐, 벽에서 뛰어내리기, 삐에로 앙코르 |
   | boss_retry | 보스에게 지면 보스 바로 앞에서 다시 시작, 이기면 초기화 |
+  | zone_gaps | 2막과 3막 구역에 괴물이 끼는 막힌 틈이 없는지 |
   | wave_aid | 초보에서 같은 장의 무리에게 질 때마다 괴물 약하게 하기 |
   | act1_clue | 1막 승강장에 마스크 쓴 0번 환자가 보이고 2막에서는 사라짐 |
   | police_drink | 경찰 단계마다 체력 음료가 하나 나옴 |

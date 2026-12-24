@@ -370,6 +370,14 @@ async def t_wave_aid(pg):
     e = [round(v / r['e'][0], 2) for v in r['e']]
     return e == [1, .9, .8, .7, .6, .6, .6, 1] and len(set(r['h'])) == 1, r
 
+@test('zone_gaps')
+async def t_zone_gaps(pg):
+    # 2막과 3막 구역에 괴물이 끼어 못 나오는 막힌 틈이 없다: 0.2 격자로 걸어서 닿지 않는 칸을 센다
+    r = await ev(pg, BIO + """const o={};start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;const Z={2:['bridge',96,5.2],3:['lab',62,4.2],4:['ruin',96,5.6],5:['park',112,5.8],6:['tower',70,6]};
+      for(const ch in Z){g.bioSet(+ch);const [z,zx,zz]=Z[ch],C=g.bioG[z].userData.cols,s=.2,nx=Math.floor(zx/s),nz=Math.floor(2*zz/s),B=new Uint8Array(nx*nz);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=(i+.5)*s,q=-zz+(j+.5)*s;if(C.some(c=>Math.hypot(c.x-x,c.z-q)<c.r+.36)||x<1||x>zx-1||Math.abs(q)>zz-.36)B[i*nz+j]=1}
+        const st=[[Math.floor(3/s),Math.floor(nz/2)]];while(st.length){const [i,j]=st.pop();if(i<0||j<0||i>=nx||j>=nz||B[i*nz+j])continue;B[i*nz+j]=2;st.push([i+1,j],[i-1,j],[i,j+1],[i,j-1])}o[z]=[B.filter(v=>v===0).length,B.filter(v=>v===2).length]}return o""")
+    return len(r) == 5 and all(v[0] <= 3 and v[1] > 5000 for v in r.values()), r
+
 @test('act1_clue')
 async def t_act1_clue(pg):
     # 1막 승강장에 마스크를 쓴 0번 환자가 멀리 서 있고, 2막에서는 사라진다
