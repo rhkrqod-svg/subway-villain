@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="build" content="20261224a">
+<meta charset="utf-8"><meta name="build" content="20261224b">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overscroll-behavior:none}</style>
 <style>html{color-scheme:dark}body{margin:0;background:#050807}[hidden]{display:none!important}</style>
-<script>(function(){var cur="20261224a";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
+<script>(function(){var cur="20261224b";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
 (function(){try{var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h)}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}}catch(e){}})()</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="지하철 히어로">
@@ -1476,7 +1476,7 @@ function enterSeoul(){
   setZone('seoul');carsReset();upPlace(3.4,4.4,PI/2+.3);G.station='서울 밤거리';
   G.hallBoss=null;G.hallT=0;G.phase='seoulWalk';G.bossName='';
   if(G.pcGo){G.midN=G.thN=SMID.length;G.midT=1.2;startMis([mkMis('clear',{text:'무협고수 물리치기'})]);banner('서울 밤거리','무협고수가 다시 기다리고 있습니다 · 이기면 경찰 무한 챌린지',3.4);hud();return}
-  G.midN=0;G.thN=0;G.midT=1.6;startMis([mkMis('clear',{text:'밤거리의 빌런 정리하기'})]);
+  G.midN=0;G.thN=0;G.midT=1;startMis([mkMis('clear',{text:'밤거리의 빌런 정리하기'})]);
   banner('서울 밤거리','드디어 지상입니다. 그런데 거리가 너무 조용합니다',3.6);
   say([[HN,'허허, 오랜만에 맡는 바깥바람이구먼.'],[HN,'…이 시간에 발소리가 들리는군.']]);hud();
 }
@@ -1519,7 +1519,9 @@ function carTick(c,dt){
     else if(k<=.4)carBump(e,c,1)}
 }
 /* 거리의 일반 빌런. 앞뒤에서 나타나고 중간 보스 전에 한 무리씩 온다 */
-function seoulThugs(n,near){for(let i=0;i<n;i++){const sd=P.x<14?1:P.x>ZX-14?-1:i%2?1:-1,e=mkEnemy(i%3===1?'brawler':'zombie',clamp(P.x+sd*(near+rnd(0,5)),1.5,ZX-1.5),rnd(-5.2,5.2));collide(e,.3);e.awake=i<2;e.wakeR=9;dust(e.x,e.z,4)}}
+function seoulThugs(n,near){for(let i=0;i<n;i++){const sd=P.x<14?1:P.x>ZX-14?-1:i%2?1:-1,e=mkEnemy(i%3===1?'brawler':'zombie',clamp(P.x+sd*(near+rnd(0,3)),1.5,ZX-1.5),rnd(-5.2,5.2));collide(e,.3);e.awake=true;dust(e.x,e.z,4)}}
+/* 아직 남은 거리의 적 수. 중간 보스가 살아 있으면 다음이 오지 않게 크게 센다 */
+function seoulLeft(){let n=0;for(const e of enemies)if(e.st!=='dead'&&!e.sheriff)n+=e.mid?9:1;return n}
 function seoulTick(dt){
   if(G.phase==='hallExit'){const a=concourse.userData.exit;a.visible=true;a.children.forEach((m,i)=>m.material.opacity=.25+.55*Math.max(0,sin(G.t*6-i*.8)));if(!P.dead)hallExitTick();return}
   if(G.zone==='stair'){if(!P.dead&&!G.trans&&P.x>ZX-2)fadeTo(enterSeoul);return}
@@ -1528,11 +1530,12 @@ function seoulTick(dt){
   exitL.position.x=LAMPX.reduce((a,b)=>abs(b-P.x)<abs(a-P.x)?b:a);
   if(P.dead)return;
   /* 기존 중간 보스 3명이 차례로 나온 뒤 무협고수가 등장 */
-  if(G.phase==='seoulWalk'&&!enemies.some(e=>e.st!=='dead'&&!e.sheriff)&&(G.midT-=dt)<=0){
-    if(G.midN<SMID.length&&G.thN===G.midN){G.thN++;G.midT=1;startMis([mkMis('clear',{text:'거리의 빌런 무리 정리하기 ('+G.thN+'/3)'})]);seoulThugs((G.mode==='h'?4:3)+(G.midN>1?1:0),7);banner('골목에서 빌런이 몰려옵니다','차는 사람을 보면 멈춥니다. 때려 부수면 폭발해서 주변 빌런이 날아갑니다',2.8);sfx.warn();hud();return}
+  /* 다 잡을 때까지 기다리지 않는다: 무리가 한 명 남으면 중간 보스가, 중간 보스를 잡으면 다음 무리가 바로 온다. 무협고수 전에만 모두 정리 */
+  if(G.phase==='seoulWalk'&&seoulLeft()<=(G.midN<SMID.length?1:0)&&(G.midT-=dt)<=0){
+    if(G.midN<SMID.length&&G.thN===G.midN){G.thN++;G.midT=.3;startMis([mkMis('clear',{text:'거리의 빌런 무리 정리하기 ('+G.thN+'/3)'})]);seoulThugs((G.mode==='h'?4:3)+(G.midN>1?1:0),5);banner('골목에서 빌런이 몰려옵니다','차는 사람을 보면 멈춥니다. 때려 부수면 폭발해서 주변 빌런이 날아갑니다',2.8);sfx.warn();hud();return}
     if(G.midN<SMID.length)startMis([mkMis('clear',{text:'밤거리의 중간 보스 물리치기 ('+G.midN+'/3)'})]);
-    if(G.midN<SMID.length){const L=LOOKS.find(l=>l.mid&&l.atk===SMID[G.midN]);G.midN++;G.midT=1.8;
-      const e=spawnMid(P.x<ZX/2?P.x+9:P.x-9,rnd(-2.5,2.5),L);e.awake=true;dust(e.x,e.z,8);seoulThugs(G.mode==='h'?2:1,10);banner('중간 보스 '+G.midN+'/3 · '+L.name,G.midN<3?'물리치면 다음 상대가 나타납니다':'마지막 중간 보스입니다. 그런데 어디선가 발소리가…',2.8);sfx.warn();hud();return}
+    if(G.midN<SMID.length){const L=LOOKS.find(l=>l.mid&&l.atk===SMID[G.midN]);G.midN++;G.midT=.5;
+      const e=spawnMid(P.x<ZX/2?P.x+7:P.x-7,rnd(-2.5,2.5),L);e.awake=true;dust(e.x,e.z,8);seoulThugs(G.mode==='h'?2:1,7);banner('중간 보스 '+G.midN+'/3 · '+L.name,G.midN<3?'물리치면 다음 상대가 나타납니다':'마지막 중간 보스입니다. 그런데 어디선가 발소리가…',2.8);sfx.warn();hud();return}
     P.hp=Math.min(P.max,P.hp+Math.round(P.max*.3));ftext(P.x,2.4,P.z,'숨 고르기 +30% 체력','sys');
     const look=LOOKS.find(l=>l.bk==='jb'),bx=P.x<ZX-14?P.x+6.5:P.x-6.5,e=mkEnemy('brawler',bx,clamp(P.z,-3,3),look);
     e.awake=false;e.intro=Infinity;e.said=1;e.ubT=5;e.rig.root.visible=false;G.hallBoss=e;G.hallT=0;G.hallN=0;G.phase='seoulIntro';G.bossName=look.name;
