@@ -353,6 +353,20 @@ async def t_han_move(pg):
       g.bioSet(2);skip();live().forEach(kill);run(20);G.phase='x';G.bmin=46;G.bmax=73.6;const h=g.monSpawn('han',58,0,{still:1});h.bip=0;h.said=1;run(5);h.han.in=1;h.han.m='deck';h.x=59;h.z=0;P.x=52;P.z=0;P.hp=P.max=1e6;P.inv=0;g.gWind(h,'grush',.5);for(let i=0;i<200&&h.st!=='stun';i++){if(i>18){P.z=Math.min(4.6,P.z+.16)}run(1)}o.stun=[h.st,P.hp===1e6];return o""")
     return r == {'han': ['deck,dive,leap,rail,rise,under', 2, True], 'chief': ['deck,dive,leap,rail,rise', 1, True], 'stun': ['stun', True]}, r
 
+@test('boss_retry')
+async def t_boss_retry(pg):
+    # 보스에게 지면 그 장 처음이 아니라 보스 바로 앞에서 체력을 채우고 다시 시작한다. 무리에게 졌거나 보스를 이긴 뒤에는 장 처음부터
+    r = await ev(pg, BIO + """const o={};const die=()=>{for(let k=0;k<30&&!P.dead;k++){P.inv=0;P.shield=0;P.hp=1;P.hurtT=0;g.hurtPlayer(G.hallBoss||live()[0],99999)}return P.dead},again=ch=>{start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(ch)};
+      for(const ch of [1,2,3,4,5,6]){again(ch);skip();G.quiet=1;const at=g.BIOW[ch][3].at||0;G.bs=2;G.phase='bioWalk';P.x=Math.max(P.x,at+.5);for(let i=0;i<2400&&G.phase!=='bioBoss';i++)step();const b=G.phase==='bioBoss';for(let i=0;i<30;i++)step();const d=die();again(ch);const near=G.phase==='bioWalk'&&!G.cs&&Math.abs(P.x-(ch===1?6.8:at-5))<.1&&P.hp===P.max;for(let i=0;i<3000&&G.phase!=='bioBoss';i++){step();if(ch>1&&!G.cs&&G.phase==='bioWalk')P.x+=.1}const re=G.phase==='bioBoss';G.hallT=99;for(let i=0;i<20;i++)step();live().forEach(kill);for(let i=0;i<30&&G.phase==='bioBoss';i++)step();const won=G.phase;again(ch);o[ch]=[b,d,near,re,won,G.phase]}
+      return o""")
+    return all(v == [True, True, True, True, 'bioClear', 'bioCine'] for v in r.values()) and len(r) == 6, r
+
+@test('act1_clue')
+async def t_act1_clue(pg):
+    # 1막 승강장에 마스크를 쓴 0번 환자가 멀리 서 있고, 2막에서는 사라진다
+    r = await ev(pg, BIO + """start();G.quiet=0;const o=[];for(let i=0;i<900&&!G.mm;i++){P.hp=P.max;G.pause=false;G.note=0;run(1)}o.push(!!G.mm,G.mm&&Math.abs(G.mm.x-P.x)>4);g.bioSet(1);for(let i=0;i<5;i++)step();o.push(!!G.mm);return o""")
+    return r == [True, True, False], r
+
 @test('act3_monsters')
 async def t_act3_mon(pg):
     # 3막 괴물 공격마다: 가만히 있으면 맞고, 정해진 방법으로 피하면 안 맞는다. 덩어리는 쓰러지면 둘로 갈라지고, 벽 타는 감염자는 매달려 있다 뛰어내린다
