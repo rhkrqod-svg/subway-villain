@@ -337,6 +337,13 @@ async def t_joy(pg):
     ok = (r['R'] and r['rest'] == 0 and r['full'] == 1 and 0.3 < r['part'] < 0.6 and r['flip'] and r['up'] == 0 and r['off'] == 0 and r['offUp'] == [0, 1] and r['cancel'] == 0 and r['diff'] <= 12)
     return ok, r
 
+@test('arrest_hold')
+async def t_arrest(pg):
+    # 체포된 풍선껌녀는 기술에 맞아도 깨어나지 않고 주인공을 때리지 않는다
+    r = await ev(pg, """start();G.wave=4;G.toInf=1;P.lv=20;P.sk={k1:1,k2:1,s3:1};g.recalc();P.hp=P.max=1e6;g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1});let i=0;while(G.phase!=='arrest'&&i++<1500)run(1);
+      const l=g.enemies.find(e=>e.npc&&e.look.bk==='lady');if(!l)return 'none';P.hp=1e6;let woke=0;for(i=0;i<600;i++){P.ki=300;P.x=l.x-1;P.z=l.z;P.ang=Math.PI/2;if(i%40===0)g.pressed[['guardBreak','escape'][i/40%2]]=1;run(1);if(l.st!=='stun')woke++}return [woke,P.hp]""")
+    return r == [0, 1000000], r
+
 async def main():
     html = open(FILE, encoding='utf-8').read()
     async with async_playwright() as p:
