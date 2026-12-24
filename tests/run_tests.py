@@ -81,6 +81,15 @@ async def t_title_pick(pg):
     r = await pg.evaluate("()=>{const g=__g,d=(e)=>{for(const t of['pointerdown','pointerup','click'])e.dispatchEvent(new PointerEvent(t,{bubbles:true}))},q=s=>document.querySelector(s),o=[];d(q('#ov'));o.push(g.G.state);d(q('#who'));o.push(g.G.state);d(q('#chs [data-ch=j]'));o.push(g.G.state,g.G.pick);d(q('#chs [data-ch=d]'));o.push(g.G.pick);d(q('#chs [data-ch=j]'));d(q('#ovb'));o.push(g.G.state,g.PCH);return o}")
     return r == ['title', 'title', 'title', 'j', 'd', 'play', 'j'], r
 
+@test('title_fit')
+async def t_title_fit(pg):
+    # 시작 화면: 로그인, 설치, 처음부터 시작 버튼이 모두 나와도 스크롤 없이 한 화면에 들어온다
+    out = []
+    for w, h in [(640, 300), (740, 320), (844, 390), (915, 412), (800, 500), (1024, 600), (1280, 640), (1920, 1000)]:
+        await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(80)
+        out.append(await pg.evaluate("()=>{const q=i=>document.getElementById(i);for(const i of['klog','nwb','inst'])q(i).hidden=false;q('klt').textContent='카카오 로그인하면 랭킹 등록과 장비 유지가 돼요';const o=q('ov'),b=o.getBoundingClientRect(),R=i=>q(i).getBoundingClientRect(),w=R('who');return o.scrollHeight<=o.clientHeight+1&&b.bottom<=innerHeight+1&&['ovt','ovb','mds','rkb','duelb','nwb','klb','inst','who','rsb'].every(i=>{const r=R(i);return r.width>0&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1})&&['nwb','klb'].every(i=>{const r=R(i);return r.right<=w.left||r.bottom<=w.top})}"))
+    return all(out), out
+
 @test('level_persist')
 async def t_level(pg, reload):
     lv = await ev(pg, "start();g.addXp(700);run(10);return P.lv")

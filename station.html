@@ -196,6 +196,21 @@ kbd{background:var(--panel);border:1px solid #2c3833;border-radius:5px;padding:1
 #chs button:hover{border-color:var(--line7hi)}#chs button.on{background:var(--line7);border-color:var(--line7)}
 #chs button::before,#chs button.on::before{display:none}
 #chs button small,#chs button.on small{display:block;margin-top:.35em;white-space:nowrap;letter-spacing:-.04em;font:500 clamp(10px,1.05cqw,15px)/1.25 var(--body);color:#c9cfc9}#chs button.on small{color:#fff}
+/* 시작 화면은 스크롤 없이 한 화면에: 제목과 간격을 화면 높이에 맞추고, 낮은 화면(휴대폰 가로)은 제목 한 줄, 메뉴 가로 배치 */
+#ov.ttl{--wr:calc(100cqw - var(--x) - var(--l) - var(--g) - clamp(212px,27cqw,460px) - max(4.6cqw,env(safe-area-inset-right,0px)) - 14px)}
+#ovt{font-size:clamp(40px,min(10.4cqw,13.5cqh),176px)}#ov.ttl :is(#mds,#brow button){font-size:clamp(12px,min(1.55cqw,2.5cqh),21px)}#ov.ttl #ovb{font-size:clamp(17px,min(2.35cqw,4cqh),36px)}
+#ov.ttl .tt{overflow:clip}#klb{white-space:nowrap}#ov.ttl #klog{max-width:var(--wr);margin-top:clamp(6px,1.4cqh,16px)}
+@container (max-height:540px) and (min-aspect-ratio:1/1){
+#ov.ttl .tt{padding-top:clamp(6px,3cqh,16px);padding-bottom:clamp(6px,3cqh,16px)}
+#ov.ttl #ovt{max-width:none;white-space:nowrap;font-size:clamp(34px,min(7.6cqw,14cqh),70px)}
+#ov.ttl #ovs{max-width:var(--wr);margin:clamp(3px,1.4cqh,8px) 0 clamp(6px,2.2cqh,12px)}
+#ov.ttl #mds{margin-top:clamp(4px,1.8cqh,10px);align-items:center}#ov.ttl #mds button{min-height:34px;padding:0 .5em}
+#ov.ttl #brow{flex-direction:row;flex-wrap:wrap;column-gap:18px;max-width:var(--wr)}#ov.ttl #brow button{min-height:34px;margin-top:0;padding-top:0;padding-bottom:0}#ov.ttl #brow .st+.st::before{display:none}
+#ov.ttl #klog{flex-wrap:nowrap;gap:10px;margin-top:clamp(3px,1.2cqh,8px)}#ov.ttl #klb{flex:none;min-height:32px;padding:0 .9em}
+#ov.ttl #inst{position:absolute;margin:0;right:max(4.6cqw,env(safe-area-inset-right,0px));top:calc(clamp(8px,3cqh,26px) + 30px);padding:.4em .8em;font-size:12px}
+#ov.ttl #iost{position:absolute;margin:0;right:max(4.6cqw,env(safe-area-inset-right,0px));top:calc(clamp(8px,3cqh,26px) + 28px);max-width:30cqw}
+#ov.ttl #ovt::before{margin-top:0}#ov.ttl #who{bottom:clamp(8px,4cqh,24px)}}
+#rot span{display:block;padding:0 20px;word-break:keep-all}
 /* skill call: beside the action, never over it */
 #spf,#spf.cy,#spf.boom,#spf.mu,#spf.sm{background:radial-gradient(ellipse at 50% 52%,transparent 42%,rgba(255,196,84,.26) 100%)}
 #spf.cy,#spf.mu{background:radial-gradient(ellipse at 50% 52%,transparent 42%,rgba(84,186,255,.26) 100%)}

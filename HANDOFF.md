@@ -244,6 +244,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | bio_hop | 끼어서 못 다가오는 괴물이 옆으로 뛰어넘어 오기, 다리 버스 뒤 틈 막기 |
   | train_dir | 어느 쪽에 서 있든 고른 방향의 열차를 타기 |
   | boss_aid | 초보에서 같은 보스에게 질 때마다 보스 체력 줄이기 |
+  | title_fit | 시작 화면이 휴대폰 가로와 작은 PC 창에서도 스크롤 없이 한 화면에 들어오는지 (로그인·설치·처음부터 버튼이 모두 나온 상태) |
   | bio_boss | 한강 괴물의 촉수, 버스 기사의 급정거와 핸들 |
   | noto_decay | 악명 감소: 초당 1.5, 빌런 처치당 5 |
   | cop_skills | 포위·방패 벽·호각·레이저 빔 발동, 가드 여부, 회피 |
