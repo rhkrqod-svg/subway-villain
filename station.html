@@ -2269,13 +2269,13 @@ function spawnRallyMid(){
 function infQueue(){G.infWait=true}
 function infUp(){G.infLv++;G.wave++;G.station='무한 '+(G.infLv+1)+'단계';try{drawName(G.station)}catch(e){}ftext(P.x,2.8,P.z,'난이도 상승!','crit');setTimeout(()=>{if(G.state!=='play')return;banner('⚠ 난이도 상승! '+(G.infLv+1)+'단계','보스를 쓰러뜨렸어요 · 이제 빌런과 보스가 더 강해지고 더 많이 몰려옵니다',3.4);sfx.warn()},2700)}
 /* ---------- 경찰 포위망: 무협고수를 깬 뒤 서울 밤거리에서 5단계 동안 경찰이 몰려온다 (악명과 무관). 5단계를 버티면 심야버스가 온다(pcEnd) ---------- */
-const PCMAX=5,PCK='danso3d-cop',PCHP=[0,1.25,1.4,1.75,1.2,1.15],PCDM=[0,1.1,1.2,1.3,1.15,1.05],PCE={hp:1.05,dm:1.25,kh:.09,kd:.04},PCHD={hp:.7,dm:.62,kh:.1,kd:.05}; /* PCE 초보, PCHD 고수: 배율과 단계마다 오르는 폭. 5단계를 깨야 다음 이야기로 가므로 고수도 넘을 수 있게 낮춤 */
+const PCMAX=5,PCK='danso3d-cop',PCHP=[0,1.25,1.4,1.75,1.2,1.15],PCDM=[0,1.1,1.2,1.3,1.15,1.05],PCE={hp:1.05,dm:1.25,kh:.09,kd:.04},PCHD={hp:.64,dm:.54,kh:.08,kd:.03}; /* PCE 초보, PCHD 고수: 배율과 단계마다 오르는 폭. 5단계를 깨야 다음 이야기로 가므로 고수도 넘을 수 있게 낮춤 */
 function pcBest(){try{return (JSON.parse(localStorage.getItem(PCK)||'{}')||{})[LK(PCH)]||{w:0,k:0}}catch(e){return {w:0,k:0}}}
 function pcSave(){const c=G.pc;if(!c||!c.w)return;const b=pcBest();if(c.w<b.w||c.w===b.w&&c.k<=b.k)return;c.rec=b.w>0;try{const a=JSON.parse(localStorage.getItem(PCK)||'{}')||{};a[LK(PCH)]={w:c.w,k:c.k};localStorage.setItem(PCK,JSON.stringify(a))}catch(e){}}
 function pcAlive(){return enemies.filter(e=>e.sheriff&&e.st!=='dead').length}
 /* 단계마다 구성을 정해 두어 난이도가 들쭉날쭉하지 않게 한다. 새 경찰은 한 단계에 하나씩: 1 경찰대, 2 기동대, 3 장갑차, 4 특공대장, 5 로봇 */
 const PCL=[,[1,1,1,1.5],[1,2,1,2.5],[1,2,4,1,2.5],[2,1,3,1,3.5],[2,1,3,5,3.5]];
-function pcList(w){return PCL[clamp(w,1,PCMAX)].concat(G.mode==='h'?[[],[1],[1],[2],[1],[2]][clamp(w,1,PCMAX)]:[])}
+function pcList(w){return PCL[clamp(w,1,PCMAX)].concat(G.mode==='h'?[[],[1],[1],[2],[1],[]][clamp(w,1,PCMAX)]:[])}
 /* 한 단계의 경찰을 다 잡아야만 다음 단계로 넘어간다 (제한 시간 없음) */
 function pcNext(){const c=G.pc;c.q=pcList(++c.w);c.sp=0;c.on=true;
   banner('🚨 '+c.w+'/'+PCMAX+'단계','경찰 '+c.q.length+'명 출동 · '+(c.w<PCMAX?'다 잡으면 다음 단계':'마지막 단계입니다'),2.4);sfx.warn();pcSave()}
@@ -3633,7 +3633,7 @@ function busColsOff(){const g=G.busG,c=g&&g.userData.c;if(c&&seoul){const L=seou
 function bioEnter(ch){busColsOff();fadeTo(()=>bioSet(ch))}
 function bioSet(ch){busColsOff();bioClear();G.bio=ch;G.bioGo=ch;G.bs=0;G.pc=null;G.inf=false;G.infWait=false;G.hallBoss=null;G.noto=0;G.tier=0;G.bossName='';G.busV=24;P.vir=0;P.virT=0;
   if(G.sv){G.sv.cp=1;G.sv.bio=ch;locSave()}
-  setZone(BIOZ[ch]);G.bmin=.4;G.bmax=ZX-.4;G.station=BION[ch];P.hp=Math.max(P.hp,Math.round(P.max*(G.mode==='h'?.6:.8)));
+  setZone(BIOZ[ch]);G.dark=0;G.dkOn=0;G.evT=5;G.evW=0;G.brk=0;G.bmin=.4;G.bmax=ZX-.4;G.station=BION[ch];P.hp=Math.max(P.hp,Math.round(P.max*(G.mode==='h'?.6:.8)));
   if(ch===1){upPlace(6.8,.5,PI/2);bioBus()}else if(ch===2){upPlace(8.4,-1,PI/2);bioBridge()}else{upPlace(1.8,0,PI/2);bioLab()}hud()}
 function bioBus(){G.phase='bioCine';const occ=[0,1,2,3,4,6,7,9,10,12],S=occ.map((k,i)=>{const [x,sd]=BSEAT[k];return actor(Object.assign(npcSpec(),{pack:undefined}),x,sd*1.4,PI/2,{sit:1,doze:i%4===1,phone:i%4===2})}),zs=ZSPEC(),man=actor(Object.assign({},zs,{mask:0xe9ecec}),9.7,0,-PI/2,{sit:2,hold:1}),q=G.quiet,t=q?-6.2:0;
   G.seat=S;let done=0;
@@ -3663,12 +3663,20 @@ function bioBoss(k){const H=G.mode==='h',L=MLK(k);G.bossName=L.name;G.bq=[];P.hp
 function bioBridge(){G.phase='bioCine';startMis([]);const q=G.quiet;csPlay(q?2.4:7.5,[[.1,()=>{noise(1.2,.3,400);tone(60,1,'sawtooth',.12,30);banner('한강 다리','버스가 뒤집혔습니다 · 걸어서 건너가야 합니다',3)}],[1.4,()=>q||bioSay(HN,'콜록… 단소는 멀쩡하고. 다리도 멀쩡하고.')],[4.4,()=>{if(q)return;bioSay(HN,'저 건너 불 켜진 병원… 그 기침쟁이가 저리로 갔구먼.')}]],()=>{G.phase='bioWalk';G.bs=-1;G.bmin=.4;G.bmax=ZX-.4;startMis([mkMis('clear',{text:'다리를 건너 병원으로 가기'})]);banner('오른쪽으로 전진','버려진 차 뒤에 숨은 감염자를 조심하세요',2.6)},()=>{const k=Math.min(1,G.cs.t/7);return[13-k*2,2.7-k*.6,-3.4+k,3+k*3,1.2,1]})}
 function bioLab(){G.phase='bioCine';startMis([]);const q=G.quiet;csPlay(q?2.2:8,[[.1,()=>{banner('폐쇄 병동','다리 건너편 감염 병원',3);noise(.8,.12,300)}],[1.2,()=>q||bioSay('병원 안내 방송','환자분들은… 병실로… 돌아가… 콜록.')],[4.4,()=>q||bioSay(HN,'여기가 기침의 시작이었군. 0번 환자를 찾아야겠소.')]],()=>{G.phase='bioWalk';G.bs=-1;G.bmin=.4;G.bmax=ZX-.4;startMis([mkMis('clear',{text:'격리 병동 끝 방까지 가기'})]);banner('복도 끝으로 전진','병실 문 뒤에서 소리가 납니다',2.4)},()=>{const k=Math.min(1,G.cs.t/8);return[22-k*9,2.5,1.4,4+k*2,1.2,0]})}
 /* 매 프레임 */
+/* 무리와 싸우는 중의 장치. 버스: 급정거(괴물은 넘어지고 주인공은 막기나 점프로 버틴다), 병동 두 번째 무리: 정전 */
+function bioEvent(dt){const f=G.phase==='bioFight';
+  if(G.bio===1){if(G.brk>0)G.brk-=dt;if(!f||G.bs<1){G.evT=5;G.evW=0;return}
+    if(G.evW>0){G.evW-=dt;if(G.evW<=0){G.evT=rnd(11,14);G.brk=.9;G.busV=0;G.shake=Math.max(G.shake,.35);noise(.9,.3,1500);tone(1500,.7,'sawtooth',.08,500);let n=0;for(const q of enemies)if(q.st!=='dead'){q.st='down';q.stT=1.9;q.vy=3;q.kx=6;q.atkKind='';if(q.bang)q.bang.visible=false;n++}
+      if(P.onG&&P.guard){ftext(P.x,2.3,P.z,'버텼다!','crit');addKi(10)}else if(P.onG){P.vx=7;P.vy=3.2;ftext(P.x,2.3,P.z,'휘청!','hurt')}else ftext(P.x,2.3,P.z,'뛰어서 버텼다!','sys');if(n)ftext(P.x+1.5,2.8,0,'괴물들이 넘어졌다!','sys')}}
+    else if((G.evT-=dt)<=0&&enemies.some(q=>q.st!=='dead')){G.evW=1.3;banner('⚠ 급정거!','막기(K)로 버티면 괴물만 넘어져요',1.6);tone(880,.6,'square',.08,440)}}
+  else if(G.bio===3){const on=f&&G.bs===1?1:0;if(on&&!G.dkOn){G.dkT=0;banner('정전!','어둠 속에서 빛나는 눈을 보고 피하세요',2.6);tone(120,.8,'sawtooth',.14,40);noise(.3,.2,900);roar();if(!G.quiet)bioSay(HN,'불까지 꺼졌군. 눈이 빛나는 쪽을 조심해야겠소.')}else if(!on&&G.dkOn){sfx.chime();ftext(P.x,2.5,P.z,'전기가 돌아왔다','sys')}G.dkOn=on;
+    const d=G.dark=(G.dark||0)+((on-(G.dark||0))*Math.min(1,dt*(on?5:2.5)));hemi.intensity=.5-.41*d;sun.intensity=.3-.26*d;exitL.intensity=d*(.3+.1*sin(G.t*5));if(d>.01)exitL.position.set(P.x,2.4,0)}}
 function bioTick(dt){if(G.phase==='busStop'){if(G.zone==='seoul')busStopTick(dt);return}
   if(!G.bio||G.zone!==BIOZ[G.bio])return;G.noto=0;G.tier=0;bioFx(dt);const U=bioG[G.zone].userData.U;
   for(const a of bioA){a.animT+=dt;syncRig(a,dt)}
-  if(G.bio===1){const br=enemies.some(e=>e.atkKind==='mbrake'&&e.st==='strike');G.busV+=((br?0:24)-G.busV)*Math.min(1,dt*(br?5:.8));U.out.offset.x+=dt*G.busV*.012;U.fw.scale.setScalar(1+.01*sin(G.t*9)*G.busV/24);U.wheel.rotation.z=sin(G.t*.8)*.4;G.shake=Math.max(G.shake,.008*G.busV/24);if((G.clT=(G.clT||0)-dt)<=0){G.clT=.5;noise(.5,.022,95)}}
+  bioEvent(dt);if(G.bio===1){const br=G.brk>0||enemies.some(e=>e.atkKind==='mbrake'&&e.st==='strike');G.busV+=((br?0:24)-G.busV)*Math.min(1,dt*(br?5:.8));U.out.offset.x+=dt*G.busV*.012;U.fw.scale.setScalar(1+.01*sin(G.t*9)*G.busV/24);U.wheel.rotation.z=sin(G.t*.8)*.4;G.shake=Math.max(G.shake,.008*G.busV/24);if((G.clT=(G.clT||0)-dt)<=0){G.clT=.5;noise(.5,.022,95)}}
   else if(G.bio===2){U.river.offset.x+=dt*.006;U.river.offset.y+=dt*.013;for(const [x,y,z] of U.fire)if(abs(P.x-x)<26&&Math.random()<dt*7){smokeFx(x+rnd(-.3,.3),y,z+rnd(-.3,.3),0xff7a1e,.6);smokeFx(x,y+.5,z,0x33373c,1.5)}}
-  else{/* 끝 방에서 싸울 때는 문틀이 화면을 가리지 않게 숨긴다 */const gv=P.x<44.6;for(const m of U.gate)m.visible=gv;for(let i=0;i<U.lamps.length;i++){const [m,q,p]=U.lamps[i],on=sin(G.t*(3+i)+i*7)>-.93;m.color.setHex(on?0xe9fff0:0x26302a);q.visible=p.visible=on}for(let i=0;i<U.tanks.length;i++){U.tanks[i][1].position.y=1.45+sin(G.t+i)*.08;U.tanks[i][0].opacity=.22+.07*sin(G.t*2+i)}}
+  else{/* 끝 방에서 싸울 때는 문틀이 화면을 가리지 않게 숨긴다 */const gv=P.x<44.6;for(const m of U.gate)m.visible=gv;for(let i=0;i<U.lamps.length;i++){const [m,q,p]=U.lamps[i],on=G.dkOn?sin(G.t*(9+i)+i*5)>.985:sin(G.t*(3+i)+i*7)>-.93;m.color.setHex(on?0xe9fff0:0x26302a);q.visible=p.visible=on}for(let i=0;i<U.tanks.length;i++){U.tanks[i][1].position.y=1.45+sin(G.t+i)*.08;U.tanks[i][0].opacity=.22+.07*sin(G.t*2+i)}}
   /* 화면 바로 앞을 가리는 괴물은 잠깐 숨긴다 */for(const e of enemies)if(e.st!=='dead'&&!e.han&&e.bm!==2){const d=Math.hypot(e.x-cam.position.x,e.z-cam.position.z);e.rig.root.visible=!(d<(e.boss||e.mid?1.7:1.15)&&d<Math.hypot(P.x-cam.position.x,P.z-cam.position.z))}
   if(G.cs){csTick(dt);return}
   if(P.dead)return;virTick(dt);

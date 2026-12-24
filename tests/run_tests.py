@@ -350,6 +350,17 @@ async def t_hero_name(pg):
     return r == ['자르반', '검은 멀쩡하고.', '단소히어로', '단소는 멀쩡하고.'], r
 
 
+@test('bio_events')
+async def t_bio_events(pg):
+    # 버스 급정거: 괴물은 넘어지고, 막고 있으면 버티고, 가만히 있으면 밀린다. 병동 두 번째 무리만 정전되고 끝나면 밝아진다
+    r = await ev(pg, """start();G.wave=5;G.sv={w:5,c:0};const o={};
+      const brake=gd=>{g.bioSet(1);G.cs=null;G.seat=[];G.quiet=1;g.bioWave(1);let n=0;while(!(G.brk>0)&&n++<900){G.pause=false;G.note=0;P.hp=P.max=1e6;P.inv=9;P.hurtT=0;P.vir=0;g.K.guard=gd&&G.evW>0;run(1)}g.K.guard=false;const L=g.enemies.filter(e=>e.st!=='dead');return [G.brk>0,L.length>0&&L.every(e=>e.st==='down'),Math.abs(P.vx)>3]};
+      o.guard=brake(true);o.stand=brake(false);
+      const dark=i=>{g.bioSet(3);G.cs=null;P.x=21;g.bioWave(i);for(let k=0;k<120;k++){G.pause=false;G.note=0;P.hp=P.max=1e6;P.inv=9;run(1)}return +G.dark.toFixed(1)};
+      o.d0=dark(0);o.d1=dark(1);G.phase='bioWalk';G.bs=1;P.x=22;run(240);o.after=+G.dark.toFixed(1);dark(1);g.bioSet(2);o.reset=G.dark;return o""")
+    return r == dict(guard=[True, True, False], stand=[True, True, True], d0=0, d1=1, after=0, reset=0), r
+
+
 @test('bio_boss')
 async def t_bio_boss(pg):
     # 한강 괴물: 빨간 줄 밖은 안전, 쓸기는 점프로 넘기, 난간 앞에서 때릴 수 있음. 버스 기사: 급정거는 막기로 버티면 기사가 휘청, 핸들은 점프
