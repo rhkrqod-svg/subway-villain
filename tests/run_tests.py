@@ -326,6 +326,13 @@ async def t_bio_mon(pg):
     ok = all(v == [True, False] for k, v in r.items() if '_' in k) and r['boom'] == [True, True] and r['boomDead'] == ['dead', 1, 2, True] and r['p2'] == [True, True, 3] and r['p2inv'] and r['vir'] == [True, True, False, True, True, True]
     return ok, r
 
+@test('bio_intro')
+async def t_bio_intro(pg):
+    r = await ev(pg, """start();G.wave=5;G.sv={w:5,c:0};G.bmax=9;g.bioSet(2);const free=G.bmax>50;G.cs=null;G.quiet=0;P.hp=P.max=9000;P.x=52;G.bs=2;G.phase='bioWalk';let n=0;while(!G.bint&&n++<300){G.pause=false;G.note=0;run(1)}
+      const nm=document.getElementById('bnm').textContent,bar=document.getElementById('boss').hidden;g.bossIntroEnd();return [free,nm,bar,G.phase]""")
+    return r == [True, '한강 괴물', True, 'bioBoss'], r
+
+
 @test('bio_boss')
 async def t_bio_boss(pg):
     # 한강 괴물: 빨간 줄 밖은 안전, 쓸기는 점프로 넘기, 난간 앞에서 때릴 수 있음. 버스 기사: 급정거는 막기로 버티면 기사가 휘청, 핸들은 점프
