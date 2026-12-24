@@ -339,7 +339,7 @@ async def t_bio_mon(pg):
       {const e=mk('boom',2.2);e.cd=0;const w=g.monSpawn('walk',33,.5,{still:1});w.hp=w.max=1000;w.cd=99;for(let i=0;i<200&&e.bm!==2;i++)run(1);o.boom=[P.hp<1e6,w.hp<1000]}
       {const e=mk('boom',6);e.hp=1;g.hitEnemy(e,{dmg:99,aoe:1,nb:1},1);const b=e.st,h0=P.hp;G.pause=false;run(20);const early=e.bm;for(let i=0;i<80;i++){G.pause=false;run(1)}o.boomDead=[b,early,e.bm,P.hp>=h0]}
       {const e=mk('zero',5);e.hp=e.max*.4;run(2);const n=live().length;o.p2=[!!e.p2,e.hideT>0,n];const h=e.hp;g.hitEnemy(e,{dmg:50,aoe:1,nb:1},1);o.p2inv=e.hp===h}
-      {mk('walk',9);P.hp=P.max=100;P.hp=3;g.virAdd(100);const a=P.virT>0;let slow=0;for(let i=0;i<420;i++){G.pause=false;live().forEach(e=>{e.x=50;e.cd=99});slow=Math.max(slow,P.slowT||0);run(1)}o.vir=[a,slow>0,P.dead,P.hp>=1,P.virT<=0,P.vir<5]}
+      {mk('walk',9);P.hp=P.max=100;P.hp=3;g.virAdd(100);const a=P.virT>0;let slow=0;for(let i=0;i<420;i++){G.pause=false;live().forEach(e=>{e.x=50;e.cd=99});slow=Math.max(slow,P.slowT||0);run(1)}g.virAdd(50);o.vir=[a,slow>0,P.dead,P.hp>=1,P.virT<=0,P.vir<5]}
       return o""")
     ok = all(v == [True, False] for k, v in r.items() if '_' in k) and r['boom'] == [True, True] and r['boomDead'] == ['dead', 1, 2, True] and r['p2'] == [True, True, 3] and r['p2inv'] and r['vir'] == [True, True, False, True, True, True]
     return ok, r
