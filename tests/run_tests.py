@@ -361,6 +361,15 @@ async def t_boss_retry(pg):
       return o""")
     return all(v == [True, True, True, True, 'bioClear', 'bioCine'] for v in r.values()) and len(r) == 6, r
 
+@test('wave_aid')
+async def t_wave_aid(pg):
+    # 초보: 2막과 3막에서 같은 장의 무리에게 질 때마다 보통 괴물 체력이 10%씩(최대 40%) 줄고, 보스를 이기면 처음으로 돌아간다. 고수는 그대로다
+    r = await ev(pg, BIO + """const o={};for(const m of['e','h']){o[m]=[];const go=()=>{G.mode=m;start();G.mode=m;G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(5);G.cs=null;G.quiet=1;G.phase='bioFight';const e=g.monSpawn('zebra',20,0,{still:1});o[m].push(e.max);return e};
+      for(let i=0;i<6;i++){const e=go();for(let k=0;k<30&&!P.dead;k++){P.inv=0;P.shield=0;P.hp=1;P.hurtT=0;g.hurtPlayer(e,99999)}}
+      go();g.bioWave(3);G.phase='bioBoss';G.hallBoss=live().find(e=>e.boss)||G.hallBoss;live().forEach(kill);for(let i=0;i<40&&G.phase==='bioBoss';i++)step();go()}return o""")
+    e = [round(v / r['e'][0], 2) for v in r['e']]
+    return e == [1, .9, .8, .7, .6, .6, .6, 1] and len(set(r['h'])) == 1, r
+
 @test('act1_clue')
 async def t_act1_clue(pg):
     # 1막 승강장에 마스크를 쓴 0번 환자가 멀리 서 있고, 2막에서는 사라진다
