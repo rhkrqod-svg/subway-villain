@@ -377,6 +377,13 @@ async def t_boss_poise(pg):
     ok = lambda L: all(v[1] == 'windmclaw' and v[2] == 'walk' and not v[3] for v in L) and all(x[0] > y[0] for x, y in zip(L, L[1:]))
     return ok(r['e']) and ok(r['h']) and all(a[0] > b[0] for a, b in zip(r['e'], r['h'])), r
 
+@test('boss_level')
+async def t_boss_level(pg):
+    # 2막과 3막 보스 이름 옆 숫자는 버스 기사 Lv.4부터 병원장 Lv.9까지 장마다 하나씩 오른다
+    r = await ev(pg, BIO + """const o=[];for(const [k,c] of[['driver',1],['han',2],['zero',3],['amb',4],['clown',5],['chief',6]]){start();G.wave=5;G.bn=3;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(c);G.cs=null;G.quiet=1;const e=g.monSpawn(k,10,0,{still:1});g.enemies.splice(0,g.enemies.length,e);G.boss=e;for(let i=0;i<6;i++){G.pause=false;run(1)}o.push(document.getElementById('bn').textContent)}return o""")
+    return [x.split('Lv.')[-1] for x in r] == list('456789'), r
+
+
 @test('first_train')
 async def t_first_train(pg):
     # 첫차 결말: 앉은 사람은 모두 좌석 위에 있고(문 앞 허공이 아니다), 할머니도 끝까지 좌석에 앉으며, 끝나면 창밖 색이 되돌아온다
