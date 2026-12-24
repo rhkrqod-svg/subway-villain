@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="build" content="20261224b">
+<meta charset="utf-8"><meta name="build" content="20261224c">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overscroll-behavior:none}</style>
 <style>html{color-scheme:dark}body{margin:0;background:#050807}[hidden]{display:none!important}</style>
-<script>(function(){var cur="20261224b";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
+<script>(function(){var cur="20261224c";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
 (function(){try{var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h)}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}}catch(e){}})()</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="지하철 히어로">
@@ -994,8 +994,8 @@ function mkEnemy(kind,x,z,look){
   }
   if(e.mid&&HD&&(G.zone==='train'||G.wave>1))e.dm=Math.min(e.dm,3.1+.2*Math.min(4,G.wave-1));
   if(e.boss&&!L.sheriff&&!DU.on){e.hp=e.max=Math.round(e.max*1.2);e.dm*=1.1}
-  if(L.bk==='mask'&&e.boss&&!DU.on){e.hp=e.max=Math.round(e.max*1.5);e.dm*=1.12;e.spd=5.6;e.tpT=4;e.subN=5;e.subHits=0}
-  if(L.bk==='jb'&&!DU.on){e.hp=e.max=Math.round(e.max*3.6);e.dm*=1.56;e.spd=4.2}
+  if(L.bk==='mask'&&e.boss&&!DU.on){e.hp=e.max=Math.round(e.max*1.5);e.dm*=HD?.45:1.12;e.spd=5.6;e.tpT=4;e.subN=5;e.subHits=0}
+  if(L.bk==='jb'&&!DU.on){e.hp=e.max=Math.round(e.max*3.6);e.dm*=HD?.7:1.56;e.spd=4.2}
   if(!e.boss&&!L.sheriff&&!G.inf&&!DU.on&&kind!=='npc'){const x=Math.max(0,wv-2);e.hp=e.max=Math.round(e.max*(1+.07*x+.002*x*x));e.dm*=1+.045*x+.001*x*x}
   if(G.inf&&!L.sheriff&&!DU.on){const k=1+.12*Math.floor((G.infT||0)/60);e.hp=e.max=Math.round(e.max*k);e.dm*=k}
   if(!DU.on&&kind!=='npc')e.hp=e.max=Math.round(e.max*(L.sheriff?EHPC:EHP));
@@ -1906,7 +1906,7 @@ function maskTick(e,dt,dist,want){const mc=e.rig.root.userData.mace,spin=e.st===
   return false}
 function maskSub(e,A){if(A.kiSkill||A.kick||G.mu||e.st==='dead'||e.st==='guard'||e.hp<=e.max*.08||G.t<(e.subCd||0))return false;
   e.subHits=(e.subHits|0)+1;if(e.subHits<(e.subN||5))return false;
-  e.subHits=0;e.subN=4+Math.floor(Math.random()*3);e.subCd=G.t+3;ftext(e.x,2.6,e.z,'볏짚인형?!','crit');tone(300,.15,'triangle',.1,160);
+  e.subHits=0;e.subN=4+Math.floor(Math.random()*3);e.subCd=G.t+6;ftext(e.x,2.6,e.z,'볏짚인형?!','crit');tone(300,.15,'triangle',.1,160);
   maskTele(e,'far');e.hideT=.75;strawDoll(e.x,e.z,e.ang);return true}
 function airportDollarVolleyOld(e){
   const mat=GC.airportDollar||(GC.airportDollar=new T.MeshBasicMaterial({side:T.DoubleSide,map:ctex(96,44,(ctx,w,h)=>{
