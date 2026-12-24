@@ -218,6 +218,15 @@ async def t_seoul(pg, reload):
     z = await ev(pg2, "G.pick='d';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));return G.zone")
     return r == ['hallExit', 'stair', 'seoul', 'seoulWalk', 'drunk,rider,guitar', 'jb', 'seoulBoss', True] and z == 'seoul', [r, z]
 
+@test('jb_rematch')
+async def t_jb_rematch(pg):
+    # 무협고수에게 지면 다시 도전할 때 중간 보스 없이 바로 재대결하고, 이기면(경찰 포위망이 시작되면) 표시가 지워진다
+    r = await ev(pg, """const o=[],live=()=>g.enemies.filter(e=>e.st!=='dead'),seoul=()=>{G.wave=5;G.bn=3;G.hallCleared=true;G.sv={w:5,c:0};g.enterSeoul();G.pause=false;G.note=0},until=f=>{let i=0;for(;i<900&&!f();i++){P.hp=P.max;run(1)}return i<900};
+      start();seoul();o.push(G.midN);G.midN=G.thN=3;G.midT=0;g.enemies.forEach(e=>{e.hp=0;e.st='dead'});o.push(until(()=>G.phase==='seoulBoss'));P.shield=0;P.inv=0;P.hp=1;P.guard=false;g.hurtPlayer(live().find(e=>e.boss),9999);o.push(P.dead);
+      start();seoul();o.push(G.midN);o.push(until(()=>G.phase==='seoulBoss'));o.push(live().length);g.pcStart(1);start();seoul();o.push(G.midN);return o""")
+    return r == [0, True, True, 3, True, 1, 0], r
+
+
 @test('seoul_road')
 async def t_road(pg):
     # 차도 진입, 사람 앞에서 멈춤, 바로 앞에 뛰어들면 충돌, 점프 회피, 때려 부수기와 폭발, 새 차
