@@ -418,6 +418,12 @@ async def t_claw_notice(pg):
     r = await ev(pg, BIO + """const o={};for(const [k,c] of[['driver',1],['zero',3],['amb',4],['clown',5]]){start();G.mode='h';G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(c);G.cs=null;G.quiet=1;g.enemies.length=0;const e=g.monSpawn(k,9.2,0,{still:1});e.hp=e.max=1e7;e.y=0;let last='',w=[],t=0;for(let i=0;i<3600;i++){P.hp=P.max=1e7;P.dead=false;P.x=8;P.z=0;P.y=0;P.vx=P.vz=0;P.inv=9;P.vir=0;P.virT=0;P.stunT=0;G.pause=false;G.note=0;if(G.bint)g.bossIntroEnd();if(Math.abs(e.x-9.2)>1.5||Math.abs(e.z)>1){e.x=9.2;e.z=0}run(1);const s=e.st==='wind'&&e.atkKind==='mclaw'?'w':e.st;if(s==='w'&&last!=='w')t=e.stT;if(last==='w'&&s!=='w')w.push(t);last=s}o[k]=[w.length,Math.min(...w),Math.max(...w)]}return o""")
     return len(r) == 4 and all(v[0] >= 4 and v[1] >= .27 and v[2] >= .36 for v in r.values()), r
 
+@test('giant_full')
+async def t_giant_full(pg):
+    # 큰 보스를 두 난이도로 90초씩 끝까지 돌린다: 오류 없이 모든 행동(매달리기, 뛰어내리기, 돌아가기)을 하고 몸 부품이 그대로다
+    r = await ev(pg, BIO + """const o={};for(const [k,c] of[['han',2],['chief',6]])for(const m of['e','h']){start();G.mode=m;G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(c);G.cs=null;G.quiet=1;g.enemies.length=0;const e=g.monSpawn(k,55,0);e.hp=e.max=1e7;const seen={},kind=()=>Object.entries(e.han).filter(([n,v])=>Array.isArray(v)||(v&&v.isObject3D)).map(([n])=>n).sort().join();let k0='',err='';try{for(let i=0;i<5400;i++){P.hp=P.max=1e7;P.dead=false;P.vir=0;P.virT=0;P.stunT=0;G.pause=false;G.note=0;if(G.bint)g.bossIntroEnd();P.x=52;P.z=0;for(const q of g.enemies)if(q!==e)q.hp=0;run(1);if(i===60)k0=kind();if(e.han)seen[e.han.m]=1}}catch(x){err=String(x)}o[k+m]=[err,kind()===k0&&k0.length>0,Object.keys(seen).length,k0]}return o""")
+    return len(r) == 4 and all(v[0] == '' and v[1] and v[2] >= 4 for v in r.values()), r
+
 @test('corner_free')
 async def t_corner_free(pg):
     # 벽에 붙은 차나 버스 뒤 구석에 밀려 들어간 괴물은 도로 쪽으로 빠져나온다(전에는 끼어서 서로 못 때렸다)

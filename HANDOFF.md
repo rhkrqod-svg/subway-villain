@@ -269,6 +269,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | boss_retry | 보스에게 지면 보스 바로 앞에서 다시 시작, 이기면 초기화 |
   | claw_notice | 고수에서도 보스 할퀴기 예고가 0.4초 이상인지 |
   | jump_cancel | 연타 중에 누른 점프가 때린 직후 나가는지 |
+  | giant_full | 한강 괴물과 병원장을 두 난이도로 90초씩 돌려 오류 없이 모든 행동을 하는지 |
   | corner_free | 벽에 붙은 차나 버스 뒤 구석에 낀 괴물이 도로 쪽으로 빠져나오는지 |
   | boss_level | 2막과 3막 보스 이름 옆 숫자가 Lv.4부터 Lv.9까지 장마다 오르는지 |
   | boss_poise | 사람형 보스가 연타에 묶이지 않고 버티며 반격하는지, 뒤의 보스일수록 빨리 버티는지 |
