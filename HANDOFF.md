@@ -22,6 +22,10 @@
   - **젖은 바닥**: `wet(o,k)`은 k마다 셰이더를 따로 만든다(`customProgramCacheKey`가 없으면 처음 만든 값이 모든 바닥에 쓰인다). 야외는 번지는 비침, 웅덩이만 또렷함. 폰은 번짐을 절반만 계산
   - **타격 고리와 칼바람**: `ringTex`, `slTex`. 무기 자국은 `trailTick`이 곡선으로 잇는다
   - **버스 창밖**: `farTex`(천천히)와 `nearTex`(빠르게) 두 겹. `U.out`에 [그림, 빠르기]
+  - **공격 예고**: `warnDisc`, `warnLine`, `ubRing`은 `teleTex`(안쪽 차오름)와 `edgeTex`(테두리 눈금)를 쓴다. 판정 크기는 반지름 그대로라 그림만 바꿔도 된다. 퍼지는 고리(`ringWave`, 비명)는 `waveDress`가 막과 결을 씌운다. 자동 플레이 봇이 `TorusGeometry`로 고리를 알아보므로 그 도형은 남겨 둔다
+  - **스킬 충격파와 분신**: `gndTex`(바닥 결), `cutTex`(칼빛), `pillarFx`(빛기둥). 분신은 윤곽만 빛나는 셰이더(`ghostFx`)
+  - **무적 시간**: 주인공이 깜빡이며 사라지지 않고 몸이 옅게 빛난다(`P.invA`). 시험 환경(`kitOff()`)에서는 예전처럼 깜빡인다
+  - **큰 모니터**: 폭 1500, 1800, 2400부터 정보 표시와 대사를 비례해 키운다(CSS `zoom`)
   - **타격·연기 효과**: 연기·불·물보라는 모두 `smokeFx`(주황이면 불꽃), 먼지 `dust`, 괴물 피 `gore`와 바닥 핏자국 `splat`(28개까지 돌려 씀), 위험 표시 무늬 `teleTex`. 카메라 앞을 막는 승객은 `bigGhost`가 숨긴다.
   - **관성** (`inertia`): 출발·멈춤·회전·넉백 때 몸통과 팔이 늦게 따라옴. 걷기·뛰기·전력 질주는 발 순서를 맞춰 섞음(`LOCO`, `clipSmooth`).
   - 다시 만들기: `tools/blender/`의 `build_station_kit.py`(승강장), `build_zone_kits.py`(대합실·계단·거리·열차 안), `build_char_kit.py`(옛 캐릭터), `build_people.py`(새 사람 몸과 옷), `build_motion.py`(동작), `build_car_kit.py`(자동차 `car-kit.glb`, 끝에 `van`을 붙이면 구급차 `van-kit.glb`), `make_floor.py`(바닥 질감). 최종본은 샘플 320 이상. 파일을 바꾸면 코드의 `?v=` 숫자를 올릴 것.
