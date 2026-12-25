@@ -15,9 +15,10 @@
   - 새 몸을 못 불러오면 아래의 옛 몸으로 진행됨. 옛 캐릭터는 뼈대·동작·색은 `makeRig` 그대로이고, `gK('이름', 기본도형)`으로 부른 부위의 모양만 `char-kit.glb`에서 가져옴. 좌우가 다른 부위는 `mir`로 뒤집음.
   - **2막·3막 맵** (`bioKit`, `bakeList`): 게임 코드로 만든 도형을 블렌더에서 재질·빛·그늘과 함께 구운 `models/bio-<맵>.glb`로 바꿔 그림. 충돌과 규칙은 원래 코드 그대로. 맵 코드(`buildRuin` 등)를 고치면 다시 구워야 함: `node tools/blender/export_bio.js <playwright-core> <게임 주소> <폴더>` → `blender -b --factory-startup -P tools/blender/build_bio_kits.py -- <폴더> 192 <맵>` → glb는 `models/`로, `-floor.png`는 webp로 바꿔 `models/`로. 블렌더에서만 더하는 디테일은 `bio_detail.py`. `?nobake=1`이면 굽기 전 모습.
   - **화면 효과** (`fxRender`): 좋은 기기(`FX.q` 2)는 구석 그늘·바닥 안개(`MIST`)·또렷함까지, 휴대폰(1)은 빛 번짐과 색만. 떠다니는 먼지 `MOTE`, 캐릭터 가장자리 빛 `RIMZ`, 물웅덩이 `RF.p`.
+  - **밤하늘**: `SKYC`에 맵마다 색과 구름 양, `skyTick`이 카메라를 따라다니는 둥근 하늘을 그린다. 먼 산과 타워 그림은 `hillPaint`, `towerPaint`.
   - **타격·연기 효과**: 연기·불·물보라는 모두 `smokeFx`(주황이면 불꽃), 먼지 `dust`, 괴물 피 `gore`와 바닥 핏자국 `splat`(28개까지 돌려 씀), 위험 표시 무늬 `teleTex`. 카메라 앞을 막는 승객은 `bigGhost`가 숨긴다.
   - **관성** (`inertia`): 출발·멈춤·회전·넉백 때 몸통과 팔이 늦게 따라옴. 걷기·뛰기·전력 질주는 발 순서를 맞춰 섞음(`LOCO`, `clipSmooth`).
-  - 다시 만들기: `tools/blender/`의 `build_station_kit.py`(승강장), `build_zone_kits.py`(대합실·계단·거리·열차 안), `build_char_kit.py`(옛 캐릭터), `build_people.py`(새 사람 몸과 옷), `build_motion.py`(동작), `make_floor.py`(바닥 질감). 최종본은 샘플 320 이상. 파일을 바꾸면 코드의 `?v=` 숫자를 올릴 것.
+  - 다시 만들기: `tools/blender/`의 `build_station_kit.py`(승강장), `build_zone_kits.py`(대합실·계단·거리·열차 안), `build_char_kit.py`(옛 캐릭터), `build_people.py`(새 사람 몸과 옷), `build_motion.py`(동작), `build_car_kit.py`(자동차 `car-kit.glb`, 끝에 `van`을 붙이면 구급차 `van-kit.glb`), `make_floor.py`(바닥 질감). 최종본은 샘플 320 이상. 파일을 바꾸면 코드의 `?v=` 숫자를 올릴 것.
   - 사람 자료 출처: Blender Human Base Meshes(CC0), Quaternius Universal Animation Library 1·2(CC0). 원본은 저장소에 넣지 않음.
 - **화면 마감** (`fxRender`, `wet`): 바닥 반사, 빛 번짐, 명암과 색 보정. 품질 `FX.q`는 2(전부) → 1(반사 끔) → 0(전부 끔). 터치 기기는 1에서 시작하고, 느리면 저절로 한 단계씩 내려감. 구역별 값은 `FX.look`.
 - **디자인 기준 (2026-12-22 새로 정함)**: 서울 7호선 노선도. 짙은 녹흑색 바탕(`--bg`)에 7호선 올리브(`--line7`, 밝은 글씨용 `--line7hi`) 하나만 포인트, 경고·게임 오버만 주황빨강(`--red`). 각진 판과 왼쪽·위쪽 굵은 올리브 선. 글꼴은 시작 제목 Gasoek One(`--big`), 창 제목 Black Han Sans(`--ttl`), 나머지 IBM Plex Sans KR. 스타일은 `/* look: Seoul line 7 */` 묶음에 모여 있음. 버튼과 알림에 이모지를 쓰지 않음(`noEmo`가 알림에서 지움).
