@@ -17,6 +17,11 @@
   - **화면 효과** (`fxRender`): 좋은 기기(`FX.q` 2)는 구석 그늘·바닥 안개(`MIST`)·또렷함까지, 휴대폰(1)은 빛 번짐과 색만. 떠다니는 먼지 `MOTE`, 캐릭터 가장자리 빛 `RIMZ`, 물웅덩이 `RF.p`.
   - **밤하늘**: `SKYC`에 맵마다 색과 구름 양, `skyTick`이 카메라를 따라다니는 둥근 하늘을 그린다. 먼 산과 타워 그림은 `hillPaint`, `towerPaint`.
   - **먼 도시와 병원**: `cityRing`이 도시 야경을 원통으로 둘러 카메라를 따라다니게 한다(다리, 공원, 전망대. `dry`면 물빛 없음). 병원 앞면은 `hospPaint`. 승강장 끝 벽 포스터는 `postA`, `postB`, `lineTex`, 열차 안 광고는 `CADS`에 글을 더하면 된다.
+  - **심야버스**: `busShell(dim)`(1 다리, 2 무너진 거리)에 `busSkin`이 겉칠(`busPaint` 한 장에 옆면 둘, 앞, 뒤, 지붕)을 입힌다. 버스 자리나 자세를 바꾸면 그 맵을 다시 구워야 한다
+  - **서울 밤거리 창문**: `litWin`이 구운 그림의 밝은 창에만 커튼, 블라인드, 사람 그림자를 그린다. 창 자리는 `BWIN`(build_zone_kits.py의 창 치수와 같아야 함). 편의점 안은 `storePaint`
+  - **젖은 바닥**: `wet(o,k)`은 k마다 셰이더를 따로 만든다(`customProgramCacheKey`가 없으면 처음 만든 값이 모든 바닥에 쓰인다). 야외는 번지는 비침, 웅덩이만 또렷함. 폰은 번짐을 절반만 계산
+  - **타격 고리와 칼바람**: `ringTex`, `slTex`. 무기 자국은 `trailTick`이 곡선으로 잇는다
+  - **버스 창밖**: `farTex`(천천히)와 `nearTex`(빠르게) 두 겹. `U.out`에 [그림, 빠르기]
   - **타격·연기 효과**: 연기·불·물보라는 모두 `smokeFx`(주황이면 불꽃), 먼지 `dust`, 괴물 피 `gore`와 바닥 핏자국 `splat`(28개까지 돌려 씀), 위험 표시 무늬 `teleTex`. 카메라 앞을 막는 승객은 `bigGhost`가 숨긴다.
   - **관성** (`inertia`): 출발·멈춤·회전·넉백 때 몸통과 팔이 늦게 따라옴. 걷기·뛰기·전력 질주는 발 순서를 맞춰 섞음(`LOCO`, `clipSmooth`).
   - 다시 만들기: `tools/blender/`의 `build_station_kit.py`(승강장), `build_zone_kits.py`(대합실·계단·거리·열차 안), `build_char_kit.py`(옛 캐릭터), `build_people.py`(새 사람 몸과 옷), `build_motion.py`(동작), `build_car_kit.py`(자동차 `car-kit.glb`, 끝에 `van`을 붙이면 구급차 `van-kit.glb`), `make_floor.py`(바닥 질감). 최종본은 샘플 320 이상. 파일을 바꾸면 코드의 `?v=` 숫자를 올릴 것.
