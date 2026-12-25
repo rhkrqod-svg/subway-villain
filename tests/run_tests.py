@@ -406,6 +406,18 @@ async def t_zone_gaps(pg):
         const st=[[Math.floor(3/s),Math.floor(nz/2)]];while(st.length){const [i,j]=st.pop();if(i<0||j<0||i>=nx||j>=nz||B[i*nz+j])continue;B[i*nz+j]=2;st.push([i+1,j],[i-1,j],[i,j+1],[i,j-1])}o[z]=[B.filter(v=>v===0).length,B.filter(v=>v===2).length]}return o""")
     return len(r) == 5 and all(v[0] <= 3 and v[1] > 5000 for v in r.values()), r
 
+@test('jump_cancel')
+async def t_jump_cancel(pg):
+    # 연타하다 누른 점프는 버려지지 않는다: 때린 직후 0.35초 안에 뛰고, 때리기 전에 눌러도 한 대는 나간다. 한 번 누르면 한 번만 뛴다
+    r = await ev(pg, BIO + """const o=[];for(const h of['d','j'])for(const w of[1,4,9]){start();g.setHero&&g.setHero(h);G.quiet=1;g.enemies.length=0;P.x=20;P.z=0;P.y=0;P.onG=true;P.atk=0;P.hurtT=0;const pr=g.pressed;pr.atk=true;run(1);pr.atk=false;for(let i=0;i<w;i++)run(1);const a=P.atk;pr.jump=true;run(1);pr.jump=false;let t=-1,hit=false,n=0,up=!P.onG;if(up){t=0;n=1}hit=hit||P.atkHit;for(let i=1;i<90;i++){run(1);if(!P.onG&&!up){up=true;n++;if(t<0)t=i;hit=hit||P.atkHit}if(P.onG)up=false}o.push([a>0,t,hit,n])}return o""")
+    return len(r) == 6 and all(v[0] and 0 <= v[1] <= 21 and v[2] and v[3] == 1 for v in r), r
+
+@test('claw_notice')
+async def t_claw_notice(pg):
+    # 보스 할퀴기는 고수에서도 보고 막을 시간이 있다: 첫 예고 0.4초 이상, 이어지는 할퀴기 사이도 0.3초 이상
+    r = await ev(pg, BIO + """const o={};for(const [k,c] of[['driver',1],['zero',3],['amb',4],['clown',5]]){start();G.mode='h';G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(c);G.cs=null;G.quiet=1;g.enemies.length=0;const e=g.monSpawn(k,9.2,0,{still:1});e.hp=e.max=1e7;e.y=0;let last='',w=[],t=0;for(let i=0;i<3600;i++){P.hp=P.max=1e7;P.dead=false;P.x=8;P.z=0;P.y=0;P.vx=P.vz=0;P.inv=9;P.vir=0;P.virT=0;P.stunT=0;G.pause=false;G.note=0;if(G.bint)g.bossIntroEnd();if(Math.abs(e.x-9.2)>1.5||Math.abs(e.z)>1){e.x=9.2;e.z=0}run(1);const s=e.st==='wind'&&e.atkKind==='mclaw'?'w':e.st;if(s==='w'&&last!=='w')t=e.stT;if(last==='w'&&s!=='w')w.push(t);last=s}o[k]=[w.length,Math.min(...w),Math.max(...w)]}return o""")
+    return len(r) == 4 and all(v[0] >= 4 and v[1] >= .27 and v[2] >= .36 for v in r.values()), r
+
 @test('corner_free')
 async def t_corner_free(pg):
     # 벽에 붙은 차나 버스 뒤 구석에 밀려 들어간 괴물은 도로 쪽으로 빠져나온다(전에는 끼어서 서로 못 때렸다)
