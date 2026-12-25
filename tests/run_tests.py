@@ -81,6 +81,15 @@ async def t_title_pick(pg):
     r = await pg.evaluate("()=>{const g=__g,d=(e)=>{for(const t of['pointerdown','pointerup','click'])e.dispatchEvent(new PointerEvent(t,{bubbles:true}))},q=s=>document.querySelector(s),o=[];d(q('#ov'));o.push(g.G.state);d(q('#who'));o.push(g.G.state);d(q('#chs [data-ch=j]'));o.push(g.G.state,g.G.pick);d(q('#chs [data-ch=d]'));o.push(g.G.pick);d(q('#chs [data-ch=j]'));d(q('#ovb'));o.push(g.G.state,g.PCH);return o}")
     return r == ['title', 'title', 'title', 'j', 'd', 'play', 'j'], r
 
+@test('title_fit')
+async def t_title_fit(pg):
+    # 시작 화면: 로그인, 설치, 처음부터 시작 버튼이 모두 나와도 스크롤 없이 한 화면에 들어온다
+    out = []
+    for w, h in [(640, 300), (740, 320), (844, 390), (915, 412), (800, 500), (1024, 600), (1280, 640), (1920, 1000)]:
+        await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(80)
+        out.append(await pg.evaluate("()=>{const q=i=>document.getElementById(i);for(const i of['klog','nwb','inst'])q(i).hidden=false;q('klt').textContent='카카오 로그인하면 랭킹 등록과 장비 유지가 돼요';const o=q('ov'),b=o.getBoundingClientRect(),R=i=>q(i).getBoundingClientRect(),w=R('who');return o.scrollHeight<=o.clientHeight+1&&b.bottom<=innerHeight+1&&['ovt','ovb','mds','rkb','duelb','nwb','klb','inst','who','rsb'].every(i=>{const r=R(i);return r.width>0&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1})&&['nwb','klb'].every(i=>{const r=R(i);return r.right<=w.left||r.bottom<=w.top})}"))
+    return all(out), out
+
 @test('level_persist')
 async def t_level(pg, reload):
     lv = await ev(pg, "start();g.addXp(700);run(10);return P.lv")
@@ -208,15 +217,24 @@ async def t_police_bench_civ(pg):
     return ok, r
 @test('seoul_night')
 async def t_seoul(pg, reload):
-    # 공항도둑 격파 -> 1번 출구 계단 -> 서울 밤거리 -> 중간 보스 3명 -> 무협고수 -> 무한 모드, 저장은 서울부터
+    # 공항도둑 격파 -> 1번 출구 계단 -> 서울 밤거리 -> 중간 보스 3명 -> 무협고수 -> 피해자인 척하는 장면 -> 경찰 포위망, 저장은 서울부터
     r = await ev(pg, """start();const wait=ms=>new Promise(r=>setTimeout(r,ms)),o=[],kill=()=>g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1}),live=()=>g.enemies.filter(e=>e.st!=='dead');
       G.wave=5;G.bn=3;G.sv={route:2,w:5,bn:3,mx:5,rd:1};g.enterConcourse(false);kill();P.x=22;P.hp=P.max=9999;run(90);kill();run(30);o.push(G.phase);
       P.x=58;P.z=-.6;run(2);await wait(600);o.push(G.zone);P.x=23;run(2);await wait(600);o.push(G.zone,G.phase);
       const mids=[];for(let n=0;n<3;n++){let th=0;for(let i=0;i<900&&!live().some(e=>e.mid);i++){run(1);const L=live();if(L.length&&!L.some(e=>e.mid)){th=Math.max(th,L.length);kill()}}if(th<3)o.push('no thugs');mids.push(live().find(e=>e.mid).look.atk);kill();run(10)}o.push(mids.join());
-      for(let i=0;i<900&&G.phase!=='seoulBoss';i++)run(1);const b=live().find(e=>e.boss);o.push(b&&b.look.bk,G.phase);kill();run(260);o.push(G.inf&&!!G.pc);return o""")
+      for(let i=0;i<900&&G.phase!=='seoulBoss';i++)run(1);const b=live().find(e=>e.boss);o.push(b&&b.look.bk,G.phase);kill();run(260);o.push(G.phase);run(900);o.push(G.inf&&!!G.pc);return o""")
     pg2 = await reload()
     z = await ev(pg2, "G.pick='d';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));return G.zone")
-    return r == ['hallExit', 'stair', 'seoul', 'seoulWalk', 'drunk,rider,guitar', 'jb', 'seoulBoss', True] and z == 'seoul', [r, z]
+    return r == ['hallExit', 'stair', 'seoul', 'seoulWalk', 'drunk,rider,guitar', 'jb', 'seoulBoss', 'seoulNews', True] and z == 'seoul', [r, z]
+
+@test('jb_rematch')
+async def t_jb_rematch(pg):
+    # 무협고수에게 지면 다시 도전할 때 중간 보스 없이 바로 재대결하고, 이기면(경찰 포위망이 시작되면) 표시가 지워진다
+    r = await ev(pg, """const o=[],live=()=>g.enemies.filter(e=>e.st!=='dead'),seoul=()=>{G.wave=5;G.bn=3;G.hallCleared=true;G.sv={w:5,c:0};g.enterSeoul();G.pause=false;G.note=0},until=f=>{let i=0;for(;i<900&&!f();i++){P.hp=P.max;run(1)}return i<900};
+      start();seoul();o.push(G.midN);G.midN=G.thN=3;G.midT=0;g.enemies.forEach(e=>{e.hp=0;e.st='dead'});o.push(until(()=>G.phase==='seoulBoss'));P.shield=0;P.inv=0;P.hp=1;P.guard=false;g.hurtPlayer(live().find(e=>e.boss),9999);o.push(P.dead);
+      start();seoul();o.push(G.midN);o.push(until(()=>G.phase==='seoulBoss'));o.push(live().length);g.pcStart(1);start();seoul();o.push(G.midN);return o""")
+    return r == [0, True, True, 3, True, 1, 0], r
+
 
 @test('seoul_road')
 async def t_road(pg):
@@ -296,17 +314,17 @@ BIO = """start();P.hp=P.max=1e7;G.wave=5;G.sv={route:2,w:5,bn:3,mx:5,rd:1,hall:1
 
 @test('bio_story')
 async def t_bio_story(pg, reload):
-    # 2막: 버스 장면에서 승객이 괴물로 변하고, 세 구역의 무리 3번과 보스를 차례로 지나 결말까지 간다. 장마다 저장되고 이어하기는 그 장부터
+    # 2막과 3막: 버스 장면에서 승객이 괴물로 변하고, 여섯 구역의 무리 3번과 보스를 차례로 지나 첫차 결말까지 간다. 장마다 저장되고 이어하기는 그 장부터. 2막까지만 있던 때 끝낸 저장(fin 1)은 3막 첫 장부터
     r = await ev(pg, BIO + """const o={kinds:{},boss:[],zones:[],waves:[],alive:0,save:[]};g.bioSet(1);o.cs=!!G.cs;o.seat=g.bioA.length;const x0=P.x;kd('KeyD');run(120);ku('KeyD');o.held=P.x===x0;skip();o.turned=live().length;o.phase=G.phase;
-      let last='';for(let i=0;i<60*600&&G.state==='play';i++){step();const L=live();o.alive=Math.max(o.alive,L.length);L.forEach(e=>o.kinds[e.look.mon]=1);const k=G.bio+':'+G.bs+':'+G.phase;if(k!==last){last=k;if(G.phase==='bioBoss'){o.boss.push(G.hallBoss.look.bk);o.save.push(G.sv.bio)}if(G.phase==='bioFight')o.waves.push(G.bio*10+G.bs)}
-        if(!o.zones.includes(G.zone))o.zones.push(G.zone);if(G.phase==='bioWalk'&&G.bio>1)P.x+=.12;if(i%50===49)L.forEach(kill);if(G.trans)await wait(30)}
+      let last='';for(let i=0;i<60*1500&&G.state==='play';i++){step();if(G.aid)o.aid=1;const L=live();o.alive=Math.max(o.alive,L.length);L.forEach(e=>o.kinds[e.look.mon]=1);const k=G.bio+':'+G.bs+':'+G.phase;if(k!==last){last=k;if(G.phase==='bioBoss'){o.boss.push(G.hallBoss.look.bk);o.save.push(G.sv.bio)}if(G.phase==='bioFight')o.waves.push(G.bio*10+G.bs)}
+        if(!o.zones.includes(G.zone))o.zones.push(G.zone);if(G.phase==='bioWalk'&&G.bio>1)P.x+=.12;if(G.phase==='bioExit'&&!G.trans){o.ex=(o.ex||'')+G.bio;P.x=G.ex.x;P.z=G.ex.z}if(i%50===49)L.forEach(kill);if(G.trans)await wait(30)}
       await wait(50);o.end=[G.state,document.getElementById('ovt').textContent,G.sv.bio,G.sv.fin];o.n=Object.keys(o.kinds).sort().join();return o""")
     pg2 = await reload()
     z = await ev(pg2, """const out=[];
-      for(const b of [undefined,2,3,9]){Object.assign(g.PR.locD,{bio:b});G.pick='d';G.mode='e';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,120));out.push(G.zone);G.resume=false}g.newGame();out.push(G.zone,G.bio);return out""")
-    ok = (r['cs'] and r['seat'] == 11 and r['held'] and r['turned'] == 4 and r['phase'] == 'bioFight' and r['zones'] == ['bus', 'bridge', 'lab'] and r['boss'] == ['driver', 'han', 'zero'] and r['save'] == [1, 2, 3]
-          and r['waves'] == [10, 11, 12, 20, 21, 22, 30, 31, 32] and r['alive'] <= 9 and r['n'] == 'boom,brute,cop,crawl,driver,han,run,scream,spider,spit,walk,zero' and r['end'] == ['over', '탈출 성공', 1, 1]
-          and z == ['seoul', 'bridge', 'lab', 'seoul', 'plat', 0])
+      for(const [b,f] of [[undefined],[2],[3],[9],[4],[5],[6],[1,1],[1,2],[1,0]]){Object.assign(g.PR.locD,{bio:b,fin:f});G.pick='d';G.mode='e';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,120));out.push(G.zone);G.resume=false}g.newGame();out.push(G.zone,G.bio);return out""")
+    ok = (r['cs'] and r['seat'] == 11 and r['held'] and r['turned'] == 4 and r['phase'] == 'bioFight' and r['zones'] == ['bus', 'bridge', 'lab', 'ruin', 'park', 'tower', 'train'] and r['boss'] == ['driver', 'han', 'zero', 'amb', 'clown', 'chief'] and r['save'] == [1, 2, 3, 4, 5, 6] and r['ex'] == '12345'
+          and r['waves'] == [c * 10 + i for c in range(1, 7) for i in range(3)] and r['alive'] <= 10 and r['n'] == 'amb,boom,brute,chief,clown,cop,crawl,croc,driver,eleph,elite,fly,han,lump,monkey,parrot,run,scream,spider,spit,tiger,walk,wall,zebra,zero' and r['end'] == ['over', '서울 첫차 출발', 1, 2]
+          and z == ['seoul', 'bridge', 'lab', 'seoul', 'ruin', 'park', 'tower', 'ruin', 'bus', 'bus', 'plat', 0])
     return ok, [r, z]
 
 @test('bio_monsters')
@@ -321,9 +339,143 @@ async def t_bio_mon(pg):
       {const e=mk('boom',2.2);e.cd=0;const w=g.monSpawn('walk',33,.5,{still:1});w.hp=w.max=1000;w.cd=99;for(let i=0;i<200&&e.bm!==2;i++)run(1);o.boom=[P.hp<1e6,w.hp<1000]}
       {const e=mk('boom',6);e.hp=1;g.hitEnemy(e,{dmg:99,aoe:1,nb:1},1);const b=e.st,h0=P.hp;G.pause=false;run(20);const early=e.bm;for(let i=0;i<80;i++){G.pause=false;run(1)}o.boomDead=[b,early,e.bm,P.hp>=h0]}
       {const e=mk('zero',5);e.hp=e.max*.4;run(2);const n=live().length;o.p2=[!!e.p2,e.hideT>0,n];const h=e.hp;g.hitEnemy(e,{dmg:50,aoe:1,nb:1},1);o.p2inv=e.hp===h}
-      {mk('walk',9);P.hp=P.max=100;P.hp=3;g.virAdd(100);const a=P.virT>0;let slow=0;for(let i=0;i<420;i++){G.pause=false;live().forEach(e=>{e.x=50;e.cd=99});slow=Math.max(slow,P.slowT||0);run(1)}o.vir=[a,slow>0,P.dead,P.hp>=1,P.virT<=0,P.vir<5]}
+      {mk('walk',9);P.hp=P.max=100;P.hp=3;g.virAdd(100);const a=P.virT>0;let slow=0;for(let i=0;i<420;i++){G.pause=false;live().forEach(e=>{e.x=50;e.cd=99});slow=Math.max(slow,P.slowT||0);run(1)}g.virAdd(50);o.vir=[a,slow>0,P.dead,P.hp>=1,P.virT<=0,P.vir<5]}
       return o""")
     ok = all(v == [True, False] for k, v in r.items() if '_' in k) and r['boom'] == [True, True] and r['boomDead'] == ['dead', 1, 2, True] and r['p2'] == [True, True, 3] and r['p2inv'] and r['vir'] == [True, True, False, True, True, True]
+    return ok, r
+
+@test('han_move')
+async def t_han_move(pg):
+    # 한강 괴물은 한자리에 서 있지 않는다: 난간을 타고 따라오고, 다리 위로 뛰어올라 쫓아오고, 반대편으로 뛰어들어 물속으로 돌아온다. 돌진을 피하면 난간에 박고 기절. 병원장은 타워와 땅을 오간다
+    r = await ev(pg, BIO + """const o={};const go=(ch,k,x)=>{g.bioSet(ch);skip();live().forEach(kill);run(20);G.phase='x';G.bmin=ch===2?46:42;G.bmax=ch===2?73.6:65;const e=g.monSpawn(k,x,0,{still:1});e.bip=0;e.said=1;if(k==='chief')e.han.tx=x+2;G.hallBoss=e;const q={m:{},sd:{},far:0,up:0};let lx=e.x,lz=e.z;
+        for(let i=0;i<60*75;i++){step();P.x=G.bmin+8+8*Math.sin(i/240);P.z=2*Math.cos(i/170);live().forEach(c=>{if(c!==e)kill(c)});q.m[e.han.m]=1;q.sd[e.han.sd]=1;q.far+=Math.hypot(e.x-lx,e.z-lz);lx=e.x;lz=e.z}return [Object.keys(q.m).sort().join(),Object.keys(q.sd).length,q.far>60]};
+      o.han=go(2,'han',60);o.chief=go(6,'chief',62);
+      g.bioSet(2);skip();live().forEach(kill);run(20);G.phase='x';G.bmin=46;G.bmax=73.6;const h=g.monSpawn('han',58,0,{still:1});h.bip=0;h.said=1;run(5);h.han.in=1;h.han.m='deck';h.x=59;h.z=0;P.x=52;P.z=0;P.hp=P.max=1e6;P.inv=0;g.gWind(h,'grush',.5);for(let i=0;i<200&&h.st!=='stun';i++){if(i>18){P.z=Math.min(4.6,P.z+.16)}run(1)}o.stun=[h.st,P.hp===1e6];return o""")
+    return r == {'han': ['deck,dive,leap,rail,rise,under', 2, True], 'chief': ['deck,dive,leap,rail,rise', 1, True], 'stun': ['stun', True]}, r
+
+@test('boss_retry')
+async def t_boss_retry(pg):
+    # 보스에게 지면 그 장 처음이 아니라 보스 바로 앞에서 체력을 채우고 다시 시작한다. 무리에게 졌거나 보스를 이긴 뒤에는 장 처음부터
+    r = await ev(pg, BIO + """const o={};const die=()=>{for(let k=0;k<30&&!P.dead;k++){P.inv=0;P.shield=0;P.hp=1;P.hurtT=0;g.hurtPlayer(G.hallBoss||live()[0],99999)}return P.dead},again=ch=>{start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(ch)};
+      for(const ch of [1,2,3,4,5,6]){again(ch);skip();G.quiet=1;const at=g.BIOW[ch][3].at||0;G.bs=2;G.phase='bioWalk';P.x=Math.max(P.x,at+.5);for(let i=0;i<2400&&G.phase!=='bioBoss';i++)step();const b=G.phase==='bioBoss';for(let i=0;i<30;i++)step();const d=die();again(ch);const near=G.phase==='bioWalk'&&!G.cs&&Math.abs(P.x-(ch===1?6.8:at-5))<.1&&P.hp===P.max;for(let i=0;i<3000&&G.phase!=='bioBoss';i++){step();if(ch>1&&!G.cs&&G.phase==='bioWalk')P.x+=.1}const re=G.phase==='bioBoss';G.hallT=99;for(let i=0;i<20;i++)step();live().forEach(kill);for(let i=0;i<30&&G.phase==='bioBoss';i++)step();const won=G.phase;again(ch);o[ch]=[b,d,near,re,won,G.phase]}
+      return o""")
+    return all(v == [True, True, True, True, 'bioClear', 'bioCine'] for v in r.values()) and len(r) == 6, r
+
+@test('wave_aid')
+async def t_wave_aid(pg):
+    # 초보: 2막과 3막에서 같은 장의 무리에게 질 때마다 보통 괴물 체력이 10%씩(최대 40%) 줄고, 보스를 이기면 처음으로 돌아간다. 고수는 그대로다
+    r = await ev(pg, BIO + """const o={};for(const m of['e','h']){o[m]=[];const go=()=>{G.mode=m;start();G.mode=m;G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(5);G.cs=null;G.quiet=1;G.phase='bioFight';const e=g.monSpawn('zebra',20,0,{still:1});o[m].push(e.max);return e};
+      for(let i=0;i<6;i++){const e=go();for(let k=0;k<30&&!P.dead;k++){P.inv=0;P.shield=0;P.hp=1;P.hurtT=0;g.hurtPlayer(e,99999)}}
+      go();g.bioWave(3);G.phase='bioBoss';G.hallBoss=live().find(e=>e.boss)||G.hallBoss;live().forEach(kill);for(let i=0;i<40&&G.phase==='bioBoss';i++)step();go()}return o""")
+    e = [round(v / r['e'][0], 2) for v in r['e']]
+    return e == [1, .9, .8, .7, .6, .6, .6, 1] and len(set(r['h'])) == 1, r
+
+@test('boss_poise')
+async def t_boss_poise(pg):
+    # 2막과 3막의 사람형 보스는 연타를 계속 맞아도 묶이지 않는다: 몇 대 맞으면 버티며 반격하고, 뒤의 보스일수록 더 빨리 버틴다. 기절 중에는 버티지 않는다
+    r = await ev(pg, BIO + """const o={};for(const m of['e','h']){o[m]=[];for(const [k,c] of[['driver',1],['zero',3],['amb',4],['clown',5]]){start();G.mode=m;G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(c);G.cs=null;G.quiet=1;const e=g.monSpawn(k,10,0,{still:1});e.hp=e.max=1e7;P.x=9;P.z=0;P.ang=Math.PI/2;e.ang=-Math.PI/2;let n=0;for(;n<30&&!(G.t<(e.psT||0));n++){e.st='hurt';e.stT=.1;g.hitEnemy(e,{dmg:10},1)}const w=e.st+e.atkKind;e.st='walk';g.hitEnemy(e,{dmg:10},1);const kept=e.st;e.psT=0;e.ps=0;let q=0;for(;q<30;q++){e.st='stun';e.stT=2;g.hitEnemy(e,{dmg:10},1)}o[m].push([n,w,kept,G.t<(e.psT||0)])}}return o""")
+    ok = lambda L: all(v[1] == 'windmclaw' and v[2] == 'walk' and not v[3] for v in L) and all(x[0] > y[0] for x, y in zip(L, L[1:]))
+    return ok(r['e']) and ok(r['h']) and all(a[0] > b[0] for a, b in zip(r['e'], r['h'])), r
+
+@test('boss_level')
+async def t_boss_level(pg):
+    # 2막과 3막 보스 이름 옆 숫자는 버스 기사 Lv.4부터 병원장 Lv.9까지 장마다 하나씩 오른다
+    r = await ev(pg, BIO + """const o=[];for(const [k,c] of[['driver',1],['han',2],['zero',3],['amb',4],['clown',5],['chief',6]]){start();G.wave=5;G.bn=3;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(c);G.cs=null;G.quiet=1;const e=g.monSpawn(k,10,0,{still:1});g.enemies.splice(0,g.enemies.length,e);G.boss=e;for(let i=0;i<6;i++){G.pause=false;run(1)}o.push(document.getElementById('bn').textContent)}return o""")
+    return [x.split('Lv.')[-1] for x in r] == list('456789'), r
+
+
+@test('first_train')
+async def t_first_train(pg):
+    # 첫차 결말: 앉은 사람은 모두 좌석 위에 있고(문 앞 허공이 아니다), 할머니도 끝까지 좌석에 앉으며, 끝나면 창밖 색이 되돌아온다
+    r = await ev(pg, BIO + """start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(6);G.cs=null;g.firstTrain();const B=[[.3,2.1],[3.9,8.1],[9.9,14.1],[15.9,17.7]],on=x=>{const q=x%18;return B.some(b=>q>=b[0]+.1&&q<=b[1]-.1)},bad=[];let sat=0;const chk=t=>{for(const a of g.bioA)if(a.sit===1){sat++;if(!on(a.x)||Math.abs(a.z)<1.1)bad.push([t,a.x,a.z])}};
+      chk(0);for(let i=0;i<20*30&&G.cs;i++){g.csTick(1/30);if(i%60===0)chk(i/30)}return {bad,sat,cs:!!G.cs}""")
+    return not r['bad'] and r['sat'] > 50, r
+
+@test('chief_weak')
+async def t_chief_weak(pg):
+    # 거대 병원장은 탑에서 뛰어내린 직후와 기절한 동안 두 배로 아프다. 평소와 다른 보스는 그대로다
+    r = await ev(pg, BIO + """start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(6);G.cs=null;G.quiet=1;const o={};const hit=(k,f)=>{g.enemies.length=0;const e=g.monSpawn(k,40,0,{still:1});e.hp=e.max=1e7;e.han=e.han||null;P.S.crit=0;P.x=39;P.z=0;P.ang=Math.PI/2;e.ang=-Math.PI/2;e.st='walk';const R=Math.random;Math.random=()=>.99;f(e);const h=e.hp;g.hitEnemy(e,{dmg:20,nb:1},1);Math.random=R;return h-e.hp};
+      o.n=hit('chief',e=>{e.han.wkT=0});o.w=hit('chief',e=>{e.han.wkT=G.t+3});o.s=hit('chief',e=>{e.st='stun';e.stT=2});o.c=hit('clown',e=>{});o.cs=hit('clown',e=>{e.st='stun';e.stT=2});G.mode='h';o.hn=hit('chief',e=>{e.han.wkT=0});o.hs=hit('chief',e=>{e.st='stun';e.stT=2});return o""")
+    return r['n'] > 0 and abs(r['w'] - 2 * r['n']) <= 1 and abs(r['s'] - 2 * r['n']) <= 1 and r['c'] == r['cs'] and abs(r['hs'] - 3 * r['hn']) <= 2, r
+
+@test('zone_gaps')
+async def t_zone_gaps(pg):
+    # 2막과 3막 구역에 괴물이 끼어 못 나오는 막힌 틈이 없다: 0.2 격자로 걸어서 닿지 않는 칸을 센다
+    r = await ev(pg, BIO + """const o={};start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;const Z={2:['bridge',96,5.2],3:['lab',62,4.2],4:['ruin',96,5.6],5:['park',112,5.8],6:['tower',70,6]};
+      for(const ch in Z){g.bioSet(+ch);const [z,zx,zz]=Z[ch],C=g.bioG[z].userData.cols,s=.2,nx=Math.floor(zx/s),nz=Math.floor(2*zz/s),B=new Uint8Array(nx*nz);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=(i+.5)*s,q=-zz+(j+.5)*s;if(C.some(c=>Math.hypot(c.x-x,c.z-q)<c.r+.36)||x<1||x>zx-1||Math.abs(q)>zz-.36)B[i*nz+j]=1}
+        const st=[[Math.floor(3/s),Math.floor(nz/2)]];while(st.length){const [i,j]=st.pop();if(i<0||j<0||i>=nx||j>=nz||B[i*nz+j])continue;B[i*nz+j]=2;st.push([i+1,j],[i-1,j],[i,j+1],[i,j-1])}o[z]=[B.filter(v=>v===0).length,B.filter(v=>v===2).length]}return o""")
+    return len(r) == 5 and all(v[0] <= 3 and v[1] > 5000 for v in r.values()), r
+
+@test('jump_cancel')
+async def t_jump_cancel(pg):
+    # 연타하다 누른 점프는 버려지지 않는다: 때린 직후 0.35초 안에 뛰고, 때리기 전에 눌러도 한 대는 나간다. 한 번 누르면 한 번만 뛴다
+    r = await ev(pg, BIO + """const o=[];for(const h of['d','j'])for(const w of[1,4,9]){start();g.setHero&&g.setHero(h);G.quiet=1;g.enemies.length=0;P.x=20;P.z=0;P.y=0;P.onG=true;P.atk=0;P.hurtT=0;const pr=g.pressed;pr.atk=true;run(1);pr.atk=false;for(let i=0;i<w;i++)run(1);const a=P.atk;pr.jump=true;run(1);pr.jump=false;let t=-1,hit=false,n=0,up=!P.onG;if(up){t=0;n=1}hit=hit||P.atkHit;for(let i=1;i<90;i++){run(1);if(!P.onG&&!up){up=true;n++;if(t<0)t=i;hit=hit||P.atkHit}if(P.onG)up=false}o.push([a>0,t,hit,n])}return o""")
+    return len(r) == 6 and all(v[0] and 0 <= v[1] <= 21 and v[2] and v[3] == 1 for v in r), r
+
+@test('claw_notice')
+async def t_claw_notice(pg):
+    # 보스 할퀴기는 고수에서도 보고 막을 시간이 있다: 첫 예고 0.4초 이상, 이어지는 할퀴기 사이도 0.3초 이상
+    r = await ev(pg, BIO + """const o={};for(const [k,c] of[['driver',1],['zero',3],['amb',4],['clown',5]]){start();G.mode='h';G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(c);G.cs=null;G.quiet=1;g.enemies.length=0;const e=g.monSpawn(k,9.2,0,{still:1});e.hp=e.max=1e7;e.y=0;let last='',w=[],t=0;for(let i=0;i<3600;i++){P.hp=P.max=1e7;P.dead=false;P.x=8;P.z=0;P.y=0;P.vx=P.vz=0;P.inv=9;P.vir=0;P.virT=0;P.stunT=0;G.pause=false;G.note=0;if(G.bint)g.bossIntroEnd();if(Math.abs(e.x-9.2)>1.5||Math.abs(e.z)>1){e.x=9.2;e.z=0}run(1);const s=e.st==='wind'&&e.atkKind==='mclaw'?'w':e.st;if(s==='w'&&last!=='w')t=e.stT;if(last==='w'&&s!=='w')w.push(t);last=s}o[k]=[w.length,Math.min(...w),Math.max(...w)]}return o""")
+    return len(r) == 4 and all(v[0] >= 4 and v[1] >= .27 and v[2] >= .36 for v in r.values()), r
+
+@test('giant_full')
+async def t_giant_full(pg):
+    # 큰 보스를 두 난이도로 90초씩 끝까지 돌린다: 오류 없이 모든 행동(매달리기, 뛰어내리기, 돌아가기)을 하고 몸 부품이 그대로다
+    r = await ev(pg, BIO + """const o={};for(const [k,c] of[['han',2],['chief',6]])for(const m of['e','h']){start();G.mode=m;G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(c);G.cs=null;G.quiet=1;g.enemies.length=0;const e=g.monSpawn(k,55,0);e.hp=e.max=1e7;const seen={},kind=()=>Object.entries(e.han).filter(([n,v])=>Array.isArray(v)||(v&&v.isObject3D)).map(([n])=>n).sort().join();let k0='',err='';try{for(let i=0;i<5400;i++){P.hp=P.max=1e7;P.dead=false;P.vir=0;P.virT=0;P.stunT=0;G.pause=false;G.note=0;if(G.bint)g.bossIntroEnd();P.x=52;P.z=0;for(const q of g.enemies)if(q!==e)q.hp=0;run(1);if(i===60)k0=kind();if(e.han)seen[e.han.m]=1}}catch(x){err=String(x)}o[k+m]=[err,kind()===k0&&k0.length>0,Object.keys(seen).length,k0]}return o""")
+    return len(r) == 4 and all(v[0] == '' and v[1] and v[2] >= 4 for v in r.values()), r
+
+@test('gone_clean')
+async def t_gone_clean(pg):
+    # 사라진 적과 장면 배우는 말풍선 그림과 뼈대 그림까지 지운다(전에는 다시 도전할 때마다 메모리에 남았다)
+    r = await ev(pg, BIO + """start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(2);G.cs=null;G.quiet=1;g.enemies.length=0;let sk=0,mp=0;const wrap=a=>{a.rig.sk={dispose(){sk++}};a.bub={isObject3D:true,parent:null,material:{map:{dispose(){mp++}},dispose(){}}}};for(let i=0;i<3;i++)wrap(g.monSpawn('run',10+i,0,{still:1}));const a=[g.enemies.length];g.bioSet(3);a.push(sk,mp);sk=mp=0;const q=g.monSpawn('run',10,0,{still:1});g.enemies.length=0;wrap(q);g.bioA.push(q);g.bioSet(4);a.push(sk,mp,g.bioA.includes(q));return a""")
+    return r == [3, 3, 3, 1, 1, False], r
+
+@test('boss_resume')
+async def t_boss_resume(pg):
+    # 보스전 중에 꺼져도 보스 바로 앞에서 잇는다. 보스를 못 만난 저장과 다른 장의 기록은 장 처음부터 잇는다
+    r = await ev(pg, """start();G.pick='d';const o=[],go=async L=>{g.PR.locD=Object.assign({route:2,w:5,bn:3,mx:5,rd:1,hall:1,cp:1,t:1},L);G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));G.state='play';for(let i=0;i<30;i++){G.pause=false;G.note=0;P.hp=P.max=1e6;run(1)}return [G.bio,G.bs]};
+      for(let b=2;b<=6;b++){const a=await go({bio:b}),x=P.x;G.cs=null;G.bq=[];g.bioBack(b);const k0=g.PR.locD.bk;for(let i=0;i<3000&&G.phase!=='bioBoss';i++){G.pause=false;G.note=0;P.hp=P.max=1e6;if(!G.cs)P.x+=.12;run(1)}const k1=g.PR.locD.bk,c=await go({bio:b,bk:k1}),y=P.x;o.push([a[0]===b,a[1]<2,k0===0,k1===b,c[0]===b,c[1]>=2,y>x+20]);const d=await go({bio:b===6?2:b+1,bk:b});o[o.length-1].push(d[1]<2)}
+      return o""")
+    return len(r) == 5 and all(all(v) for v in r), r
+
+@test('fallen_clear')
+async def t_fallen_clear(pg):
+    # 쓰러진 큰 보스의 몸이 카메라 앞을 막으면 비쳐 보인다. 멀리 있으면 그대로다
+    r = await ev(pg, BIO + """const o=[];for(const [k,c] of[['han',2],['chief',6],['amb',4]]){start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(c);G.cs=null;G.quiet=1;g.enemies.length=0;const e=g.monSpawn(k,55,0,{still:1});if(e.han){e.han.m='deck';e.han.g.position.y=0}e.hp=0;e.st='dead';e.stT=3;const see=x=>{P.x=x;P.z=0;P.y=0;e.x=55;e.z=0;G.cineOn=false;e.rig.root.visible=true;g.cam.position.x=x-5;g.cam.position.z=0;g.bigGhost();return !!e.gho};o.push([see(57),see(75)])}return o""")
+    return r == [[True, False]] * 3, r
+
+@test('note_key')
+async def t_note_key(pg):
+    # 능력치를 올리라는 쪽지가 떴을 때 B를 누르면 바로 능력치 창이 열린다. 다른 쪽지는 B로 닫히기만 한다
+    r = await ev(pg, """start();const o=[];for(const op of[1,0]){G.pause=false;G.note=0;g.enemies.forEach(e=>{e.hp=0;e.st='dead'});g.notice('쪽지','내용',op);const a=G.note;if(!op)G.noteS=performance.now()-1000;dispatchEvent(new KeyboardEvent('keydown',{code:'KeyB',cancelable:true}));o.push([a,G.note,!!G.pause])}return o""")
+    return r == [[2, 0, True], [2, 0, False]], r
+
+@test('corner_free')
+async def t_corner_free(pg):
+    # 벽에 붙은 차나 버스 뒤 구석에 밀려 들어간 괴물은 도로 쪽으로 빠져나온다(전에는 끼어서 서로 못 때렸다)
+    r = await ev(pg, BIO + """const o={};start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;for(const [c,z,zx,zz] of[[2,'bridge',96,5.2],[3,'lab',62,4.2],[4,'ruin',96,5.6],[5,'park',112,5.8],[6,'tower',70,6]]){g.bioSet(c);G.cs=null;G.quiet=1;const C=g.bioG[z].userData.cols;let bad=0,n=0;const e=g.monSpawn('run',10,0,{still:1});for(let x=2;x<zx-2;x+=.5)for(const s of[-1,1]){e.x=x;e.z=s*(zz-.02);for(let i=0;i<3;i++)g.collide(e,.3);n++;if(Math.abs(e.z)>zz-.2||C.some(q=>Math.hypot(q.x-e.x,q.z-e.z)<q.r+.2))bad++}o[z]=[bad,n]}return o""")
+    return len(r) == 5 and all(v[0] == 0 and v[1] > 100 for v in r.values()), r
+
+@test('act1_clue')
+async def t_act1_clue(pg):
+    # 1막 승강장에 마스크를 쓴 0번 환자가 멀리 서 있고, 2막에서는 사라진다
+    r = await ev(pg, BIO + """start();G.quiet=0;const o=[];for(let i=0;i<900&&!G.mm;i++){P.hp=P.max;G.pause=false;G.note=0;run(1)}o.push(!!G.mm,G.mm&&Math.abs(G.mm.x-P.x)>4);g.bioSet(1);for(let i=0;i<5;i++)step();o.push(!!G.mm);return o""")
+    return r == [True, True, False], r
+
+@test('act3_monsters')
+async def t_act3_mon(pg):
+    # 3막 괴물 공격마다: 가만히 있으면 맞고, 정해진 방법으로 피하면 안 맞는다. 덩어리는 쓰러지면 둘로 갈라지고, 벽 타는 감염자는 매달려 있다 뛰어내린다
+    r = await ev(pg, BIO + """g.bioSet(5);skip();G.phase='x';G.bmin=.4;G.bmax=110;const o={},Z=5;
+      const mk=(k,d)=>{live().forEach(e=>{e.spl=1;kill(e)});run(30);for(const f of g.bioF)f.t=1e9;for(const e of g.eprojs)e.life=0;run(2);P.hp=P.max=1e6;P.x=60;P.z=0;P.y=0;P.vx=P.vz=P.vy=0;P.onG=true;P.inv=0;P.hurtT=0;P.vir=0;P.virT=0;P.slowT=0;P.ang=Math.PI/2;g.K.guard=false;const e=g.monSpawn(k,60+d,0,{still:1});e.hp=e.max=1e6;e.bip=0;e.said=1;e.cd=99;e.tkT=e.brT=99;e.smT=e.ubT=99;e.rT=0;G.hallBoss=e;return e};
+      const go=(k,atk,d,how)=>{const e=mk(k,d);e.cd=0;let i=0;while(e.atkKind!==atk&&i++<5000){G.pause=false;P.inv=9;P.x=60;P.z=0;if(e.st==='cool'||e.st==='strike'||e.st==='down')e.st='walk';e.x=60+d;e.z=0;e.y=0;e.vy=0;e.cd=0;e.rT=atk==='mrush'?0:9;run(1)}if(e.atkKind!==atk)return 'none:'+e.atkKind;for(const f of g.bioF.slice(0,atk==='mthorn'?-5:-1))f.t=1e9;P.inv=9;run(1);P.inv=0;P.hp=1e6;P.x=60;P.z=0;P.hurtT=0;
+        for(i=0;i<120;i++){e.cd=99;e.rT=99;if(how==='side'&&P.z<4.6&&(e.st!=='wind'||['mrush','mdash','mbeam','mroll'].includes(atk)))P.z+=.1;if(how==='back')P.x-=.13;if(how==='jump'){P.y=1.6;P.vy=0}run(1);if(P.hp<1e6)break}return P.hp<1e6};
+      const T=[['wall','mclaw',1.2,'back'],['wall','mlunge',3,'side'],['lump','mslam',2.2,'back'],['lump','mrush',6,'side'],['monkey','mpounce',3,'side'],['monkey','mspit',6,'side'],['zebra','mrush',6,'side'],['croc','mbite',1.7,'back'],['croc','mlunge',3.4,'side'],['parrot','mdash',5,'side'],['fly','mspit',5,'side'],['elite','mdash',5,'side'],['tiger','mclaw',1.6,'back'],['tiger','mleap',5,'side'],['eleph','mthorn',6,'jump'],['eleph','mstomp',2.4,'back'],['amb','mstomp',3,'back'],['amb','mbeam',7,'side'],['clown','mroll',7,'side'],['clown','mclaw',1.6,'back']];
+      for(const [k,a,d,h] of T)o[a+'_'+k]=[go(k,a,d,''),go(k,a,d,h)];
+      {const e=mk('lump',4);e.hp=0;e.st='dead';e.stT=1;run(3);o.split=live().length}
+      {const e=mk('wall',4);e.pch=1;e.py=4.2;e.pz=-5;run(20);const a=e.y>4;let t=0;for(let i=0;i<200;i++){run(1);if(e.y<.1&&e.pch<=0){t=1;break}}o.wall=[a,t]}
+      {const e=mk('clown',5);e.hp=e.max*.45;run(3);o.p2=[!!e.p2,live().length>1]}
+      return o""")
+    ok = all(v == [True, False] for k, v in r.items() if '_' in k) and r['split'] == 2 and r['wall'] == [True, 1] and r['p2'] == [True, True]
     return ok, r
 
 @test('bio_intro')
@@ -335,11 +487,11 @@ async def t_bio_intro(pg):
 
 @test('bio_cop')
 async def t_bio_cop(pg):
-    # 감염된 기동대원: 앞에서 때리면 막히고, 3번째 공격으로 방패가 깨진 뒤에는 맞고, 등 뒤는 처음부터 맞는다
+    # 감염된 기동대원: 앞에서 때리면 막히고, 3번째 공격이나 앞에서 네 번 때리면 방패가 깨진 뒤에는 맞고, 등 뒤는 처음부터 맞는다
     r = await ev(pg, """start();G.wave=5;G.sv={w:5,c:0};g.bioSet(3);G.cs=null;G.phase='x';g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(60);P.x=30;P.z=0;P.ang=Math.PI/2;
       const e=g.monSpawn('cop',31.2,0,{still:1});e.hp=e.max=1e5;const Q={dmg:10},f=(a,s)=>{e.ang=a;e.st='walk';e.dinvT=0;const h=e.hp;g.hitEnemy(e,Q,s);return h-e.hp};
-      const front=f(-Math.PI/2,1),brk=f(-Math.PI/2,3),st=e.st,after=f(-Math.PI/2,1);e.gbT=0;const back=f(Math.PI/2,1);return [front,brk,st,after>0,back>0]""")
-    return r == [0, 0, 'stun', True, True], r
+      const front=f(-Math.PI/2,1),brk=f(-Math.PI/2,3),st=e.st,after=f(-Math.PI/2,1);e.gbT=0;const back=f(Math.PI/2,1);e.gbT=0;e.gbN=0;const many=[1,2,3,4].map(()=>{f(-Math.PI/2,1);return e.st});return [front,brk,st,after>0,back>0,many.join()]""")
+    return r == [0, 0, 'stun', True, True, 'walk,walk,walk,stun'], r
 
 
 @test('hero_name')
@@ -369,14 +521,72 @@ async def t_police_resume(pg):
     return r == [['seoul', 1, False], ['seoul', 3, False], [False, 4, 1], 5, ['plat', False]], r
 
 
+@test('police_aid')
+async def t_police_aid(pg):
+    # 초보: 같은 경찰 단계에서 질 때마다 경찰 체력 -15%(최대 -60%), 단계를 깨면 처음으로. 고수는 그대로
+    r = await ev(pg, """const o={};for(const m of['e','h']){const h=[];const one=()=>{G.mode=m;start();G.mode=m;G.wave=5;G.hallCleared=true;G.sv={w:5,c:0};g.enterSeoul();G.midT=1e9;g.pcStart(1);const f=()=>g.enemies.find(e=>e.sheriff&&e.tier<4&&!e.elite&&e.st!=='dead');for(let i=0;i<900&&!f();i++){G.pause=false;G.note=0;P.hp=P.max;run(1)}return f()};
+      for(let i=0;i<8;i++){const e=one();h.push(e.max);P.shield=0;P.inv=0;P.guard=false;P.hp=1;g.hurtPlayer(e,99999);if(!P.dead)return 'alive'}
+      one();G.pc.q=[];g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1});run(10);h.push(one().max);o[m]=h}return o""")
+    if not isinstance(r, dict): return False, r
+    e = [round(v / r['e'][0], 2) for v in r['e']]
+    return e == [1, .85, .7, .55, .4, .4, .4, .4, 1] and len(set(r['h'])) == 1, [e, r['h']]
+
+
+@test('boss_climb')
+async def t_boss_climb(pg):
+    # 무협고수 뒤로 버스 기사, 한강 괴물, 0번 환자, 구급차 괴물, 관람차 삐에로, 거대 병원장 순서로 체력과 가장 아픈 한 방이 계속 커진다. 경찰은 단계마다 새 경찰이 앞 경찰보다 세고, 한 명씩은 무협고수보다 체력이 낮다
+    r = await ev(pg, """const o={};const hit=(e,f)=>{P.max=P.hp=1e7;P.S.def=0;P.st.def=0;P.shield=0;P.inv=0;P.guard=false;P.y=0;P.x=e.x;P.z=e.z+.5;P.dead=false;const h=P.hp;f();return Math.round(h-P.hp)};
+      for(const m of['e','h']){start();G.mode=m;G.wave=5;G.bn=3;const a=o[m]={hp:[],big:[],cop:[],dm:[]};const jb=g.mkEnemy('brawler',10,0,g.LOOKS.find(l=>l.bk==='jb'));a.hp.push(jb.max);a.big.push(Math.round(32*jb.dm));
+        for(const [k,c,p] of[['driver',1,1],['han',2,1],['zero',3,1.1],['amb',4,1.1],['clown',5,1.1],['chief',6,1]]){G.bio=c;const e=g.monSpawn(k,10,0,{still:1});a.hp.push(e.max);a.big.push(Math.round(g.bigHit(k)*e.dm*p));if(k==='zero'){e.dm*=p;a.ub=hit(e,()=>g.ubBlast(e))>0}}
+        G.bio=0;g.enemies.length=0;for(const [w,t] of[[1,1],[2,2],[3,4],[4,3],[5,5],[5,5.5]]){g.pcStart(w);G.pc.w=w;const e=g.pcSpawn(t);a.cop.push(e.max);a.dm.push(e.dm)}}return o""")
+    up = lambda v: all(y > x for x, y in zip(v, v[1:]))
+    return all(up(r[m]['hp']) and up(r[m]['big']) and up(r[m]['cop']) and up(r[m]['dm']) and max(r[m]['cop']) < r[m]['hp'][0] and r[m]['ub'] for m in 'eh'), r
+
+
+@test('police_drink')
+async def t_police_drink(pg):
+    # 경찰 단계를 깨도 체력은 저절로 차지 않고, 체력 음료 1개만 나온다
+    r = await ev(pg, """start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.enterSeoul();G.midT=1e9;g.pcStart(1);const L=()=>g.enemies.filter(e=>e.st!=='dead');for(let i=0;i<900&&!L().some(e=>e.sheriff);i++)run(1);
+      G.pc.q=[];g.enemies.length=0;P.max=1000;P.hp=300;P.x=30;const n=g.items.filter(q=>q.type==='drink').length+P.bag.filter(q=>q==='drink').length;for(let i=0;i<5&&G.pc.on;i++)run(1);return [G.pc.on,Math.round(P.hp),g.items.filter(q=>q.type==='drink').length+P.bag.filter(q=>q==='drink').length-n]""")
+    return r == [False, 300, 1], r
+
+
+@test('bio_hop')
+async def t_bio_hop(pg):
+    # 다리에 멈춘 버스 속으로는 들어갈 수 없고, 오래 못 다가온 괴물은 옆으로 뛰어넘어 온다. 가까이 있거나 공격 중이면 그대로 둔다
+    r = await ev(pg, """start();G.wave=5;G.sv={w:5,c:0};g.bioSet(2);G.cs=null;G.quiet=1;const o=[];P.hp=P.max=1e6;
+      const e=g.monSpawn('walk',9,0);e.awake=true;P.x=30;P.z=0;G.phase='x';G.bmax=75;for(let i=0;i<60*8.5;i++){G.pause=false;G.note=0;e.st='walk';e.x=9;e.z=0;P.x=30;P.z=0;g.bioTick(1/60);if(e.x!==9)break}
+      o.push(+Math.abs(e.x-30).toFixed(1)<=3.2,e.y>1);
+      const inside=(x,z)=>g.bioG.bridge.userData.cols.some(c=>Math.hypot(c.x-x,c.z-z)<c.r+.3);o.push(inside(1.3,-3.9),inside(5.2,-3.6),inside(5.6,-1.5));return o""")
+    return r == [True, True, True, True, False], r
+
+
+@test('train_dir')
+async def t_train_dir(pg):
+    # 이전 역 쪽 문 앞에 서서 "다음 역으로"를 골라도 다음 역으로 간다. 고르지 않고 문으로 걸어가면 이전 역으로 간다
+    r = await ev(pg, """const o=[];for(const pick of['go','back']){start();G.wave=3;G.mxW=3;G.sv={w:3,c:0};g.setZone('plat');g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=0});G.phase='fight';P.x=12;P.z=4.4;
+      for(let i=0;i<3000&&!G.trc;i++){P.x=12;P.z=4.4;P.hp=P.max;G.note=0;if(!G.trc)G.pause=false;run(1);if(i%30===0)await new Promise(r=>setTimeout(r,25))}
+      const a=!!G.trc,z=G.zone;await new Promise(r=>setTimeout(r,450));window.dispatchEvent(new KeyboardEvent('keydown',{code:pick==='go'?'Enter':'Digit3'}));for(let i=0;i<900&&!G.trans;i++)run(1);o.push([a,z,G.dir]);await new Promise(r=>setTimeout(r,600))}return o""")
+    return r == [[True, 'plat', 1], [True, 'plat', -1]], r
+
+
+@test('boss_aid')
+async def t_boss_aid(pg):
+    # 초보: 같은 보스에게 질 때마다 다음 도전에서 보스 체력이 20%씩, 세 번 뒤에는 5%씩(최대 75%) 줄고, 고수는 그대로다
+    r = await ev(pg, """const o={};for(const m of['e','h']){o[m]=[];for(let i=0;i<9;i++){G.mode=m;start();G.mode=m;G.wave=5;G.sv={w:5,c:0};g.bioSet(3);G.cs=null;G.quiet=1;G.pause=false;G.note=0;g.bioWave(3);const b=G.hallBoss;o[m].push(b.max);P.inv=0;P.hp=1;G.bint=null;G.pause=false;for(let k=0;k<20&&!P.dead;k++){P.inv=0;P.shield=0;P.hp=1;g.hurtPlayer(b,9999)}if(!P.dead)return 'alive'}}return o""")
+    if not isinstance(r, dict): return False, r  # 쓰러뜨리지 못함
+    e = [round(v / r['e'][0], 2) for v in r['e']]
+    return e == [1, .8, .6, .4, .35, .3, .25, .25, .25] and len(set(r['h'])) == 1, [e, r['h']]
+
+
 @test('bio_boss')
 async def t_bio_boss(pg):
     # 한강 괴물: 빨간 줄 밖은 안전, 쓸기는 점프로 넘기, 난간 앞에서 때릴 수 있음. 버스 기사: 급정거는 막기로 버티면 기사가 휘청, 핸들은 점프
     r = await ev(pg, BIO + """const o={};g.bioSet(2);skip();G.phase='x';G.bmin=46;G.bmax=73.6;const h=g.monSpawn('han',60,-4.75,{still:1});h.bip=0;h.said=1;h.tkT=99;G.hallBoss=h;run(120);
-      const set=(x,z)=>{P.hp=P.max=1e6;P.inv=0;P.hurtT=0;P.x=x;P.z=z;P.y=0;P.vx=P.vz=P.vy=0;P.onG=true;h.han.t=99};
+      const set=(x,z)=>{P.hp=P.max=1e6;P.inv=0;P.hurtT=0;P.x=x;P.z=z;P.y=0;P.vx=P.vz=P.vy=0;P.onG=true;h.han.m='rail';h.han.cd=99;h.x=60;h.han.sd=-1};
       set(58,1);g.hanSlam(h,58,1);run(80);o.slam=P.hp<1e6;run(80);set(58,1);g.hanSlam(h,61,1);run(80);o.slamSafe=P.hp===1e6;run(80);
       set(56,1);g.hanSweep(h,1);run(200);o.sweep=P.hp<1e6;set(56,1);g.hanSweep(h,1);for(let i=0;i<200;i++){P.y=1.2;P.vy=0;run(1)}o.sweepJump=P.hp===1e6;
-      set(60,-4.2);P.ang=Math.PI;run(2);P.ang=Math.PI;const hp=h.hp;for(let i=0;i<60;i++){P.ang=Math.PI;if(i%15===0)tap('KeyJ');else run(1)}o.reach=h.hp<hp;h.hp=1;g.hitEnemy(h,{dmg:99,aoe:1,nb:1},1);for(let i=0;i<300;i++){G.pause=false;run(1)}o.hanGone=!g.enemies.includes(h);
+      set(60,-4.2);P.ang=Math.PI;run(2);P.ang=Math.PI;const hp=h.hp;for(let i=0;i<60;i++){P.ang=Math.PI;h.x=P.x;if(i%15===0)tap('KeyJ');else run(1)}o.reach=h.hp<hp;h.hp=1;g.hitEnemy(h,{dmg:99,aoe:1,nb:1},1);for(let i=0;i<300;i++){G.pause=false;run(1)}o.hanGone=!g.enemies.includes(h);
       g.bioSet(1);for(const a of g.bioA)a.sit=1;G.cs=null;G.phase='x';G.bmin=.4;G.bmax=15.4;const mk=()=>{g.enemies.forEach(kill);run(20);const e=g.monSpawn('driver',11,0,{still:1});e.bip=0;e.said=1;e.tkT=99;e.cd=99;e.brT=99;e.hp=e.max=1e6;P.hp=P.max=1e6;P.inv=0;P.hurtT=0;P.x=6;P.z=0;P.y=0;P.vx=P.vz=0;P.onG=true;P.ang=Math.PI/2;return e};
       const act=(k,t,f)=>{const e=mk();e.st='wind';e.stT=t;e.atkKind=k;e.lk=-Math.PI/2;for(let i=0;i<150;i++){G.pause=false;e.cd=99;f&&f(e,i);run(1);if(e.st==='stun')o.stun=1}g.K.guard=false;return P.hp<1e6};
       o.brake=act('mbrake',.6);o.brakeGuard=act('mbrake',.6,()=>{g.K.guard=true;P.guard=true});o.wheel=act('mwheel',.4);o.wheelJump=act('mwheel',.4,()=>{P.y=1;P.vy=0});return o""")
