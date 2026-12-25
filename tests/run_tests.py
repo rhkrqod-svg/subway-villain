@@ -424,6 +424,20 @@ async def t_giant_full(pg):
     r = await ev(pg, BIO + """const o={};for(const [k,c] of[['han',2],['chief',6]])for(const m of['e','h']){start();G.mode=m;G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(c);G.cs=null;G.quiet=1;g.enemies.length=0;const e=g.monSpawn(k,55,0);e.hp=e.max=1e7;const seen={},kind=()=>Object.entries(e.han).filter(([n,v])=>Array.isArray(v)||(v&&v.isObject3D)).map(([n])=>n).sort().join();let k0='',err='';try{for(let i=0;i<5400;i++){P.hp=P.max=1e7;P.dead=false;P.vir=0;P.virT=0;P.stunT=0;G.pause=false;G.note=0;if(G.bint)g.bossIntroEnd();P.x=52;P.z=0;for(const q of g.enemies)if(q!==e)q.hp=0;run(1);if(i===60)k0=kind();if(e.han)seen[e.han.m]=1}}catch(x){err=String(x)}o[k+m]=[err,kind()===k0&&k0.length>0,Object.keys(seen).length,k0]}return o""")
     return len(r) == 4 and all(v[0] == '' and v[1] and v[2] >= 4 for v in r.values()), r
 
+@test('gone_clean')
+async def t_gone_clean(pg):
+    # 사라진 적과 장면 배우는 말풍선 그림과 뼈대 그림까지 지운다(전에는 다시 도전할 때마다 메모리에 남았다)
+    r = await ev(pg, BIO + """start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(2);G.cs=null;G.quiet=1;g.enemies.length=0;let sk=0,mp=0;const wrap=a=>{a.rig.sk={dispose(){sk++}};a.bub={isObject3D:true,parent:null,material:{map:{dispose(){mp++}},dispose(){}}}};for(let i=0;i<3;i++)wrap(g.monSpawn('run',10+i,0,{still:1}));const a=[g.enemies.length];g.bioSet(3);a.push(sk,mp);sk=mp=0;const q=g.monSpawn('run',10,0,{still:1});g.enemies.length=0;wrap(q);g.bioA.push(q);g.bioSet(4);a.push(sk,mp,g.bioA.includes(q));return a""")
+    return r == [3, 3, 3, 1, 1, False], r
+
+@test('boss_resume')
+async def t_boss_resume(pg):
+    # 보스전 중에 꺼져도 보스 바로 앞에서 잇는다. 보스를 못 만난 저장과 다른 장의 기록은 장 처음부터 잇는다
+    r = await ev(pg, """start();G.pick='d';const o=[],go=async L=>{g.PR.locD=Object.assign({route:2,w:5,bn:3,mx:5,rd:1,hall:1,cp:1,t:1},L);G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,200));G.state='play';for(let i=0;i<30;i++){G.pause=false;G.note=0;P.hp=P.max=1e6;run(1)}return [G.bio,G.bs]};
+      for(let b=2;b<=6;b++){const a=await go({bio:b}),x=P.x;G.cs=null;G.bq=[];g.bioBack(b);const k0=g.PR.locD.bk;for(let i=0;i<3000&&G.phase!=='bioBoss';i++){G.pause=false;G.note=0;P.hp=P.max=1e6;if(!G.cs)P.x+=.12;run(1)}const k1=g.PR.locD.bk,c=await go({bio:b,bk:k1}),y=P.x;o.push([a[0]===b,a[1]<2,k0===0,k1===b,c[0]===b,c[1]>=2,y>x+20]);const d=await go({bio:b===6?2:b+1,bk:b});o[o.length-1].push(d[1]<2)}
+      return o""")
+    return len(r) == 5 and all(all(v) for v in r), r
+
 @test('corner_free')
 async def t_corner_free(pg):
     # 벽에 붙은 차나 버스 뒤 구석에 밀려 들어간 괴물은 도로 쪽으로 빠져나온다(전에는 끼어서 서로 못 때렸다)
@@ -546,11 +560,11 @@ async def t_train_dir(pg):
 
 @test('boss_aid')
 async def t_boss_aid(pg):
-    # 초보: 같은 보스에게 질 때마다 다음 도전에서 보스 체력이 15%씩, 네 번 뒤에는 5%씩(최대 75%) 줄고, 고수는 그대로다
+    # 초보: 같은 보스에게 질 때마다 다음 도전에서 보스 체력이 20%씩, 세 번 뒤에는 5%씩(최대 75%) 줄고, 고수는 그대로다
     r = await ev(pg, """const o={};for(const m of['e','h']){o[m]=[];for(let i=0;i<9;i++){G.mode=m;start();G.mode=m;G.wave=5;G.sv={w:5,c:0};g.bioSet(3);G.cs=null;G.quiet=1;G.pause=false;G.note=0;g.bioWave(3);const b=G.hallBoss;o[m].push(b.max);P.inv=0;P.hp=1;G.bint=null;G.pause=false;for(let k=0;k<20&&!P.dead;k++){P.inv=0;P.shield=0;P.hp=1;g.hurtPlayer(b,9999)}if(!P.dead)return 'alive'}}return o""")
     if not isinstance(r, dict): return False, r  # 쓰러뜨리지 못함
     e = [round(v / r['e'][0], 2) for v in r['e']]
-    return e == [1, .85, .7, .55, .4, .35, .3, .25, .25] and len(set(r['h'])) == 1, [e, r['h']]
+    return e == [1, .8, .6, .4, .35, .3, .25, .25, .25] and len(set(r['h'])) == 1, [e, r['h']]
 
 
 @test('bio_boss')
