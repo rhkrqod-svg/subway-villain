@@ -327,6 +327,17 @@ async def t_bio_story(pg, reload):
           and z == ['seoul', 'bridge', 'lab', 'seoul', 'ruin', 'park', 'tower', 'ruin', 'bus', 'bus', 'plat', 0])
     return ok, [r, z]
 
+@test('story_thread')
+async def t_story_thread(pg):
+    # 이야기 앞뒤: 병원장이 어디로 갔는지, 경찰이 왜 마음을 바꿨는지, 약이 어디서 났는지 결말 전에 나오고, 장면 중에는 공격 버튼만 보인다
+    r = await ev(pg, BIO + """const o={cine:[]},D=document.getElementById('dlg'),st=document.getElementById('stage');
+      const rec=(b,f)=>{g.bioSet(b);skip();const L=[];let last='';f();run(6);o.cine.push(st.classList.contains('cine'));for(let i=0;i<60*45&&G.cs;i++){run(1);const t=D.textContent;if(t!==last){last=t;L.push(t)}}run(6);o.cine.push(st.classList.contains('cine'));return L.join('/')};
+      o.ruin=rec(4,g.ruinOut);o.park=rec(5,g.parkOut);o.tower=rec(6,g.finale);return o""")
+    t = r['tower']
+    ok = (r['cine'] == [True, False] * 3 and '원장은 약 가방만' in r['ruin'] and '많이 먹으면 독' in r['ruin'] and 'CCTV' in r['park'] and '먼저 덤빈 건' in r['park']
+          and 0 <= t.find('한 상자 숨겨') < t.find('뿌렸는데') < t.find('돌아왔어요') < t.find('당신만 안 변한'))
+    return ok, r
+
 @test('bio_monsters')
 async def t_bio_mon(pg):
     # 괴물 공격마다: 가만히 있으면 맞고, 정해진 방법으로 피하면 안 맞는다. 자폭은 다른 괴물도 날리고, 감염 100%는 잠깐 느려질 뿐 쓰러뜨리지 않는다
@@ -685,6 +696,19 @@ async def t_hud_ghost(pg):
     r = await ev(pg, BIO + """const L=()=>document.getElementById('hudL').classList.contains('low');const hurt=h=>{P.max=1e4;P.hp=h;P.inv=0;P.dead=false;G.cs=null;g.hurtPlayer({x:P.x+1,z:P.z,bang:{}},1,true)};hurt(2000);const a=L()&&P.hp<3000;hurt(9000);const b=L();
 g.bioSet(1);G.cs=null;G.cineOn=0;const {x:cx,z:cz}=g.cam.position,n={x:cx+(P.x-cx)*.5,z:cz+(P.z-cz)*.5,rig:{root:{visible:true}}};g.bioA.push(n);g.bigGhost();const h=n.rig.root.visible;n.x+=9;n.z+=9;g.bigGhost();const v=n.rig.root.visible;g.bioA.pop();return [a,b,h,v]""")
     return r == [True, False, False, True], r
+
+@test('mob_growth')
+async def t_mob_growth(pg):
+    # 일반 몹과 중간 보스는 주인공이 자란 만큼 강해지고, 보스는 표의 수치 그대로다. 그래도 그 장의 보스가 중간 보스보다 튼튼하다
+    r = await ev(pg, BIO + """G.wave=5;g.bioSet(2);G.cs=null;const M=(lv,str,mx)=>{P.lv=lv;P.st.str=str;P.max=mx;g.enemies.length=0;return ['walk','brute','han'].map(k=>{const e=g.monSpawn(k,30,0,{still:1});return [e.max,e.dm]})};const a=M(20,30,500),b=M(50,120,1600);return {a,b}""")
+    a, b = r['a'], r['b']
+    return all(b[i][0] > a[i][0] * 1.5 and b[i][1] > a[i][1] * 1.4 for i in (0, 1)) and b[2] == a[2] and b[1][0] < b[2][0], r
+
+@test('hero_hole')
+async def t_hero_hole(pg):
+    # 큰 괴물이 주인공 앞을 막으면 주인공 둘레 구멍이 열렸다가 비키면 닫힌다
+    r = await ev(pg, BIO + """G.wave=5;g.bioSet(4);G.cs=null;G.cineOn=false;g.enemies.length=0;const e=g.monSpawn('amb',55,0,{still:1});P.y=0;P.z=0;e.z=0;e.x=55;const see=x=>{P.x=x;g.cam.position.x=x-6;g.cam.position.z=0;g.bigGhost();return G.hole};return [see(57),see(80)]""")
+    return r == [1, 0], r
 
 async def main():
     html = open(FILE, encoding='utf-8').read()
