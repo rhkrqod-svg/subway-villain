@@ -145,7 +145,7 @@ async def t_drop(pg):
       G.wave=3;const early=[grade('n'),grade('m'),grade('b','umb')];
       G.wave=4;const bubble=[grade('m'),grade('b','lady')];
       G.inf=true;const endless=[grade('m'),grade('b','flora')];
-      Math.random=random;return [early,bubble,endless,g.dropHtml().includes('table')]""")
+      Math.random=random;G.inf=false;G.wave=1;return [early,bubble,endless,g.dropHtml().includes('table')]""")
     return r == [[2, 2, 2], [3, 3], [3, 3], True], r
 
 @test('ki_capacity')
