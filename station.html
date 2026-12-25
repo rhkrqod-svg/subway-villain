@@ -3427,7 +3427,7 @@ LOOKS.push(
 /* 체력, 공격 배율, 속도 (초보 기준). 고수는 MHD배, 장이 오를수록 조금씩 강해진다 */
 const MST={cop:[560,2,1.6],walk:[420,2.2,1.5],run:[340,2.1,4.1],spit:[300,1.9,1.5],boom:[420,2.3,1.9],crawl:[290,2,3.5],brute:[2300,2.4,2.3],scream:[1900,2.1,2.2],spider:[2100,2.3,3.2],driver:[12000,3.7,3.1],han:[14000,3.8,0],zero:[18500,3.8,3.9]},MHD=[4,3,2.8], /* 고수 배율: 체력, 공격, 보스 공격 */
 /* 2막 보스는 무협고수(초보 7,485 / 고수 51,088)보다 세고 뒤로 갈수록 더 세다. 체력은 장 배율 없이 이 값 그대로 [초보, 고수] */
-MBH={driver:[12000,60000],han:[14000,70000],zero:[18500,82000]},
+MBH={driver:[12000,60000],han:[14000,62000],zero:[18500,82000]},
 /* 보스마다 가장 아픈 한 방의 기본 피해 [초보, 고수]: 과속 들이받기, 격분한 내리치기, 집단 감염 */
 MSIG={driver:[42,68],han:[48,70],zero:[48,64]},bigHit=k=>MSIG[k][G.mode==='h'?1:0];
 Object.assign(MTALK,{brute:['여기… 두 자리… 다 내 자리…','좁아… 다 비켜…'],scream:['여보세요!! 들려?! 여보세요오!!','어, 나 지금 버스야아아!!'],mspider:['가방은… 앞으로… 안 멘다…','등에… 뭐가… 있다…']});
@@ -3689,7 +3689,7 @@ const wMat=(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,de
 function warnDisc(x,z,R,t,cb,src,c=0xff2a1a){const g=new T.Group(),a=new T.Mesh(geo('wdC',()=>{const q=new T.CircleGeometry(1,40);q.rotateX(-PI/2);return q}),wMat(c,.34)),b=new T.Mesh(geo('wdR',()=>{const q=new T.RingGeometry(.94,1,48);q.rotateX(-PI/2);return q}),wMat(c,.9));g.add(a,b);b.scale.setScalar(R);g.position.set(x,.045,z);return bioAdd(g,f=>{const k=Math.min(1,f.t/t);a.scale.setScalar(Math.max(.05,R*k));a.material.opacity=.22+.16*abs(sin(G.t*13));if(src&&gone(src)&&cb&&!f.keep)return true;if(k>=1){if(cb)cb();return true}})}
 /* 빨간 줄: (x,z)에서 ang 방향으로 길이 L, 폭 w */
 function warnLine(x,z,ang,L,w,t,cb,src,c=0xff2a1a){const g=new T.Group(),q=geo('wlP',()=>{const y=new T.PlaneGeometry(1,1);y.rotateX(-PI/2);y.translate(0,0,.5);return y}),a=new T.Mesh(q,wMat(c,.3)),b=new T.Mesh(q,wMat(c,.4));g.add(a,b);b.scale.set(w,1,L);g.position.set(x,.045,z);g.rotation.y=ang;return bioAdd(g,f=>{const k=Math.min(1,f.t/t);a.scale.set(w,1,Math.max(.05,L*k));b.material.opacity=.16+.12*abs(sin(G.t*13));if(src&&gone(src))return true;if(k>=1){if(cb)cb();return true}})}
-function bioHit(e,x,z,d,ub){if(P.dead||P.inv>0)return false;if(d<40&&G.mode==='h'&&e.han&&e.look.mon==='chief')d*=.7;/* 고수 병원장: 자잘한 공격만 약하게, 가장 아픈 한 방은 그대로 */const h0=P.hp;hurtPlayer({x,z,bang:{},look:e.look},Math.round(d*(e.dm||1)),ub);return P.hp<h0}
+function bioHit(e,x,z,d,ub){if(P.dead||P.inv>0)return false;if(d<40&&G.mode==='h'&&e.han)d*=e.look.mon==='chief'?.7:.8;/* 고수 한강 괴물과 병원장: 자잘한 공격만 약하게, 가장 아픈 한 방은 그대로 */const h0=P.hp;hurtPlayer({x,z,bang:{},look:e.look},Math.round(d*(e.dm||1)),ub);return P.hp<h0}
 function onLine(x,z,ang,L,w){const f=fwd(ang),dx=P.x-x,dz=P.z-z,al=dx*f[0]+dz*f[1],si=abs(dx*f[1]-dz*f[0]);return al>-.2&&al<L&&si<w/2+.18}
 function mist(x,y,z,n,sp=1){for(let i=0;i<n;i++){const m=new T.Sprite(new T.SpriteMaterial({map:glowTex,color:i%3?0x8a0d18:0xc01c28,transparent:true,opacity:.5,depthWrite:false})),vx=rnd(-.35,.35),vz=rnd(-.35,.35),s=rnd(.5,.9)*sp;m.position.set(x+rnd(-.25,.25)*sp,y+rnd(-.2,.25)*sp,z+rnd(-.25,.25)*sp);scene.add(m);fxs.push({m,life:1.5,max:1.5,up:(f,dt)=>{const k=1-f.life/f.max;m.position.x+=vx*dt;m.position.z+=vz*dt;m.position.y+=.25*dt;m.scale.setScalar(s*(1+k*1.6));m.material.opacity=.5*(1-k)}})}}
 /* 붉은 기침: 방향으로 뿜는 물방울 */
