@@ -444,6 +444,12 @@ async def t_fallen_clear(pg):
     r = await ev(pg, BIO + """const o=[];for(const [k,c] of[['han',2],['chief',6],['amb',4]]){start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(c);G.cs=null;G.quiet=1;g.enemies.length=0;const e=g.monSpawn(k,55,0,{still:1});if(e.han){e.han.m='deck';e.han.g.position.y=0}e.hp=0;e.st='dead';e.stT=3;const see=x=>{P.x=x;P.z=0;P.y=0;e.x=55;e.z=0;G.cineOn=false;e.rig.root.visible=true;g.cam.position.x=x-5;g.cam.position.z=0;g.bigGhost();return !!e.gho};o.push([see(57),see(75)])}return o""")
     return r == [[True, False]] * 3, r
 
+@test('note_key')
+async def t_note_key(pg):
+    # 능력치를 올리라는 쪽지가 떴을 때 B를 누르면 바로 능력치 창이 열린다. 다른 쪽지는 B로 닫히기만 한다
+    r = await ev(pg, """start();const o=[];for(const op of[1,0]){G.pause=false;G.note=0;g.enemies.forEach(e=>{e.hp=0;e.st='dead'});g.notice('쪽지','내용',op);const a=G.note;if(!op)G.noteS=performance.now()-1000;dispatchEvent(new KeyboardEvent('keydown',{code:'KeyB',cancelable:true}));o.push([a,G.note,!!G.pause])}return o""")
+    return r == [[2, 0, True], [2, 0, False]], r
+
 @test('corner_free')
 async def t_corner_free(pg):
     # 벽에 붙은 차나 버스 뒤 구석에 밀려 들어간 괴물은 도로 쪽으로 빠져나온다(전에는 끼어서 서로 못 때렸다)

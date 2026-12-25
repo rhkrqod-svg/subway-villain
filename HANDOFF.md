@@ -273,6 +273,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | gone_clean | 사라진 적과 장면 배우의 말풍선·뼈대 그림이 메모리에서 지워지는지 |
   | boss_resume | 보스전 중에 꺼져도 보스 바로 앞에서 잇는지, 다른 장 기록에는 영향이 없는지 |
   | fallen_clear | 쓰러진 큰 보스의 몸이 카메라를 막으면 비쳐 보이는지 |
+  | note_key | 능력치를 올리라는 쪽지에서 B를 누르면 바로 창이 열리는지 |
   | corner_free | 벽에 붙은 차나 버스 뒤 구석에 낀 괴물이 도로 쪽으로 빠져나오는지 |
   | boss_level | 2막과 3막 보스 이름 옆 숫자가 Lv.4부터 Lv.9까지 장마다 오르는지 |
   | boss_poise | 사람형 보스가 연타에 묶이지 않고 버티며 반격하는지, 뒤의 보스일수록 빨리 버티는지 |
