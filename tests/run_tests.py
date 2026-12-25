@@ -438,6 +438,12 @@ async def t_boss_resume(pg):
       return o""")
     return len(r) == 5 and all(all(v) for v in r), r
 
+@test('fallen_clear')
+async def t_fallen_clear(pg):
+    # 쓰러진 큰 보스의 몸이 카메라 앞을 막으면 비쳐 보인다. 멀리 있으면 그대로다
+    r = await ev(pg, BIO + """const o=[];for(const [k,c] of[['han',2],['chief',6],['amb',4]]){start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(c);G.cs=null;G.quiet=1;g.enemies.length=0;const e=g.monSpawn(k,55,0,{still:1});if(e.han){e.han.m='deck';e.han.g.position.y=0}e.hp=0;e.st='dead';e.stT=3;const see=x=>{P.x=x;P.z=0;P.y=0;e.x=55;e.z=0;G.cineOn=false;e.rig.root.visible=true;g.cam.position.x=x-5;g.cam.position.z=0;g.bigGhost();return !!e.gho};o.push([see(57),see(75)])}return o""")
+    return r == [[True, False]] * 3, r
+
 @test('corner_free')
 async def t_corner_free(pg):
     # 벽에 붙은 차나 버스 뒤 구석에 밀려 들어간 괴물은 도로 쪽으로 빠져나온다(전에는 끼어서 서로 못 때렸다)
