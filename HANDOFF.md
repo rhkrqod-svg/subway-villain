@@ -16,6 +16,7 @@
   - **2막·3막 맵** (`bioKit`, `bakeList`): 게임 코드로 만든 도형을 블렌더에서 재질·빛·그늘과 함께 구운 `models/bio-<맵>.glb`로 바꿔 그림. 충돌과 규칙은 원래 코드 그대로. 맵 코드(`buildRuin` 등)를 고치면 다시 구워야 함: `node tools/blender/export_bio.js <playwright-core> <게임 주소> <폴더>` → `blender -b --factory-startup -P tools/blender/build_bio_kits.py -- <폴더> 192 <맵>` → glb는 `models/`로, `-floor.png`는 webp로 바꿔 `models/`로. 블렌더에서만 더하는 디테일은 `bio_detail.py`. `?nobake=1`이면 굽기 전 모습.
   - **화면 효과** (`fxRender`): 좋은 기기(`FX.q` 2)는 구석 그늘·바닥 안개(`MIST`)·또렷함까지, 휴대폰(1)은 빛 번짐과 색만. 떠다니는 먼지 `MOTE`, 캐릭터 가장자리 빛 `RIMZ`, 물웅덩이 `RF.p`.
   - **밤하늘**: `SKYC`에 맵마다 색과 구름 양, `skyTick`이 카메라를 따라다니는 둥근 하늘을 그린다. 먼 산과 타워 그림은 `hillPaint`, `towerPaint`.
+  - **먼 도시와 병원**: `cityRing`이 도시 야경을 원통으로 둘러 카메라를 따라다니게 한다(다리, 공원, 전망대. `dry`면 물빛 없음). 병원 앞면은 `hospPaint`. 승강장 끝 벽 포스터는 `postA`, `postB`, `lineTex`, 열차 안 광고는 `CADS`에 글을 더하면 된다.
   - **타격·연기 효과**: 연기·불·물보라는 모두 `smokeFx`(주황이면 불꽃), 먼지 `dust`, 괴물 피 `gore`와 바닥 핏자국 `splat`(28개까지 돌려 씀), 위험 표시 무늬 `teleTex`. 카메라 앞을 막는 승객은 `bigGhost`가 숨긴다.
   - **관성** (`inertia`): 출발·멈춤·회전·넉백 때 몸통과 팔이 늦게 따라옴. 걷기·뛰기·전력 질주는 발 순서를 맞춰 섞음(`LOCO`, `clipSmooth`).
   - 다시 만들기: `tools/blender/`의 `build_station_kit.py`(승강장), `build_zone_kits.py`(대합실·계단·거리·열차 안), `build_char_kit.py`(옛 캐릭터), `build_people.py`(새 사람 몸과 옷), `build_motion.py`(동작), `build_car_kit.py`(자동차 `car-kit.glb`, 끝에 `van`을 붙이면 구급차 `van-kit.glb`), `make_floor.py`(바닥 질감). 최종본은 샘플 320 이상. 파일을 바꾸면 코드의 `?v=` 숫자를 올릴 것.
