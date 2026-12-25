@@ -395,8 +395,8 @@ async def t_first_train(pg):
 async def t_chief_weak(pg):
     # 거대 병원장은 탑에서 뛰어내린 직후와 기절한 동안 두 배로 아프다. 평소와 다른 보스는 그대로다
     r = await ev(pg, BIO + """start();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(6);G.cs=null;G.quiet=1;const o={};const hit=(k,f)=>{g.enemies.length=0;const e=g.monSpawn(k,40,0,{still:1});e.hp=e.max=1e7;e.han=e.han||null;P.S.crit=0;P.x=39;P.z=0;P.ang=Math.PI/2;e.ang=-Math.PI/2;e.st='walk';const R=Math.random;Math.random=()=>.99;f(e);const h=e.hp;g.hitEnemy(e,{dmg:20,nb:1},1);Math.random=R;return h-e.hp};
-      o.n=hit('chief',e=>{e.han.wkT=0});o.w=hit('chief',e=>{e.han.wkT=G.t+3});o.s=hit('chief',e=>{e.st='stun';e.stT=2});o.c=hit('clown',e=>{});o.cs=hit('clown',e=>{e.st='stun';e.stT=2});return o""")
-    return r['n'] > 0 and abs(r['w'] - 2 * r['n']) <= 1 and abs(r['s'] - 2 * r['n']) <= 1 and r['c'] == r['cs'], r
+      o.n=hit('chief',e=>{e.han.wkT=0});o.w=hit('chief',e=>{e.han.wkT=G.t+3});o.s=hit('chief',e=>{e.st='stun';e.stT=2});o.c=hit('clown',e=>{});o.cs=hit('clown',e=>{e.st='stun';e.stT=2});G.mode='h';o.hn=hit('chief',e=>{e.han.wkT=0});o.hs=hit('chief',e=>{e.st='stun';e.stT=2});return o""")
+    return r['n'] > 0 and abs(r['w'] - 2 * r['n']) <= 1 and abs(r['s'] - 2 * r['n']) <= 1 and r['c'] == r['cs'] and abs(r['hs'] - 3 * r['hn']) <= 2, r
 
 @test('zone_gaps')
 async def t_zone_gaps(pg):
