@@ -41,7 +41,7 @@ async def ev(pg, body, arg=None):
 async def t_kit(pg):
     import json, re, struct
     root = os.path.dirname(os.path.abspath(FILE)); src = open(FILE, encoding='utf-8').read(); names = set()
-    for k in ('char', 'gear', 'station', 'cabin', 'hall', 'stair', 'street'):
+    for k in ('char', 'gear', 'station', 'cabin', 'hall', 'stair', 'street', 'car', 'van'):
         d = open(os.path.join(root, 'models', k + '-kit.glb'), 'rb').read(); names |= {n['name'] for n in json.loads(d[20:20 + struct.unpack('<I', d[12:16])[0]])['nodes']}
     used = set(re.findall(r"(?:gK|kitInst)\('(\w+)'", src)) | set(re.findall(r'KIT\.([A-Z]\w+)', src))
     tex = [f for f in set(re.findall(r"kitTex\('([\w.]+)'", src)) if not os.path.exists(os.path.join(root, 'models', f))]
@@ -145,7 +145,7 @@ async def t_drop(pg):
       G.wave=3;const early=[grade('n'),grade('m'),grade('b','umb')];
       G.wave=4;const bubble=[grade('m'),grade('b','lady')];
       G.inf=true;const endless=[grade('m'),grade('b','flora')];
-      Math.random=random;return [early,bubble,endless,g.dropHtml().includes('table')]""")
+      Math.random=random;G.inf=false;G.wave=1;return [early,bubble,endless,g.dropHtml().includes('table')]""")
     return r == [[2, 2, 2], [3, 3], [3, 3], True], r
 
 @test('ki_capacity')
@@ -662,6 +662,29 @@ async def t_heavy(pg):
     ok = (r['w'][0] and r['w'][1] > 2.5 and r['wG'][0] is False and r['wG'][1] < r['w'][1] * .65 and r['wS'][0] is False and r['s'] >= 2 and r['sM'] == 0
           and r['r'] == [2, 'cool'] and r['rG'][0] == 0 and r['rS'][0] == 0 and r['b'] == 2 and r['bJ'] == 0)
     return ok, r
+
+@test('bio_bake')
+async def t_bio_bake(pg):
+    # 2막·3막 맵마다 구운 모델과 바닥 빛 그림이 있고, 게임이 그 이름으로 부르는지
+    import json, struct
+    root = os.path.dirname(os.path.abspath(FILE)); src = open(FILE, encoding='utf-8').read(); bad = []
+    for z in ('bus', 'bridge', 'lab', 'ruin', 'park', 'tower'):
+        f = os.path.join(root, 'models', 'bio-%s.glb' % z); d = open(f, 'rb').read(); j = json.loads(d[20:20 + struct.unpack('<I', d[12:16])[0]])
+        if not (j['meshes'] and len(j['images']) == 1 and len(d) < 7e6 and os.path.exists(f[:-4] + '-floor.webp')): bad.append(z)
+    return not bad and "models/bio-'+z+'.glb" in src and '&&bioKit(' not in src and 'bioKit(z);' in src, bad
+
+@test('motion_smooth')
+async def t_motion_smooth(pg):
+    # 달리다 멈추면 몸이 앞으로 쏠렸다가 돌아오고, 서 있으면 흔들림이 가라앉는다
+    r = await ev(pg, """const c={x:0,z:0,ang:0,anim:'run'};const st=(v,n)=>{let m=0;for(let i=0;i<n;i++){c.z+=v/60;const p={};g.inertia(c,p,1/60);m=Math.max(m,Math.abs(c.ine.f));if(!isFinite(p.add.spine[0]))return NaN}return m};const go=st(5,30);st(5,150);const mid=Math.abs(c.ine.f),stop=st(0,25);st(0,200);return [go,mid,stop,Math.abs(c.ine.f)].map(v=>+v.toFixed(3))""")
+    return 0.02 < r[0] < .5 and r[1] < .01 and 0.02 < r[2] < .5 and r[3] < .01, r
+
+@test('hud_ghost')
+async def t_hud_ghost(pg):
+    # 체력이 30% 아래면 체력 막대가 붉어지고, 카메라 앞을 막은 승객은 숨었다가 다시 나온다
+    r = await ev(pg, BIO + """const L=()=>document.getElementById('hudL').classList.contains('low');const hurt=h=>{P.max=1e4;P.hp=h;P.inv=0;P.dead=false;G.cs=null;g.hurtPlayer({x:P.x+1,z:P.z,bang:{}},1,true)};hurt(2000);const a=L()&&P.hp<3000;hurt(9000);const b=L();
+g.bioSet(1);G.cs=null;G.cineOn=0;const {x:cx,z:cz}=g.cam.position,n={x:cx+(P.x-cx)*.5,z:cz+(P.z-cz)*.5,rig:{root:{visible:true}}};g.bioA.push(n);g.bigGhost();const h=n.rig.root.visible;n.x+=9;n.z+=9;g.bigGhost();const v=n.rig.root.visible;g.bioA.pop();return [a,b,h,v]""")
+    return r == [True, False, False, True], r
 
 async def main():
     html = open(FILE, encoding='utf-8').read()

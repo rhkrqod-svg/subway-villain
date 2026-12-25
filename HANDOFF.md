@@ -13,7 +13,22 @@
   - **사람 몸과 옷** (`PPL`, `/* people` 근처): `models/people-m.glb`, `people-f.glb`와 `models/people/*.webp`가 도착하면 `makeRig`이 새 몸을 씀(`rig.nb`). 뼈 하나하나가 예전 관절 `J`에 묶여 있어 판정과 이벤트는 그대로. 옷 그림(지퍼, 넥타이, "경찰 POLICE")은 `outfit`/`ovTex`가 캔버스로 그림.
   - **동작** (`MO`, `clipFor`, `posePeople`): `models/motion.json`의 동작 데이터를 상태에 맞춰 섞음. 공격 판정 시간은 예전 값 그대로.
   - 새 몸을 못 불러오면 아래의 옛 몸으로 진행됨. 옛 캐릭터는 뼈대·동작·색은 `makeRig` 그대로이고, `gK('이름', 기본도형)`으로 부른 부위의 모양만 `char-kit.glb`에서 가져옴. 좌우가 다른 부위는 `mir`로 뒤집음.
-  - 다시 만들기: `tools/blender/`의 `build_station_kit.py`(승강장), `build_zone_kits.py`(대합실·계단·거리·열차 안), `build_char_kit.py`(옛 캐릭터), `build_people.py`(새 사람 몸과 옷), `build_motion.py`(동작), `make_floor.py`(바닥 질감). 최종본은 샘플 320 이상. 파일을 바꾸면 코드의 `?v=` 숫자를 올릴 것.
+  - **2막·3막 맵** (`bioKit`, `bakeList`): 게임 코드로 만든 도형을 블렌더에서 재질·빛·그늘과 함께 구운 `models/bio-<맵>.glb`로 바꿔 그림. 충돌과 규칙은 원래 코드 그대로. 맵 코드(`buildRuin` 등)를 고치면 다시 구워야 함: `node tools/blender/export_bio.js <playwright-core> <게임 주소> <폴더>` → `blender -b --factory-startup -P tools/blender/build_bio_kits.py -- <폴더> 192 <맵>` → glb는 `models/`로, `-floor.png`는 webp로 바꿔 `models/`로. 블렌더에서만 더하는 디테일은 `bio_detail.py`. `?nobake=1`이면 굽기 전 모습.
+  - **화면 효과** (`fxRender`): 좋은 기기(`FX.q` 2)는 구석 그늘·바닥 안개(`MIST`)·또렷함까지, 휴대폰(1)은 빛 번짐과 색만. 떠다니는 먼지 `MOTE`, 캐릭터 가장자리 빛 `RIMZ`, 물웅덩이 `RF.p`.
+  - **밤하늘**: `SKYC`에 맵마다 색과 구름 양, `skyTick`이 카메라를 따라다니는 둥근 하늘을 그린다. 먼 산과 타워 그림은 `hillPaint`, `towerPaint`.
+  - **먼 도시와 병원**: `cityRing`이 도시 야경을 원통으로 둘러 카메라를 따라다니게 한다(다리, 공원, 전망대. `dry`면 물빛 없음). 병원 앞면은 `hospPaint`. 승강장 끝 벽 포스터는 `postA`, `postB`, `lineTex`, 열차 안 광고는 `CADS`에 글을 더하면 된다.
+  - **심야버스**: `busShell(dim)`(1 다리, 2 무너진 거리)에 `busSkin`이 겉칠(`busPaint` 한 장에 옆면 둘, 앞, 뒤, 지붕)을 입힌다. 버스 자리나 자세를 바꾸면 그 맵을 다시 구워야 한다
+  - **서울 밤거리 창문**: `litWin`이 구운 그림의 밝은 창에만 커튼, 블라인드, 사람 그림자를 그린다. 창 자리는 `BWIN`(build_zone_kits.py의 창 치수와 같아야 함). 편의점 안은 `storePaint`
+  - **젖은 바닥**: `wet(o,k)`은 k마다 셰이더를 따로 만든다(`customProgramCacheKey`가 없으면 처음 만든 값이 모든 바닥에 쓰인다). 야외는 번지는 비침, 웅덩이만 또렷함. 폰은 번짐을 절반만 계산
+  - **타격 고리와 칼바람**: `ringTex`, `slTex`. 무기 자국은 `trailTick`이 곡선으로 잇는다
+  - **버스 창밖**: `farTex`(천천히)와 `nearTex`(빠르게) 두 겹. `U.out`에 [그림, 빠르기]
+  - **공격 예고**: `warnDisc`, `warnLine`, `ubRing`은 `teleTex`(안쪽 차오름)와 `edgeTex`(테두리 눈금)를 쓴다. 판정 크기는 반지름 그대로라 그림만 바꿔도 된다. 퍼지는 고리(`ringWave`, 비명)는 `waveDress`가 막과 결을 씌운다. 자동 플레이 봇이 `TorusGeometry`로 고리를 알아보므로 그 도형은 남겨 둔다
+  - **스킬 충격파와 분신**: `gndTex`(바닥 결), `cutTex`(칼빛), `pillarFx`(빛기둥). 분신은 윤곽만 빛나는 셰이더(`ghostFx`)
+  - **무적 시간**: 주인공이 깜빡이며 사라지지 않고 몸이 옅게 빛난다(`P.invA`). 시험 환경(`kitOff()`)에서는 예전처럼 깜빡인다
+  - **큰 모니터**: 폭 1500, 1800, 2400부터 정보 표시와 대사를 비례해 키운다(CSS `zoom`)
+  - **타격·연기 효과**: 연기·불·물보라는 모두 `smokeFx`(주황이면 불꽃), 먼지 `dust`, 괴물 피 `gore`와 바닥 핏자국 `splat`(28개까지 돌려 씀), 위험 표시 무늬 `teleTex`. 카메라 앞을 막는 승객은 `bigGhost`가 숨긴다.
+  - **관성** (`inertia`): 출발·멈춤·회전·넉백 때 몸통과 팔이 늦게 따라옴. 걷기·뛰기·전력 질주는 발 순서를 맞춰 섞음(`LOCO`, `clipSmooth`).
+  - 다시 만들기: `tools/blender/`의 `build_station_kit.py`(승강장), `build_zone_kits.py`(대합실·계단·거리·열차 안), `build_char_kit.py`(옛 캐릭터), `build_people.py`(새 사람 몸과 옷), `build_motion.py`(동작), `build_car_kit.py`(자동차 `car-kit.glb`, 끝에 `van`을 붙이면 구급차 `van-kit.glb`), `make_floor.py`(바닥 질감). 최종본은 샘플 320 이상. 파일을 바꾸면 코드의 `?v=` 숫자를 올릴 것.
   - 사람 자료 출처: Blender Human Base Meshes(CC0), Quaternius Universal Animation Library 1·2(CC0). 원본은 저장소에 넣지 않음.
 - **화면 마감** (`fxRender`, `wet`): 바닥 반사, 빛 번짐, 명암과 색 보정. 품질 `FX.q`는 2(전부) → 1(반사 끔) → 0(전부 끔). 터치 기기는 1에서 시작하고, 느리면 저절로 한 단계씩 내려감. 구역별 값은 `FX.look`.
 - **디자인 기준 (2026-12-22 새로 정함)**: 서울 7호선 노선도. 짙은 녹흑색 바탕(`--bg`)에 7호선 올리브(`--line7`, 밝은 글씨용 `--line7hi`) 하나만 포인트, 경고·게임 오버만 주황빨강(`--red`). 각진 판과 왼쪽·위쪽 굵은 올리브 선. 글꼴은 시작 제목 Gasoek One(`--big`), 창 제목 Black Han Sans(`--ttl`), 나머지 IBM Plex Sans KR. 스타일은 `/* look: Seoul line 7 */` 묶음에 모여 있음. 버튼과 알림에 이모지를 쓰지 않음(`noEmo`가 알림에서 지움).
@@ -274,6 +289,9 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | boss_resume | 보스전 중에 꺼져도 보스 바로 앞에서 잇는지, 다른 장 기록에는 영향이 없는지 |
   | fallen_clear | 쓰러진 큰 보스의 몸이 카메라를 막으면 비쳐 보이는지 |
   | note_key | 능력치를 올리라는 쪽지에서 B를 누르면 바로 창이 열리는지 |
+  | bio_bake | 2막·3막 여섯 맵의 구운 모델과 바닥 빛 그림이 있고 게임이 부르는지 |
+  | motion_smooth | 출발·멈춤 때 몸이 쏠렸다가 가라앉는지(관성) |
+  | hud_ghost | 체력이 적을 때 막대가 붉어지는지, 카메라 앞을 막은 승객이 숨었다가 돌아오는지 |
   | corner_free | 벽에 붙은 차나 버스 뒤 구석에 낀 괴물이 도로 쪽으로 빠져나오는지 |
   | boss_level | 2막과 3막 보스 이름 옆 숫자가 Lv.4부터 Lv.9까지 장마다 오르는지 |
   | boss_poise | 사람형 보스가 연타에 묶이지 않고 버티며 반격하는지, 뒤의 보스일수록 빨리 버티는지 |
