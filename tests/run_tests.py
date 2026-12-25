@@ -679,6 +679,13 @@ async def t_motion_smooth(pg):
     r = await ev(pg, """const c={x:0,z:0,ang:0,anim:'run'};const st=(v,n)=>{let m=0;for(let i=0;i<n;i++){c.z+=v/60;const p={};g.inertia(c,p,1/60);m=Math.max(m,Math.abs(c.ine.f));if(!isFinite(p.add.spine[0]))return NaN}return m};const go=st(5,30);st(5,150);const mid=Math.abs(c.ine.f),stop=st(0,25);st(0,200);return [go,mid,stop,Math.abs(c.ine.f)].map(v=>+v.toFixed(3))""")
     return 0.02 < r[0] < .5 and r[1] < .01 and 0.02 < r[2] < .5 and r[3] < .01, r
 
+@test('hud_ghost')
+async def t_hud_ghost(pg):
+    # 체력이 30% 아래면 체력 막대가 붉어지고, 카메라 앞을 막은 승객은 숨었다가 다시 나온다
+    r = await ev(pg, BIO + """const L=()=>document.getElementById('hudL').classList.contains('low');const hurt=h=>{P.max=1e4;P.hp=h;P.inv=0;P.dead=false;G.cs=null;g.hurtPlayer({x:P.x+1,z:P.z,bang:{}},1,true)};hurt(2000);const a=L()&&P.hp<3000;hurt(9000);const b=L();
+g.bioSet(1);G.cs=null;G.cineOn=0;const {x:cx,z:cz}=g.cam.position,n={x:cx+(P.x-cx)*.5,z:cz+(P.z-cz)*.5,rig:{root:{visible:true}}};g.bioA.push(n);g.bigGhost();const h=n.rig.root.visible;n.x+=9;n.z+=9;g.bigGhost();const v=n.rig.root.visible;g.bioA.pop();return [a,b,h,v]""")
+    return r == [True, False, False, True], r
+
 async def main():
     html = open(FILE, encoding='utf-8').read()
     async with async_playwright() as p:

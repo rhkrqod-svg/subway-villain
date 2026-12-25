@@ -15,6 +15,7 @@
   - 새 몸을 못 불러오면 아래의 옛 몸으로 진행됨. 옛 캐릭터는 뼈대·동작·색은 `makeRig` 그대로이고, `gK('이름', 기본도형)`으로 부른 부위의 모양만 `char-kit.glb`에서 가져옴. 좌우가 다른 부위는 `mir`로 뒤집음.
   - **2막·3막 맵** (`bioKit`, `bakeList`): 게임 코드로 만든 도형을 블렌더에서 재질·빛·그늘과 함께 구운 `models/bio-<맵>.glb`로 바꿔 그림. 충돌과 규칙은 원래 코드 그대로. 맵 코드(`buildRuin` 등)를 고치면 다시 구워야 함: `node tools/blender/export_bio.js <playwright-core> <게임 주소> <폴더>` → `blender -b --factory-startup -P tools/blender/build_bio_kits.py -- <폴더> 192 <맵>` → glb는 `models/`로, `-floor.png`는 webp로 바꿔 `models/`로. 블렌더에서만 더하는 디테일은 `bio_detail.py`. `?nobake=1`이면 굽기 전 모습.
   - **화면 효과** (`fxRender`): 좋은 기기(`FX.q` 2)는 구석 그늘·바닥 안개(`MIST`)·또렷함까지, 휴대폰(1)은 빛 번짐과 색만. 떠다니는 먼지 `MOTE`, 캐릭터 가장자리 빛 `RIMZ`, 물웅덩이 `RF.p`.
+  - **타격·연기 효과**: 연기·불·물보라는 모두 `smokeFx`(주황이면 불꽃), 먼지 `dust`, 괴물 피 `gore`와 바닥 핏자국 `splat`(28개까지 돌려 씀), 위험 표시 무늬 `teleTex`. 카메라 앞을 막는 승객은 `bigGhost`가 숨긴다.
   - **관성** (`inertia`): 출발·멈춤·회전·넉백 때 몸통과 팔이 늦게 따라옴. 걷기·뛰기·전력 질주는 발 순서를 맞춰 섞음(`LOCO`, `clipSmooth`).
   - 다시 만들기: `tools/blender/`의 `build_station_kit.py`(승강장), `build_zone_kits.py`(대합실·계단·거리·열차 안), `build_char_kit.py`(옛 캐릭터), `build_people.py`(새 사람 몸과 옷), `build_motion.py`(동작), `make_floor.py`(바닥 질감). 최종본은 샘플 320 이상. 파일을 바꾸면 코드의 `?v=` 숫자를 올릴 것.
   - 사람 자료 출처: Blender Human Base Meshes(CC0), Quaternius Universal Animation Library 1·2(CC0). 원본은 저장소에 넣지 않음.
@@ -279,6 +280,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | note_key | 능력치를 올리라는 쪽지에서 B를 누르면 바로 창이 열리는지 |
   | bio_bake | 2막·3막 여섯 맵의 구운 모델과 바닥 빛 그림이 있고 게임이 부르는지 |
   | motion_smooth | 출발·멈춤 때 몸이 쏠렸다가 가라앉는지(관성) |
+  | hud_ghost | 체력이 적을 때 막대가 붉어지는지, 카메라 앞을 막은 승객이 숨었다가 돌아오는지 |
   | corner_free | 벽에 붙은 차나 버스 뒤 구석에 낀 괴물이 도로 쪽으로 빠져나오는지 |
   | boss_level | 2막과 3막 보스 이름 옆 숫자가 Lv.4부터 Lv.9까지 장마다 오르는지 |
   | boss_poise | 사람형 보스가 연타에 묶이지 않고 버티며 반격하는지, 뒤의 보스일수록 빨리 버티는지 |
