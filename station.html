@@ -1124,6 +1124,10 @@ function rivalLook(){
 function storyLook(key){return key==='rival'?rivalLook():LOOKS.find(l=>l.bk===key)}
 /* 체력 배율: 빌런·보스, 경찰 */
 const EHP=1.344,EHPC=1.2;
+/* 일반 몹과 중간 보스는 주인공이 자란 만큼 함께 강해진다 (보스·경찰·대결·무한 모드는 그대로).
+   hr, pr: 이 구간에서 기대하는 주인공의 한 대 피해와 최대 체력. 그보다 강하면 몹도 강해지고, 약하면 표의 수치 그대로다 */
+function heroHit(){return strikeBase(16)*Math.min(1,.7+.03*((P.lv||1)-1))*(1+.07*SKL('a1'))*(1+(P.S&&P.S.atk||0))}
+function growMob(e,hr,pr,bh,bd){const a=Math.max(1,heroHit()/hr)**.8,b=Math.max(1,(P.max||1)/pr)**.7;e.hp=e.max=Math.round(e.max*bh*a);e.dm*=bd*b}
 function mkEnemy(kind,x,z,look){
   const L=look||pickLook(kind),spec=L.spec();if(L.boss&&L.bk!=='chair')spec.scale=(spec.scale||1)*1.12;kind=L.kind;spec.ring=L.ring||(kind==='npc'?0x35d06a:0xff3b2a);if(kind!=='npc'&&!L.sheriff&&!L.mon&&!L.robo&&L.bk!=='chair')spec.red=1;/* 1막 단서: 빌런은 눈이 살짝 충혈돼 있다 */
   const rig=makeRig(spec);scene.add(rig.root);
@@ -1147,6 +1151,7 @@ function mkEnemy(kind,x,z,look){
   if(L.bk==='mask'&&e.boss&&!DU.on){e.hp=e.max=Math.round(e.max*1.5);e.dm*=HD?.45:1.12;e.spd=5.6;e.tpT=4;e.subN=5;e.subHits=0}
   if(L.bk==='jb'&&!DU.on){e.hp=e.max=Math.round(e.max*(HD?3.6:3.4));e.dm*=HD?.7:1.28;e.spd=4.2}
   if(!e.boss&&!L.sheriff&&!G.inf&&!DU.on&&kind!=='npc'){const x=Math.max(0,wv-2);e.hp=e.max=Math.round(e.max*(1+.07*x+.002*x*x));e.dm*=1+.045*x+.001*x*x}
+  if(!e.boss&&!L.sheriff&&!L.mon&&!L.robo&&!G.inf&&!DU.on&&kind!=='npc'&&G.state==='play'){const w=Math.min(4,Math.max(0,wv)),m=e.mid;growMob(e,HD?120:14+8*w,HD?1450:150+65*w,HD?1.1:m?(w?1.5:1.25):w?1.2:1,HD?(m&&e.dm<9?1.7:1):w?1.2:1)}
   if(G.inf&&!L.sheriff&&!DU.on){const k=1+.12*Math.floor((G.infT||0)/60);e.hp=e.max=Math.round(e.max*k);e.dm*=k}
   if(!DU.on&&kind!=='npc')e.hp=e.max=Math.round(e.max*(L.sheriff?EHPC:EHP));
   collide(e,.3);rig.root.position.set(e.x,0,e.z);rig.root.rotation.y=e.ang;enemies.push(e);return e;
@@ -2941,7 +2946,7 @@ function hitEnemy(e,A,stage){
   if(A.kick&&e.st==='wind'&&e.atkKind!=='ub'&&!e.robo&&!e.core&&e.hp>0){e.atkKind='';e.st='stun';e.stT=(e.boss?.9:e.mid?1.1:.8)+.3*SKL('k3');e.cd=Math.max(e.cd||0,.6);e.ctrT=G.t+1.5;e.bang.visible=false;ftext(e.x,2.95,e.z,'공격 끊기!','crit');ringFx(e.x,1.3,e.z,0x7ad7ff,1.8);G.hitstop=Math.max(G.hitstop,.08)}
   const big=stage>=3||back,kv0=A.kb||(stage>=3?5.2:2.4),kv=A.kick&&!e.boss&&!e.mid?Math.min(13,kv0*(stage>=3?2.3:5)):kv0;
   if(e.mid&&!e.robo&&!e.core&&e.hp>0&&(e.st==='walk'||e.st==='hurt'||e.st==='cool')&&G.t>(e.ctrT||0)&&Math.random()<.14){e.ctrT=G.t+2.5;e.st='wind';e.stT=.7;e.atkKind=e.look.mon?'mclaw':'swing';e.bang.visible=true;e.cd=0;e.ang=Math.atan2(-(e.x-P.x),-(e.z-P.z));ftext(e.x,2.9,e.z,'공격 무시하고 반격!','hurt');sfx.warn()}
-  if(e.boss&&e.look.mon&&!e.han&&e.hp>0)monPoise(e);
+  if((e.boss||e.mid)&&e.look.mon&&!e.han&&e.hp>0)monPoise(e);
   const stn=e.st==='stun'?e.stT:0,psA=G.t<(e.psT||0)&&e.st!=='stun',armor=(e.boss||e.mid||e.atkKind==='beam')&&(e.st==='wind'||e.st==='strike')||psA;
   if(armor){e.bang.visible=e.st==='wind'}else{e.kx=pf[0]*kv;e.kz=pf[1]*kv;if(stage>=3){e.st='down';e.stT=1;e.vy=3.4}else{e.st='hurt';e.stT=.32}if(A.kick&&!e.boss&&!e.robo&&!e.core){e.kickT=G.t+.6;if(e.st==='hurt')e.stT=Math.max(e.stT,.45)}}
   if(A.up&&stage<3&&!e.boss){e.vy=A.up;e.stT=.62}if(A.stag&&stage<3)e.stT=A.stag;if((e.boss||e.mid)&&e.st!=='wind')e.stT=Math.min(e.stT,.16);if(stn>0&&e.st==='hurt'){e.st='stun';e.stT=stn}if(P.atk>0&&!(P.cast>0)&&P.ch&&P.ch.fin&&e.hp>0&&!e.robo&&!e.core&&!psA){if(e.atkKind==='ub')ubOff(e);e.atkKind='';e.st='down';e.stT=e.boss?1.1:1.4;e.vy=Math.max(e.vy||0,3.4);e.kx=pf[0]*4;e.kz=pf[1]*4;e.dinvT=G.t+e.stT;e.bang.visible=false}
@@ -3935,18 +3940,18 @@ function virTick(dt){if(P.dead)return;if(P.virT>0){P.virT-=dt;P.slowT=Math.max(P
 /* ---------- 괴물 만들기 ---------- */
 const MLK=k=>LOOKS.find(l=>l.mon===k),MBW={driver:.3,zero:.28,brute:.32,scream:.18,spider:.3};
 function monSpawn(k,x,z,o={}){const L=o.look||MLK(k),D=MST[k],H=G.mode==='h',ch=Math.max(1,G.bio|0),e=mkEnemy(L.kind,x,z,L),boss=!!L.boss;
-  e.hp=e.max=MBH[k]?MBH[k][H?1:0]:Math.round(D[0]*(H?MHD[0]:1)*(1+.25*(ch-1)));e.dm=D[1]*(H?MHD[boss?2:1]:1)*(1+.12*(ch-1));e.spd=D[2]*rnd(.93,1.07);{/* 초보: 같은 장의 무리에게 진 만큼 약해진다 */const n=H||boss?0:Math.min(4,BAID[LK(PCH)+'w'+ch]||0);if(n){e.hp=e.max=Math.round(e.max*(1-.1*n));e.dm*=1-.06*n;if(!o.still&&G.wAid!==ch*9+n){G.wAid=ch*9+n;ftext(P.x,2.7,P.z,'괴물들이 지쳐 보인다 · 체력 -'+n*10+'%','sys')}}}e.mid=MIDK.includes(k);e.boss=boss;e.gdCd=1e9;e.awake=true;if(k==='cop'){e.shd=1;if(!o.still&&!G.copSaid&&!G.quiet){G.copSaid=1;bioSay(HN,'저건… 아까 그 기동대 아니오!');banner('감염된 기동대원','방패는 발차기(T)나 3번째 공격으로 깨세요',3)}}e.cd=rnd(.5,1.5);e.cl=0;e.tkT=rnd(3,5);
+  e.hp=e.max=MBH[k]?MBH[k][H?1:0]:Math.round(D[0]*(H?MHD[0]:1)*(1+.25*(ch-1)));e.dm=D[1]*(H?MHD[boss?2:1]:1)*(1+.12*(ch-1));e.spd=D[2]*rnd(.93,1.07);{/* 초보: 같은 장의 무리에게 진 만큼 약해진다 */const n=H||boss?0:Math.min(4,BAID[LK(PCH)+'w'+ch]||0);if(n){e.hp=e.max=Math.round(e.max*(1-.1*n));e.dm*=1-.06*n;if(!o.still&&G.wAid!==ch*9+n){G.wAid=ch*9+n;ftext(P.x,2.7,P.z,'괴물들이 지쳐 보인다 · 체력 -'+n*10+'%','sys')}}}e.mid=MIDK.includes(k);e.boss=boss;if(!boss&&G.state==='play')growMob(e,H?150:62,H?1450:600,H?1.15:e.mid?1.45:1.35,H?1.1:e.mid?1.35:1.3);e.gdCd=1e9;e.awake=true;if(k==='cop'){e.shd=1;if(!o.still&&!G.copSaid&&!G.quiet){G.copSaid=1;bioSay(HN,'저건… 아까 그 기동대 아니오!');banner('감염된 기동대원','방패는 발차기(T)나 3번째 공격으로 깨세요',3)}}e.cd=rnd(.5,1.5);e.cl=0;e.tkT=rnd(3,5);
   /* 몸통 두께: 부딪힘과 맞는 범위가 커진 몸에 맞는다 */e.bw=MBW[k]||0;if(GI[k])(k==='han'?hanBuild:chiefBuild)(e);if(boss)e.bip=1;
   if(!boss&&!o.still){e.st='down';e.stT=.75;e.anim='down';e.animT=1;dust(e.x,e.z,5);groan()}if(e.mid){ringFx(e.x,.3,e.z,0xff5ad0,3);banner('중간 보스 · '+L.name,L.desc.replace('중간 보스. ','').split('. ')[0],3);roar()}return e}
 /* 보스 버티기: 연달아 맞으면 잠시 경직되지 않고 바로 반격한다. 뒤에 나오는 보스일수록 빨리, 오래 버틴다 */
 const PSN={driver:[11,9],zero:[9,8],amb:[8,7],clown:[7,6]};
-function monPoise(e){const H=G.mode==='h'?1:0,n=(PSN[e.look.mon]||[9,7])[H];if(G.t<(e.psT||0))return;if(G.t-(e.psL||0)>2.5)e.ps=0;e.psL=G.t;if(e.st==='stun')return;e.ps=(e.ps||0)+1;if(e.ps<n)return;
-  e.ps=0;e.psT=G.t+2.4+.22*Math.max(1,G.bio|0)+(H?.2:0)+(e.rage?.5:0);ringFx(e.x,1.3,e.z,0xff5a2a,2.6);ftext(e.x,3,e.z,'버틴다! 반격이 온다','hurt');sfx.warn();groan();
+function monPoise(e){const H=G.mode==='h'?1:0,n=(PSN[e.look.mon]||(e.mid?[10,8]:[9,7]))[H];if(G.t<(e.psT||0))return;if(G.t-(e.psL||0)>2.5)e.ps=0;e.psL=G.t;if(e.st==='stun')return;e.ps=(e.ps||0)+1;if(e.ps<n)return;
+  e.ps=0;e.psT=G.t+(e.mid&&!e.boss?1.6:2.4+.22*Math.max(1,G.bio|0))+(H?.2:0)+(e.rage?.5:0);ringFx(e.x,1.3,e.z,0xff5a2a,2.6);ftext(e.x,3,e.z,'버틴다! 반격이 온다','hurt');sfx.warn();groan();
   if(e.st==='walk'||e.st==='hurt'||e.st==='cool'){e.st='wind';e.stT=Math.max(.4,(H?.42:.55)*(1-.03*Math.max(0,(G.bio|0)-1)));e.atkKind='mclaw';e.cl=0;e.cd=0;e.hit=false;e.ang=Math.atan2(P.x-e.x,P.z-e.z);e.bang.visible=true}}
 function boomBio(e){if(e.bm===2)return;e.bm=2;const x=e.x,z=e.z;if(e.st!=='dead'){e.st='dead';e.stT=.05;e.hp=0}else e.stT=.05;e.rig.root.visible=false;ringFx(x,.4,z,0xd8ff4a,3.6);ringFx(x,1.1,z,0xff8a3a,2.4);spark(x,1,z,30,0xd8ff4a,8);debris(x,1,z,12,0x8a9a4a);redSpray(x,1,z,0,8);redSpray(x,1,z,PI,8);G.shake=Math.max(G.shake,.24);noise(.4,.35,330);tone(75,.35,'sawtooth',.2,34);
   if(P.y<1.3&&Math.hypot(P.x-x,P.z-z)<2.5&&bioHit(e,x,z,17))virAdd(18);let n=0;for(const q of enemies)if(q!==e&&q.st!=='dead'&&!q.boss&&Math.hypot(q.x-x,q.z-z)<3){hitEnemy(q,{dmg:Math.round(55*envM()),aoe:1,nb:1},3);n++}if(n)ftext(x,2.6,z,'연쇄 폭발! '+n+'마리','crit')}
 /* 무리에서 한 번에 공격해 오는 수 */
-const MBL=e=>(G.mode==='h'?4:2)+(e.boss||e.mid?2:0);
+const MBL=e=>(G.mode==='h'?4:G.bio>1?3:2)+(e.boss||e.mid?2:0);
 const MCD={cop:[1.3,2.4],walk:[1.5,2.7],run:[1.1,2.1],spit:[1.8,3],crawl:[1.1,2.2],brute:[.8,1.5],scream:[1,1.9],spider:[.8,1.5],driver:[.8,1.5],zero:[.7,1.35],boom:[1,1]};
 function monPick(e,dt,dx,dz,dist,want,busyN){
   const m=e.look.mon,ok=e.cd<=0&&busyN<MBL(e)&&!P.dead,r=Math.random(),idle=()=>setAnim(e,'idle'),W=(k,t)=>{/* 뒤에 나오는 보스일수록 준비 동작이 짧다 */e.st='wind';e.stT=t*(G.mode==='h'?.88:1)*(e.boss?1-.03*Math.max(0,G.bio-1):1);if(e.boss&&k==='mclaw')e.stT=Math.max(.4,e.stT);/* 보고 막을 시간은 남긴다 */e.atkKind=k;e.ang=want;e.long=false;e.hit=false;sfx.warn()},
@@ -4095,7 +4100,7 @@ function bioWave(i,noQ){const W=BIOW[G.bio][i],H=G.mode==='h';G.bs=i;G.bmin=.4;G
   if(G.bio>1)G.bmin=Math.max(.4,P.x-16);startMis([mkMis('clear',{text:BIOT[G.bio][i]+' ('+(i+1)+'/4)'})]);if(!noQ){const f={1:['뒷자리에서도 일어난다!','감염자들이 의자를 넘어 기어옵니다'],2:['감염자 무리 접근','버려진 차 사이에서 감염자들이 일어납니다'],3:['병실 문이 열린다','격리된 감염자들이 쏟아져 나옵니다']}[G.bio]||A3W[G.bio];if(G.bio===4)rescueSpawn(i);banner(f[0],f[1],2.4);sfx.warn();roar()}hud()}
 /* 다음 괴물이 나올 자리: 주인공에게서 조금 떨어진 곳 */
 function bioSpot(k){const bus=G.bio===1,a=Math.max(1,G.bmin+.6),b=Math.min(ZX-1,G.bmax-.6),big=MIDK.includes(k);let x=P.x,z=0;for(let i=0;i<14;i++){const f=Math.random()<(bus?.5:.72)?1:-1;x=P.x+f*rnd(bus?4:big?7:6,bus?8:11);if(x<a||x>b)continue;break}if(x<a||x>b)x=P.x>(a+b)/2?Math.max(a,P.x-6):Math.min(b,P.x+6);z=bus?rnd(-.6,.6):big?0:Math.random()<.5?(Math.random()<.5?-1:1)*(ZZ-.7):rnd(-ZZ+1,ZZ-1);return[x,z]}
-function bioSpawnTick(dt){const cap=(G.mode==='h'?6:4)-(G.bio===1?1:0),n=enemies.filter(e=>e.st!=='dead').length;G.bqT-=dt;if(!G.bq.length||n>=cap||(G.bqT>0&&n>1))return;G.bqT=G.mode==='h'?.55:.9;const k=G.bq.shift();if(G.bio===1&&k!=='spider'&&(G.seat||[]).length&&bioTurn([k],1))return;const [x,z]=bioSpot(k);monSpawn(k,x,z)}
+function bioSpawnTick(dt){const cap=(G.mode==='h'?6:G.bio>2?5:4)-(G.bio===1?1:0),n=enemies.filter(e=>e.st!=='dead').length;G.bqT-=dt;if(!G.bq.length||n>=cap||(G.bqT>0&&n>1))return;G.bqT=G.mode==='h'?.55:.9;const k=G.bq.shift();if(G.bio===1&&k!=='spider'&&(G.seat||[]).length&&bioTurn([k],1))return;const [x,z]=bioSpot(k);monSpawn(k,x,z)}
 function bioBoss(k){if(k==='chief'){chiefIntro();return}bioBossGo(k)}
 function bioBossGo(k){const H=G.mode==='h',L=MLK(k);G.bossName=L.name;G.bq=[];P.hp=Math.min(P.max,P.hp+Math.round(P.max*(H?.2:.35)));ftext(P.x,2.4,P.z,'숨 고르기','sys');startMis([mkMis('boss',{g:1,text:BIOT[G.bio][3]})]);G.phase='bioBoss';let e;
   if(k==='driver'){for(const a of(G.seat||[]).slice())actorOff(a);G.seat=[];e=monSpawn(k,13.2,0);G.bmin=.4;G.bmax=15.4}else if(k==='han'){G.bmin=46;G.bmax=73.6;P.x=Math.max(P.x,47);e=monSpawn(k,60,HANZ,{still:1});G.shake=Math.max(G.shake,.4)}else if(A3B[k]){const B=A3B[k];G.bmin=B.a;G.bmax=B.b;P.x=Math.max(P.x,B.p);e=monSpawn(k,B.x,0,{still:1});e.ang=-PI/2;if(k==='chief')e.han.tx=B.x+1.5}else{G.bmin=45.6;G.bmax=61;P.x=Math.max(P.x,46.4);e=monSpawn(k,56,0,{still:1});e.ang=-PI/2}
@@ -4539,11 +4544,19 @@ function rescueSpawn(i){if(G.sv4)actorOff(G.sv4);const W=BIOW[4][i],x=clamp(W.to
 function rescueDone(){const a=G.sv4;if(!a)return;G.sv4=null;a.sit=0;setAnim(a,'idle');const l=SVL[a.i];a.ang=Math.atan2(P.x-a.x,P.z-a.z);say([['생존자',l[0]],[HN,l[1]]]);addScore(500);ftext(a.x,2.3,a.z,'생존자 구출!','crit');dropItem('kimbap',clamp(a.x,1,ZX-1),a.z*.6);setTimeout(()=>{if(bioA.includes(a))walkTo(a,Math.max(1,a.x-18),a.z,4.2)},2600);setTimeout(()=>{if(bioA.includes(a))actorOff(a)},8200)}
 /* 무너지는 건물 조각. 괴물도 맞는다 */
 /* 큰 괴물이 카메라를 가리면 몸을 반투명하게 바꿔서 주인공과 바닥 표시가 보이게 한다 */
-const GHM=new T.MeshBasicMaterial({color:0xa83a34,transparent:true,opacity:.1,depthWrite:false}),GHN=new T.MeshBasicMaterial({visible:false});
-function bigGhost(){for(const a of bioA){const r=a.rig&&a.rig.root;if(!r)continue;let on=false;if(!G.cineOn&&!G.cs&&(r.visible||a.hid)){const cx=cam.position.x,cz=cam.position.z,dx=P.x-cx,dz=P.z-cz,l=dx*dx+dz*dz||1,u=clamp(((a.x-cx)*dx+(a.z-cz)*dz)/l,0,.85);on=(a.x-P.x)**2+(a.z-P.z)**2>.3&&Math.hypot(cx+dx*u-a.x,cz+dz*u-a.z)<(a.hid?.62:.48)}if(on!==!!a.hid){a.hid=on;r.visible=!on}}
-  for(const e of enemies){const m=e.look&&e.look.mon,R=GI[m]?1.9:m==='amb'?1.6:m==='eleph'?1.35:m==='lump'?1.1:0;if(!R)continue;let on=false;
+const GHN=new T.MeshBasicMaterial({visible:false}),GHV=new T.Vector4(),
+/* 큰 괴물이 주인공 앞을 가리면 괴물은 그대로 두고 주인공 둘레만 둥글게 뚫는다. GHU: 화면 속 주인공 위치 x, y, 카메라에서 거리, 구멍 크기 */
+  GHU={value:new T.Vector4(0,0,0,0)},GHA={value:new T.Vector2(1,1)};
+function holeMat(m){if(!m||m.userData.gh||m.isShaderMaterial||m===GHN)return;m.userData.gh=1;const f=m.onBeforeCompile,k=m.customProgramCacheKey.call(m);
+  m.onBeforeCompile=function(s,R){f.call(m,s,R);s.uniforms.uGh=GHU;s.uniforms.uGa=GHA;s.vertexShader='varying vec4 vGc;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvGc=gl_Position;');
+    s.fragmentShader='varying vec4 vGc;uniform vec4 uGh;uniform vec2 uGa;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(uGh.w>.01&&vGc.w<uGh.z-.3){vec2 gq=(vGc.xy/vGc.w-uGh.xy)*vec2(uGa.x*1.25,1.)/uGh.w;float gd=smoothstep(.62,1.,length(gq)),gn=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));if(max(gd,1.-uGa.y)<=gn)discard;}')};
+  m.customProgramCacheKey=()=>'gh|'+k;m.needsUpdate=true}
+function bigGhost(){let hole=0;for(const a of bioA){const r=a.rig&&a.rig.root;if(!r)continue;let on=false;if(!G.cineOn&&!G.cs&&(r.visible||a.hid)){const cx=cam.position.x,cz=cam.position.z,dx=P.x-cx,dz=P.z-cz,l=dx*dx+dz*dz||1,u=clamp(((a.x-cx)*dx+(a.z-cz)*dz)/l,0,.85);on=(a.x-P.x)**2+(a.z-P.z)**2>.3&&Math.hypot(cx+dx*u-a.x,cz+dz*u-a.z)<(a.hid?.62:.48)}if(on!==!!a.hid){a.hid=on;r.visible=!on}}
+  for(const e of enemies){const m=e.look&&e.look.mon,R=GI[m]?1.9:m==='amb'?1.6:m==='eleph'?1.35:m==='lump'?1.1:m==='clown'?1.1:m==='brute'||m==='tiger'?.8:0;if(!R)continue;let on=false;
+    if(!e.gp){e.gp=1;e.rig.root.traverse(o=>{if(o.isMesh)for(const q of[].concat(o.material))holeMat(q)})}
     if(!G.cineOn&&e.rig.root.visible){/* 쓰러진 몸도 화면을 가리지 않게 한다 */const cx=cam.position.x,cz=cam.position.z,dx=P.x-cx,dz=P.z-cz,l=dx*dx+dz*dz||1,u=clamp(((e.x-cx)*dx+(e.z-cz)*dz)/l,0,.8),d=Math.hypot(cx+dx*u-e.x,cz+dz*u-e.z);on=(e.han?e.han.g.position.y<2.5&&e.han.g.position.y>-2:true)&&d<R+(e.gho?.35:0)}
-    if(on===!!e.gho)continue;e.gho=on;e.rig.root.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||Array.isArray(o.material))return;if(on){if(!o.userData.gm){o.userData.gm=o.material;o.material=o.material===OUT||o.material.side===T.BackSide||o.material.blending===T.AdditiveBlending?GHN:GHM}}else if(o.userData.gm){o.material=o.userData.gm;o.userData.gm=null}})}}
+    if(on)hole=Math.max(hole,GI[m]||m==='amb'||m==='eleph'?1:.6);/* 몸집이 작은 중간 보스는 옅게만 비친다 */if(on===!!e.gho)continue;e.gho=on;e.rig.root.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||Array.isArray(o.material))return;if(on){if(!o.userData.gm&&(o.material.isShaderMaterial||o.material.blending===T.AdditiveBlending)){o.userData.gm=o.material;o.material=GHN}}else if(o.userData.gm){o.material=o.userData.gm;o.userData.gm=null}})}
+  /* 구멍은 부드럽게 열리고 닫힌다 */const q=GHU.value;cam.updateMatrixWorld();GHV.set(P.x,P.y+.95,P.z,1).applyMatrix4(cam.matrixWorldInverse);const z=-GHV.z;GHV.applyMatrix4(cam.projectionMatrix);const w=hole&&z>.5?clamp(1.45/(z*Math.tan(cam.fov*PI/360)),.2,.95)*(hole<1?.75:1):0;q.w+=(w-q.w)*.2;if(z>.5){q.x=GHV.x/GHV.w;q.y=GHV.y/GHV.w;q.z=z}GHA.value.x=cam.aspect;G.hole=hole;if(hole)GHA.value.y=hole}
 /* 3막 배경 소리: 거리의 먼 사이렌과 불, 놀이공원의 음 나간 오르골, 타워의 바람 */
 const MBOX=[659,587,523,587,659,659,659,0,587,587,587,0,659,784,784,0];
 function a3Amb(dt){if(G.state!=='play'||G.pause)return;const q=G.amb3||(G.amb3={t:0,s:4,i:0});q.t-=dt;q.s-=dt;
