@@ -327,6 +327,17 @@ async def t_bio_story(pg, reload):
           and z == ['seoul', 'bridge', 'lab', 'seoul', 'ruin', 'park', 'tower', 'ruin', 'bus', 'bus', 'plat', 0])
     return ok, [r, z]
 
+@test('story_thread')
+async def t_story_thread(pg):
+    # 이야기 앞뒤: 병원장이 어디로 갔는지, 경찰이 왜 마음을 바꿨는지, 약이 어디서 났는지 결말 전에 나오고, 장면 중에는 공격 버튼만 보인다
+    r = await ev(pg, BIO + """const o={cine:[]},D=document.getElementById('dlg'),st=document.getElementById('stage');
+      const rec=(b,f)=>{g.bioSet(b);skip();const L=[];let last='';f();run(6);o.cine.push(st.classList.contains('cine'));for(let i=0;i<60*45&&G.cs;i++){run(1);const t=D.textContent;if(t!==last){last=t;L.push(t)}}run(6);o.cine.push(st.classList.contains('cine'));return L.join('/')};
+      o.ruin=rec(4,g.ruinOut);o.park=rec(5,g.parkOut);o.tower=rec(6,g.finale);return o""")
+    t = r['tower']
+    ok = (r['cine'] == [True, False] * 3 and '원장은 약 가방만' in r['ruin'] and '많이 먹으면 독' in r['ruin'] and 'CCTV' in r['park'] and '먼저 덤빈 건' in r['park']
+          and 0 <= t.find('한 상자 숨겨') < t.find('뿌렸는데') < t.find('돌아왔어요') < t.find('당신만 안 변한'))
+    return ok, r
+
 @test('bio_monsters')
 async def t_bio_mon(pg):
     # 괴물 공격마다: 가만히 있으면 맞고, 정해진 방법으로 피하면 안 맞는다. 자폭은 다른 괴물도 날리고, 감염 100%는 잠깐 느려질 뿐 쓰러뜨리지 않는다
