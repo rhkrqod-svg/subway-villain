@@ -663,6 +663,22 @@ async def t_heavy(pg):
           and r['r'] == [2, 'cool'] and r['rG'][0] == 0 and r['rS'][0] == 0 and r['b'] == 2 and r['bJ'] == 0)
     return ok, r
 
+@test('bio_bake')
+async def t_bio_bake(pg):
+    # 2막·3막 맵마다 구운 모델과 바닥 빛 그림이 있고, 게임이 그 이름으로 부르는지
+    import json, struct
+    root = os.path.dirname(os.path.abspath(FILE)); src = open(FILE, encoding='utf-8').read(); bad = []
+    for z in ('bus', 'bridge', 'lab', 'ruin', 'park', 'tower'):
+        f = os.path.join(root, 'models', 'bio-%s.glb' % z); d = open(f, 'rb').read(); j = json.loads(d[20:20 + struct.unpack('<I', d[12:16])[0]])
+        if not (j['meshes'] and len(j['images']) == 1 and len(d) < 7e6 and os.path.exists(f[:-4] + '-floor.webp')): bad.append(z)
+    return not bad and "models/bio-'+z+'.glb" in src and '&&bioKit(' not in src and 'bioKit(z);' in src, bad
+
+@test('motion_smooth')
+async def t_motion_smooth(pg):
+    # 달리다 멈추면 몸이 앞으로 쏠렸다가 돌아오고, 서 있으면 흔들림이 가라앉는다
+    r = await ev(pg, """const c={x:0,z:0,ang:0,anim:'run'};const st=(v,n)=>{let m=0;for(let i=0;i<n;i++){c.z+=v/60;const p={};g.inertia(c,p,1/60);m=Math.max(m,Math.abs(c.ine.f));if(!isFinite(p.add.spine[0]))return NaN}return m};const go=st(5,30);st(5,150);const mid=Math.abs(c.ine.f),stop=st(0,25);st(0,200);return [go,mid,stop,Math.abs(c.ine.f)].map(v=>+v.toFixed(3))""")
+    return 0.02 < r[0] < .5 and r[1] < .01 and 0.02 < r[2] < .5 and r[3] < .01, r
+
 async def main():
     html = open(FILE, encoding='utf-8').read()
     async with async_playwright() as p:
