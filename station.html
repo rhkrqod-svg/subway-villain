@@ -3754,6 +3754,8 @@ LOOKS.push(
 /* 체력, 공격 배율, 속도 (초보 기준). 고수는 MHD배, 장이 오를수록 조금씩 강해진다 */
 const MST={cop:[560,2,1.6],walk:[420,2.2,1.5],run:[340,2.1,4.1],spit:[300,1.9,1.5],boom:[420,2.3,1.9],crawl:[290,2,3.5],brute:[2300,2.4,2.3],scream:[1900,2.1,2.2],spider:[2100,2.3,3.2],driver:[12000,3.7,3.1],han:[14000,3.8,0],zero:[18500,3.8,3.9]},MHD=[4,3,2.8], /* 고수 배율: 체력, 공격, 보스 공격 */
 /* 2막 보스는 무협고수(초보 7,485 / 고수 51,088)보다 세고 뒤로 갈수록 더 세다. 체력은 장 배율 없이 이 값 그대로 [초보, 고수] */
+/* 초보 보스 공격 배율(2막 버스부터 3막 남산까지): 무협고수보다 쉬워지지 않게 뒤로 갈수록 올린다 */
+EBD=[1.2,1.26,1.32,1.36,1.41,1.45],
 MBH={driver:[12000,60000],han:[14000,62000],zero:[18500,82000]},
 /* 보스마다 가장 아픈 한 방의 기본 피해 [초보, 고수]: 과속 들이받기, 격분한 내리치기, 집단 감염 */
 MSIG={driver:[42,68],han:[48,70],zero:[48,64]},bigHit=k=>MSIG[k][G.mode==='h'?1:0];
@@ -4121,7 +4123,7 @@ function virTick(dt){if(P.dead)return;if(P.virT>0){P.virT-=dt;P.slowT=Math.max(P
 /* ---------- 괴물 만들기 ---------- */
 const MLK=k=>LOOKS.find(l=>l.mon===k),MBW={driver:.3,zero:.28,brute:.32,scream:.18,spider:.3};
 function monSpawn(k,x,z,o={}){const L=o.look||MLK(k),D=MST[k],H=G.mode==='h',ch=Math.max(1,G.bio|0),e=mkEnemy(L.kind,x,z,L),boss=!!L.boss;
-  e.hp=e.max=MBH[k]?MBH[k][H?1:0]:Math.round(D[0]*(H?MHD[0]:1)*(1+.25*(ch-1)));e.dm=D[1]*(H?MHD[boss?2:1]:1)*(1+.12*(ch-1));e.spd=D[2]*rnd(.93,1.07);{/* 초보: 같은 장의 무리에게 진 만큼 약해진다 */const n=H||boss?0:Math.min(4,BAID[LK(PCH)+'w'+ch]||0);if(n){e.hp=e.max=Math.round(e.max*(1-.1*n));e.dm*=1-.06*n;if(!o.still&&G.wAid!==ch*9+n){G.wAid=ch*9+n;ftext(P.x,2.7,P.z,'괴물들이 지쳐 보인다 · 체력 -'+n*10+'%','sys')}}}e.mid=MIDK.includes(k);e.boss=boss;if(!boss&&G.state==='play')growMob(e,H?150:62,H?1000:600,H?1.15:e.mid?1.45:1.35,1.5);e.gdCd=1e9;e.awake=true;if(k==='cop'){e.shd=1;if(!o.still&&!G.copSaid&&!G.quiet){G.copSaid=1;bioSay(HN,'저건… 아까 그 기동대 아니오!');banner('감염된 기동대원','방패는 발차기(T)나 3번째 공격으로 깨세요',3)}}e.cd=rnd(.5,1.5);e.cl=0;e.tkT=rnd(3,5);
+  e.hp=e.max=MBH[k]?MBH[k][H?1:0]:Math.round(D[0]*(H?MHD[0]:1)*(1+.25*(ch-1)));e.dm=D[1]*(H?MHD[boss?2:1]:boss?EBD[ch-1]||1.45:1.15)*(1+.12*(ch-1));e.spd=D[2]*rnd(.93,1.07);{/* 초보: 같은 장의 무리에게 진 만큼 약해진다 */const n=H||boss?0:Math.min(4,BAID[LK(PCH)+'w'+ch]||0);if(n){e.hp=e.max=Math.round(e.max*(1-.1*n));e.dm*=1-.06*n;if(!o.still&&G.wAid!==ch*9+n){G.wAid=ch*9+n;ftext(P.x,2.7,P.z,'괴물들이 지쳐 보인다 · 체력 -'+n*10+'%','sys')}}}e.mid=MIDK.includes(k);e.boss=boss;if(!boss&&G.state==='play')growMob(e,H?150:62,H?1000:600,H?1.15:e.mid?1.45:1.35,1.5);e.gdCd=1e9;e.awake=true;if(k==='cop'){e.shd=1;if(!o.still&&!G.copSaid&&!G.quiet){G.copSaid=1;bioSay(HN,'저건… 아까 그 기동대 아니오!');banner('감염된 기동대원','방패는 발차기(T)나 3번째 공격으로 깨세요',3)}}e.cd=rnd(.5,1.5);e.cl=0;e.tkT=rnd(3,5);
   /* 몸통 두께: 부딪힘과 맞는 범위가 커진 몸에 맞는다 */e.bw=MBW[k]||0;if(GI[k])(k==='han'?hanBuild:chiefBuild)(e);if(boss){e.bip=1;bossAtk(e,k)}
   if(!boss&&!o.still){e.st='down';e.stT=.75;e.anim='down';e.animT=1;dust(e.x,e.z,5);groan()}if(e.mid){ringFx(e.x,.3,e.z,0xff5ad0,3);banner('중간 보스 · '+L.name,L.desc.replace('중간 보스. ','').split('. ')[0],3);roar()}return e}
 /* 보스 버티기: 연달아 맞으면 잠시 경직되지 않고 바로 반격한다. 뒤에 나오는 보스일수록 빨리, 오래 버틴다 */
