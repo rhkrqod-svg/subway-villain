@@ -360,6 +360,8 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | boss_break | 보스 자세 게이지가 차면 무방비, 다음 게이지는 더 길게 |
   | final_blow | 자세가 무너진 보스에게 결정타가 한 번만 들어가기 |
   | wall_bounce | 콤보 마무리로 날아간 적이 벽에 튕겨 나오기 |
+  | hold_attack | 공격을 누르고 있으면 이어서 때리기 |
+  | atk_assist | 살짝 먼 적에게 다가가며 때리기, 뒤에 붙은 적 돌아서 때리기, 일찍 누른 대시 기억 |
   | prop_slam | 날아간 적이 소품이나 차에 부딪히면 소품이 부서지고 추가 피해 |
   | combo_rank | 연속 타격 등급 이름, 점수와 기 보상, 맞으면 처음부터 |
   | perk_pick | 보스 보상 강화 셋 중 하나 고르기, 저장, 3단계 한도, 처음부터 시작하면 비우기 |

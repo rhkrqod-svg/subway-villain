@@ -202,6 +202,18 @@ async def t_pslam(pg):
     r = await ev(pg, """start();const v=g.props.find(p=>p.type==='vend'&&!p.dead);const go=(x,z,kx)=>{const e=boss('umb');e.boss=false;e.hp=e.max=1e6;e.x=x;e.z=z;e.st='down';e.stT=1.4;e.dinvT=G.t+1.4;e.vy=3.4;e.kx=kx;e.kz=0;e.kickT=G.t+.6;const h=e.hp;for(let i=0;i<24;i++)run(1);const d=h-e.hp;e.st='dead';e.stT=0;run(1);return d};P.x=40;P.z=-2;const w=go(59,0,6),a=v.dead,b=go(v.x-1.4,v.z,6);return [!!a,!!v.dead,w>0,b>w]""")
     return r == [False, True, True, True], r
 
+@test('atk_assist')
+async def t_assist(pg):
+    # 살짝 먼 적에게 미끄러져 가며 때리고, 스틱을 놓고 있으면 바로 뒤의 적도 돌아서 때린다. 아주 먼 적은 끌려가지 않는다. 일찍 누른 대시는 기억한다
+    r = await ev(pg, """const go=(dx,ang)=>{start();P.x=20;P.z=0;P.ang=ang;const e=boss('umb');e.boss=false;e.hp=e.max=1e6;e.x=20+dx;e.z=0;const h=e.hp;run(2);g.pressed.atk=true;run(24);return [e.hp<h,+(P.x-20).toFixed(2)]};const f=Math.PI/2;const a=go(2.9,f),b=go(-1.2,f),c=go(5,f);start();P.x=20;P.z=0;P.dashCd=.15;P.dashT=0;g.pressed.dash=true;run(2);const d0=P.dashT>0;run(12);return [a[0],a[1]>.9,b[0],c[0],c[1]<1,d0,P.dashT>0]""")
+    return r == [True, True, True, False, True, False, True], r
+
+@test('hold_attack')
+async def t_hold(pg):
+    # 공격을 누르고 있으면 계속 때리고, 떼면 멈춘다
+    r = await ev(pg, """start();P.x=20;P.z=0;P.ang=Math.PI/2;const e=boss('umb');e.boss=false;e.hp=e.max=1e6;let n=0,h=e.hp;const go=t=>{n=0;for(let i=0;i<t;i++){e.x=21.2;e.z=0;e.st='stun';e.stT=1;P.x=20;P.z=0;P.hurtT=0;run(1);if(e.hp<h){n++;h=e.hp}}return n};g.pressed.atk=true;g.held.atk=true;const a=go(180);g.held.atk=false;go(60);const b=go(90);return [a,b]""")
+    return r[0] >= 4 and r[1] == 0, r
+
 @test('pal_aid')
 async def t_pal_aid(pg):
     # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다
