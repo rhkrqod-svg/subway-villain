@@ -135,6 +135,12 @@ async def t_wall_bounce(pg):
     r = await ev(pg, """start();const e=boss('umb');e.boss=false;e.hp=e.max=1e6;P.x=50;e.x=59;e.z=0;e.st='down';e.stT=1.4;e.dinvT=G.t+1.4;e.vy=3.4;e.kx=6;e.kz=0;e.kickT=G.t+.6;const h=e.hp;let b=0;for(let i=0;i<30;i++){run(1);if(e.kx<-1)b=1}return [b,e.hp<h,e.st]""")
     return r == [1, True, 'down'], r
 
+@test('combo_rank')
+async def t_combo_rank(pg):
+    # 10연타부터 등급 이름이 붙고 점수와 기를 받는다. 맞으면 처음부터 다시 센다
+    r = await ev(pg, """start();const e=boss('umb');face(e);e.hp=e.max=1e6;P.ki=0;G.combo=0;const hit=()=>g.hitEnemy(e,{dmg:5,aoe:1,nb:1,kiSkill:1},1);const T=()=>(document.querySelector('#combo i')||{}).textContent||'';for(let i=0;i<9;i++)hit();const a=[G.combo,T()],k=P.ki;hit();const b=[G.combo,T(),Math.round((P.ki-k)*100)/100];P.inv=0;P.guard=false;P.dashT=0;g.hurtPlayer(e,10,true);return [...a,...b,G.combo]""")
+    return r == [9, '', 10, '좋아', 3.6, 0], r
+
 @test('pal_aid')
 async def t_pal_aid(pg):
     # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다
