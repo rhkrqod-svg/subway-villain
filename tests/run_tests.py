@@ -141,6 +141,12 @@ async def t_combo_rank(pg):
     r = await ev(pg, """start();const e=boss('umb');face(e);e.hp=e.max=1e6;P.ki=0;G.combo=0;const hit=()=>g.hitEnemy(e,{dmg:5,aoe:1,nb:1,kiSkill:1},1);const T=()=>(document.querySelector('#combo i')||{}).textContent||'';for(let i=0;i<9;i++)hit();const a=[G.combo,T()],k=P.ki;hit();const b=[G.combo,T(),Math.round((P.ki-k)*100)/100];P.inv=0;P.guard=false;P.dashT=0;g.hurtPlayer(e,10,true);return [...a,...b,G.combo]""")
     return r == [9, '', 10, '좋아', 3.6, 0], r
 
+@test('perk_pick')
+async def t_perk(pg):
+    # 보스를 잡으면 강화 셋이 뜨고 게임이 멈춘다. 고르면 저장되어 피해가 늘고, 3단계가 끝이며, 처음부터 시작하면 비워진다
+    r = await ev(pg, """start();G.pkT=1;g.pkReset();const e=boss('umb');face(e);e.hp=e.max=1e6;Math.random=()=>.99;const hit=()=>{const h=e.hp;g.hitEnemy(e,{dmg:100,aoe:1,nb:1},1);return h-e.hp};const d0=hit();g.pkOpen();const a=[G.pause,G.pkw.length,new Set(G.pkw).size];G.pkw=['atk','def','ki'];G.pkS=-999;g.pkPick(0);const d1=hit(),b=[G.pause,g.PK('atk'),d1>d0,JSON.parse(localStorage.getItem(G.pkId)).atk];for(let i=0;i<4;i++){G.pkw=['atk'];G.pkS=-999;g.pkPick(0)}const c=g.PK('atk');let q=0;for(let i=0;i<20;i++){g.pkOpen();if(G.pkw.includes('atk'))q++}g.pkReset();return [...a,...b,c,q,g.PK('atk')]""")
+    return r == [True, 3, 3, False, 1, True, 1, 3, 0, 0], r
+
 @test('pal_aid')
 async def t_pal_aid(pg):
     # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다
