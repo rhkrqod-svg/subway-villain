@@ -310,6 +310,12 @@ async def t_guard(pg):
     ok = r[0] == 'guard' and r[1] == 'guard:1:0' and r[2] == 'guard:2:0' and r[3] is True and r[4] != '3rd:guard'
     return ok, r
 
+@test('guard_pose')
+async def t_guard_pose(pg):
+    # 막기는 보호막이 아니라 자세로 보인다(우산과 풍선껌만 물건이 나온다). 맞으면 뒤로 밀리고, 막는 자세가 없는 거대 보스는 막지 않는다
+    r = await ev(pg, """start();const o=[];for(const bk of['mask','thumb','flora','cult','chair','jb','umb','lady']){const e=boss(bk);e.st='walk';e.intro=0;e.awake=true;G.t=Math.max(G.t,9);const c=g.canGd(e);e.han={};const h=g.canGd(e);delete e.han;g.gdStart(e);e.anim='guard';e.gdF=0;const p=g.poseOf(e,G);e.gdF=1;const q=g.poseOf(e,G);o.push([bk,c,h,!!e.gdM,p.own===1&&!p.clip&&p.lArm[0]+p.lFore[0]<-1.5,q.spine[0]<p.spine[0]]);e.hp=0;e.st='dead'}return o""")
+    return len(r) == 8 and all(x[1] and not x[2] and x[3] == (x[0] in ('umb', 'lady')) and x[4] and x[5] for x in r), r
+
 @test('guard_break_interrupt')
 async def t_guard_break_interrupt(pg):
     r = await ev(pg, """start();unlockGuard();const e=g.mkBoss(1,21,0);e.hp=e.max=500;e.awake=true;e.st='wind';e.stT=3;e.atkKind='smash';face(e);e.ang=-Math.PI/2;P.ki=30;tap('KeyC');const removed=e.st==='wind'&&P.ki===30;tap('KeyT');return [removed,e.st,e.hp,P.ki]""")
