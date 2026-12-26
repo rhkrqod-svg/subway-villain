@@ -19,7 +19,7 @@ ONLY = set(ARGS)
 STUB = ("(()=>{const mk=()=>{const f=function(){};return new Proxy(f,{get:(t,k)=>{if(k===Symbol.toPrimitive)return()=>0;"
         "if(k==='then')return undefined;if(!(k in t))t[k]=mk();return t[k]},set:(t,k,v)=>{t[k]=v;return true},"
         "apply:()=>mk(),construct:()=>mk()})};window.THREE=mk()})();")
-TIPS = "localStorage.setItem('danso3d-tips','{\"bin\":1,\"bench\":1,\"vend\":1,\"fire\":1,\"gd\":1}');"
+TIPS = "localStorage.setItem('danso3d-tips','{\"bin\":1,\"bench\":1,\"vend\":1,\"fire\":1,\"gd\":1,\"gr\":1,\"dd\":1}');"
 # 공통 JS 도우미: 새 게임 시작, 첫 웨이브 정리, 키 입력, 프레임 진행
 PRE = TIPS + """const g=__g,P=g.P,G=g.G;const run=n=>{for(let i=0;i<n;i++)g.tick(1/60)};
 const kd=c=>window.dispatchEvent(new KeyboardEvent('keydown',{code:c})),ku=c=>window.dispatchEvent(new KeyboardEvent('keyup',{code:c}));
@@ -107,6 +107,130 @@ async def t_chief_runs(pg):
     # 병원장은 장면을 건너뛰어도 실제로 달려서 비상구로 나간다
     r = await ev(pg, BIO + """g.bioSet(3);G.cs=null;G.quiet=1;P.x=53;P.z=0;G.chR=0;g.labOut();const a=G.chR;run(330);return [a,G.chR]""")
     return r == [1, 2], r
+
+@test('perfect_dodge')
+async def t_perfect_dodge(pg):
+    # 맞기 직전 대시면 안 다치고 적의 시간이 느려지며, 다음 한 방만 1.6배. 늦게 피하면 보통 무적만
+    r = await ev(pg, """start();const e=boss('umb');face(e);P.S.crit=0;P.S.def=0;const h=P.hp;P.dashT=.3;P.sinceDash=.05;P.inv=.36;g.hurtPlayer(e,50);const a=[P.hp===h,P.wt>0,P.pdT>G.t];
+      G.hitstop=0;const At={dmg:20,r:2,kb:1,nb:1};e.st='walk';e.gdCd=1e9;let q=e.hp;g.hitEnemy(e,At,1);const d1=q-e.hp;e.st='walk';q=e.hp;g.hitEnemy(e,At,1);const d2=q-e.hp;
+      P.wt=0;P.pdC=0;P.dashT=.05;P.sinceDash=.29;P.inv=.1;g.hurtPlayer(e,50);return [...a,Math.round(d1/d2*10)/10,P.wt,P.hp===h]""")
+    return r == [True, True, True, 1.6, 0, True], r
+
+@test('boss_break')
+async def t_boss_break(pg):
+    # 패링과 공격 끊기로 보스 자세 게이지가 차고, 다 차면 무방비가 되며 다음 게이지는 더 길다. 가만두면 줄어든다
+    r = await ev(pg, """start();const e=boss('umb');face(e);g.grog(e,36);g.grog(e,36);const a=[e.gr,e.st];g.grog(e,36);const b=[e.st,Math.round(e.grm),e.gr,e.grT>G.t];g.grog(e,50);const c=e.gr;
+      e.grT=0;e.st='walk';g.grog(e,50);e.grL=G.t-4;g.foeTick(1);return [...a,...b,c,Math.round(e.gr)]""")
+    return r == [72, 'walk', 'stun', 130, 0, True, 0, 43], r
+
+@test('final_blow')
+async def t_final_blow(pg):
+    # 자세가 무너진 보스에게 기술을 넣으면 결정타가 한 번만 크게 들어간다
+    r = await ev(pg, """start();const e=boss('umb');face(e);e.hp=e.max=1e6;Math.random=()=>.99;e.grm=100;g.grog(e,120);const hit=()=>{const h=e.hp;g.hitEnemy(e,{dmg:100,aoe:1,nb:1,kiSkill:1},1);return h-e.hp};const a=hit(),b=hit();return [e.grF,Math.round(a/b*10)/10]""")
+    return r == [1, 1.8], r
+
+@test('wall_bounce')
+async def t_wall_bounce(pg):
+    # 콤보 마무리로 날아간 적이 벽에 부딪히면 피해를 더 받고 반대쪽으로 튕겨 나온다
+    r = await ev(pg, """start();const e=boss('umb');e.boss=false;e.hp=e.max=1e6;P.x=50;e.x=59;e.z=0;e.st='down';e.stT=1.4;e.dinvT=G.t+1.4;e.vy=3.4;e.kx=6;e.kz=0;e.kickT=G.t+.6;const h=e.hp;let b=0;for(let i=0;i<30;i++){run(1);if(e.kx<-1)b=1}return [b,e.hp<h,e.st]""")
+    return r == [1, True, 'down'], r
+
+@test('combo_rank')
+async def t_combo_rank(pg):
+    # 10연타부터 등급 이름이 붙고 점수와 기를 받는다. 맞으면 처음부터 다시 센다
+    r = await ev(pg, """start();const e=boss('umb');face(e);e.hp=e.max=1e6;P.ki=0;G.combo=0;const hit=()=>g.hitEnemy(e,{dmg:5,aoe:1,nb:1,kiSkill:1},1);const T=()=>(document.querySelector('#combo i')||{}).textContent||'';for(let i=0;i<9;i++)hit();const a=[G.combo,T()],k=P.ki;hit();const b=[G.combo,T(),Math.round((P.ki-k)*100)/100];P.inv=0;P.guard=false;P.dashT=0;g.hurtPlayer(e,10,true);return [...a,...b,G.combo]""")
+    return r == [9, '', 10, '좋아', 3.6, 0], r
+
+@test('perk_pick')
+async def t_perk(pg):
+    # 보스를 잡으면 강화 셋이 뜨고 게임이 멈춘다. 고르면 저장되어 피해가 늘고, 3단계가 끝이며, 처음부터 시작하면 비워진다
+    r = await ev(pg, """start();G.pkT=1;g.pkReset();const e=boss('umb');face(e);e.hp=e.max=1e6;Math.random=()=>.99;const hit=()=>{const h=e.hp;g.hitEnemy(e,{dmg:100,aoe:1,nb:1},1);return h-e.hp};const d0=hit();g.pkOpen();const a=[G.pause,G.pkw.length,new Set(G.pkw).size];G.pkw=['atk','def','ki'];G.pkS=-999;g.pkPick(0);const d1=hit(),b=[G.pause,g.PK('atk'),d1>d0,JSON.parse(localStorage.getItem(G.pkId)).atk];const sh=g.pkHtml().includes('매운 손 1단계');for(let i=0;i<4;i++){G.pkw=['atk'];G.pkS=-999;g.pkPick(0)}const c=g.PK('atk');let q=0;for(let i=0;i<20;i++){g.pkOpen();if(G.pkw.includes('atk'))q++}g.pkReset();return [...a,...b,sh,c,q,g.PK('atk')]""")
+    return r == [True, 3, 3, False, 1, True, 1, True, 3, 0, 0], r
+
+@test('occluder_fade')
+async def t_occ(pg):
+    # 승강장 자판기와 간판이 카메라와 주인공 사이를 막으면 비치고, 비키면 다시 또렷해진다
+    r = await ev(pg, """start();G.zone='plat';G.cs=null;const v=g.OCC.find(o=>o.x===18.25&&o.y0<0),sim=()=>{for(let i=0;i<60;i++)g.occTick(.05);return v.k};Object.assign(g.camPos,{x:15.5,y:2.4,z:1.1});P.x=20.5;P.z=1.1;P.y=0;const a=sim(),o=v.ms()[0].material.opacity;Object.assign(g.camPos,{x:15.5,y:2.4,z:-2});P.z=-2;return [a<.25,o<.25,sim(),v.ms()[0].material.opacity]""")
+    return r == [True, True, 1, 1], r
+
+@test('offscreen_warn')
+async def t_thr(pg):
+    # 화면 밖에서 공격을 준비하는 적은 방향이 표시되고, 준비가 아니거나 너무 멀면 표시되지 않는다
+    r = await ev(pg, """start();G.cs=null;G.pause=false;G.bint=0;const e=boss('umb');Object.assign(g.camPos,{x:P.x-4.5,y:2.4,z:P.z});Object.assign(g.camTgt,{x:P.x+.6,y:1.3,z:P.z});e.npc=0;const at=(x,z,st)=>{e.x=P.x+x;e.z=P.z+z;e.st=st;return g.thrList().filter(q=>q[1]>0)};const b=at(-7,0,'wind'),rt=at(-7,3,'wind'),lf=at(-7,-3,'wind');return [b.length,Math.abs(b[0][0])>3,rt[0][0]>0,lf[0][0]<0,at(-7,0,'walk').length,at(-15,0,'wind').length]""")
+    return r == [1, True, True, True, 0, 0], r
+
+@test('npc_occluder')
+async def t_npco(pg):
+    # 승객이 카메라와 주인공 사이에 서면 감추고, 비키면 다시 보인다
+    r = await ev(pg, """start();G.cs=null;G.cineOn=false;const n={x:P.x-2,z:P.z,rig:{root:{visible:true}}},keep=g.npcs.splice(0);g.npcs.push(n);Object.assign(g.camPos,{x:P.x-4.5,y:2.4,z:P.z});g.occTick(.05);const a=n.rig.root.visible;n.z=P.z+2;g.occTick(.05);const b=n.rig.root.visible;n.x=P.x+1;n.z=P.z;g.occTick(.05);const c=n.rig.root.visible;g.npcs.splice(0);g.npcs.push(...keep);return [a,b,c]""")
+    return r == [False, True, True], r
+
+@test('danger_feel')
+async def t_dang(pg):
+    # 맞으면 진동이 울리고, 체력이 30% 아래면 화면 가장자리가 붉어지며, 회복하면 사라진다
+    r = await ev(pg, """start();G.cs=null;const L=[];Object.defineProperty(navigator,'vibrate',{value:q=>{L.push(q);return true},configurable:true});const lv=()=>document.getElementById('lowv').classList.contains('on');P.hp=P.max;g.hud();const a=lv(),e=boss('umb');P.inv=0;P.guard=false;P.dashT=0;g.hurtPlayer(e,5);const n=L.length;P.hp=P.max*.2;g.hud();const b=lv();P.hp=P.max;g.hud();return [a,n>0,b,lv()]""")
+    return r == [False, True, True, False], r
+
+@test('foe_occluder')
+async def t_foeo(pg):
+    # 적이 카메라 코앞을 막으면 몸만 감추고 공격 방향은 표시하며, 비키거나 쓰러지면 다시 보인다
+    r = await ev(pg, """start();G.cs=null;G.cineOn=false;G.pause=false;G.bint=0;const e=boss('umb');e.npc=0;Object.assign(g.camPos,{x:P.x-3.3,y:2,z:P.z});Object.assign(g.camTgt,{x:P.x+.6,y:1.3,z:P.z});const at=(x,st)=>{e.x=P.x+x;e.z=P.z;e.st=st;g.occTick(.05);return e.rig.root.visible};const a=at(-2.2,'wind'),n=g.thrList().length;return [a,n,at(-.8,'wind'),at(-2.2,'walk'),at(-2.2,'dead'),at(3,'walk')]""")
+    return r == [False, 1, True, False, True, True], r
+
+@test('boss_rank')
+async def t_brank(pg):
+    # 보스전 평가: 안 맞고 잘 치면 S, 많이 맞으면 내려간다. S면 강화를 넷 중에서 고르고 표시는 한 번만 한다
+    r = await ev(pg, """start();G.pkT=1;g.pkReset();const q=(h,c,p)=>g.rkOf({h,c,p}).g;G.rkR=g.rkOf({h:1,c:30,p:2});g.pkOpen();const n=G.pkw.length,t=document.getElementById('pkr').textContent.includes('30연타');G.pkS=-999;g.pkPick(3);const v=G.pause;g.pkOpen();const m=G.pkw.length,u=document.getElementById('pkr').textContent;G.pkS=-999;g.pkPick(0);g.pkReset();G.rk=null;G.rkE=null;const e=boss('umb');face(e);e.npc=0;e.hp=e.max=1e6;g.hitEnemy(e,{dmg:5,aoe:1,nb:1},1);const w=!!G.rk;return [w,q(0,0,0),q(4,20,0),q(9,20,1),q(20,10,0),n,t,v,m,u]""")
+    return r == [True, 'S', 'A', 'B', 'C', 4, True, False, 3, ''], r
+
+@test('ko_tip')
+async def t_ko(pg):
+    # 쓰러지면 상대 이름과 피하는 법이 나오고, 다시 시작하면 사라진다. 게임 도중 설정 단추가 있다
+    r = await ev(pg, """start();G.cs=null;const o=document.getElementById('ovk'),e=boss('umb');P.inv=0;P.guard=false;P.dashT=0;P.hp=P.max;g.hurtPlayer(e,5);const n=!!P.koL&&P.koL.name;g.koTip();const a=!o.hidden&&o.textContent.startsWith(n);P.koL=null;g.koTip();const b=o.hidden,h=g.setHtml();return [!!n,a,b,h.includes('data-set="snd2"')&&h.includes('data-set="gfx"')]""")
+    return r == [True, True, True, True], r
+
+@test('hall_camera')
+async def t_hallcam(pg):
+    # 대합실 카메라가 편의점 벽 뒤로 들어가지 않는다
+    r = await ev(pg, """start();const at=(x,z,cx,cz)=>{P.x=x;P.z=z;return g.hallCam(cx,cz)};return [at(30,0,28,-4),at(36,-4,33,-4),at(20,-4,23,-4),at(28,-4,36,-4),at(40,0,36,0)]""")
+    ok = r[0][1] > -2.3 and r[1][0] > 34.2 and r[2][0] < 21.9 and r[3][0] < 34.2 and r[4] == [36, 0]
+    return ok, r
+
+@test('prop_slam')
+async def t_pslam(pg):
+    # 콤보 마무리로 날아간 적이 자판기에 부딪히면 자판기가 부서지고 벽꽝보다 피해가 크다
+    r = await ev(pg, """start();const v=g.props.find(p=>p.type==='vend'&&!p.dead);const go=(x,z,kx)=>{const e=boss('umb');e.boss=false;e.hp=e.max=1e6;e.x=x;e.z=z;e.st='down';e.stT=1.4;e.dinvT=G.t+1.4;e.vy=3.4;e.kx=kx;e.kz=0;e.kickT=G.t+.6;const h=e.hp;for(let i=0;i<24;i++)run(1);const d=h-e.hp;e.st='dead';e.stT=0;run(1);return d};P.x=40;P.z=-2;const w=go(59,0,6),a=v.dead,b=go(v.x-1.4,v.z,6);return [!!a,!!v.dead,w>0,b>w]""")
+    return r == [False, True, True, True], r
+
+@test('atk_assist')
+async def t_assist(pg):
+    # 살짝 먼 적에게 미끄러져 가며 때리고, 스틱을 놓고 있으면 바로 뒤의 적도 돌아서 때린다. 아주 먼 적은 끌려가지 않는다. 일찍 누른 대시는 기억한다
+    r = await ev(pg, """const go=(dx,ang)=>{start();P.x=20;P.z=0;P.ang=ang;const e=boss('umb');e.boss=false;e.hp=e.max=1e6;e.x=20+dx;e.z=0;const h=e.hp;run(2);g.pressed.atk=true;run(24);return [e.hp<h,+(P.x-20).toFixed(2)]};const f=Math.PI/2;const a=go(2.9,f),b=go(-1.2,f),c=go(5,f);start();P.x=20;P.z=0;P.dashCd=.15;P.dashT=0;g.pressed.dash=true;run(2);const d0=P.dashT>0;run(12);return [a[0],a[1]>.9,b[0],c[0],c[1]<1,d0,P.dashT>0]""")
+    return r == [True, True, True, False, True, False, True], r
+
+@test('hold_attack')
+async def t_hold(pg):
+    # 공격을 누르고 있으면 계속 때리고, 떼면 멈춘다
+    r = await ev(pg, """start();P.x=20;P.z=0;P.ang=Math.PI/2;const e=boss('umb');e.boss=false;e.hp=e.max=1e6;let n=0,h=e.hp;const go=t=>{n=0;for(let i=0;i<t;i++){e.x=21.2;e.z=0;e.st='stun';e.stT=1;P.x=20;P.z=0;P.hurtT=0;run(1);if(e.hp<h){n++;h=e.hp}}return n};g.pressed.atk=true;g.held.atk=true;const a=go(180);g.held.atk=false;go(60);const b=go(90);return [a,b]""")
+    return r[0] >= 4 and r[1] == 0, r
+
+@test('seoul_checkpoint')
+async def t_seoul_ck(pg):
+    # 서울 거리에서 세 번째 중간 보스에게 지면 물리친 두 명은 건너뛰고, 첫 번째에게 지면 처음부터 시작한다
+    r = await ev(pg, """const o=[];for(const [mid,h] of[[1,'j'],[3,'d']]){start();G.pick=h;g.newGame();G.wave=5;G.bn=3;G.hallCleared=true;G.sv={w:5,c:0};g.enterSeoul();const m0=G.midN;G.midN=G.thN=mid;P.inv=0;P.shield=0;P.hp=1;const e=boss('umb');for(let i=0;i<50&&!P.dead;i++){P.inv=0;g.hurtPlayer(e,99,1);run(1)}const dead=P.dead;P.dead=false;P.hp=P.max;G.state='play';g.enterSeoul();o.push([m0,dead,G.midN,G.thN])}return o""")
+    return r == [[0, True, 0, 0], [0, True, 2, 2]], r
+
+@test('bubble_size')
+async def t_bub(pg):
+    # 말풍선은 카메라 코앞에서도 화면을 덮지 않는다: 거리에 비례해 작아진다
+    r = await ev(pg, """start();run(5);const e=boss('umb');g.shout(e,'시험');const c=g.camPos,o=[];for(const d of[1,2,6]){e.x=c.x+d;e.z=c.z;e.y=c.y-2.45;e.bubT=2;g.bubMove(e,0);o.push(+(e.bub.scale.y/d).toFixed(3))}return o""")
+    return max(r) < .1 and abs(r[0] - r[2]) < .01, r
+
+@test('boss_report')
+async def t_report(pg):
+    # 보스 성적표: 가장 좋은 평가만 남고, 낮은 평가로 덮어쓰지 않는다. 표의 보스 이름이 모두 있다
+    r = await ev(pg, """start();const k='danso3d-rk-';for(const q of Object.keys(localStorage))if(q.startsWith(k))localStorage.removeItem(q);const a=g.rkSave('jb',{g:'B'}),b=g.rkSave('jb',{g:'S'}),c=g.rkSave('jb',{g:'C'}),h=g.rkHtml();return [a,b,c,g.rkBest().jb,h.includes('무협고수'),h.includes('S 1/11'),g.RKB.every(q=>q==='rival'||idx(l=>l.bk===q)>=0)]""")
+    return r == [False, True, False, 'S', True, True, True], r
 
 @test('pal_aid')
 async def t_pal_aid(pg):
