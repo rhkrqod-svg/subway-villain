@@ -153,6 +153,12 @@ async def t_occ(pg):
     r = await ev(pg, """start();G.zone='plat';G.cs=null;const v=g.OCC.find(o=>o.x===18.25&&o.y0<0),sim=()=>{for(let i=0;i<60;i++)g.occTick(.05);return v.k};Object.assign(g.camPos,{x:15.5,y:2.4,z:1.1});P.x=20.5;P.z=1.1;P.y=0;const a=sim(),o=v.ms()[0].material.opacity;Object.assign(g.camPos,{x:15.5,y:2.4,z:-2});P.z=-2;return [a<.25,o<.25,sim(),v.ms()[0].material.opacity]""")
     return r == [True, True, 1, 1], r
 
+@test('offscreen_warn')
+async def t_thr(pg):
+    # 화면 밖에서 공격을 준비하는 적은 방향이 표시되고, 준비가 아니거나 너무 멀면 표시되지 않는다
+    r = await ev(pg, """start();G.cs=null;G.pause=false;G.bint=0;const e=boss('umb');Object.assign(g.camPos,{x:P.x-4.5,y:2.4,z:P.z});Object.assign(g.camTgt,{x:P.x+.6,y:1.3,z:P.z});e.npc=0;const at=(x,z,st)=>{e.x=P.x+x;e.z=P.z+z;e.st=st;return g.thrList().filter(q=>q[1]>0)};const b=at(-7,0,'wind'),rt=at(-7,3,'wind'),lf=at(-7,-3,'wind');return [b.length,Math.abs(b[0][0])>3,rt[0][0]>0,lf[0][0]<0,at(-7,0,'walk').length,at(-15,0,'wind').length]""")
+    return r == [1, True, True, True, 0, 0], r
+
 @test('pal_aid')
 async def t_pal_aid(pg):
     # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다
