@@ -165,6 +165,12 @@ async def t_npco(pg):
     r = await ev(pg, """start();G.cs=null;G.cineOn=false;const n={x:P.x-2,z:P.z,rig:{root:{visible:true}}},keep=g.npcs.splice(0);g.npcs.push(n);Object.assign(g.camPos,{x:P.x-4.5,y:2.4,z:P.z});g.occTick(.05);const a=n.rig.root.visible;n.z=P.z+2;g.occTick(.05);const b=n.rig.root.visible;n.x=P.x+1;n.z=P.z;g.occTick(.05);const c=n.rig.root.visible;g.npcs.splice(0);g.npcs.push(...keep);return [a,b,c]""")
     return r == [False, True, True], r
 
+@test('danger_feel')
+async def t_dang(pg):
+    # 맞으면 진동이 울리고, 체력이 30% 아래면 화면 가장자리가 붉어지며, 회복하면 사라진다
+    r = await ev(pg, """start();G.cs=null;const L=[];Object.defineProperty(navigator,'vibrate',{value:q=>{L.push(q);return true},configurable:true});const lv=()=>document.getElementById('lowv').classList.contains('on');P.hp=P.max;g.hud();const a=lv(),e=boss('umb');P.inv=0;P.guard=false;P.dashT=0;g.hurtPlayer(e,5);const n=L.length;P.hp=P.max*.2;g.hud();const b=lv();P.hp=P.max;g.hud();return [a,n>0,b,lv()]""")
+    return r == [False, True, True, False], r
+
 @test('pal_aid')
 async def t_pal_aid(pg):
     # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다
