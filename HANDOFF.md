@@ -336,7 +336,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | motion_smooth | 출발·멈춤 때 몸이 쏠렸다가 가라앉는지(관성) |
   | hud_ghost | 체력이 적을 때 막대가 붉어지는지, 카메라 앞을 막은 승객이 숨었다가 돌아오는지 |
   | corner_free | 벽에 붙은 차나 버스 뒤 구석에 낀 괴물이 도로 쪽으로 빠져나오는지 |
-  | boss_level | 2막과 3막 보스 이름 옆 숫자가 Lv.4부터 Lv.9까지 장마다 오르는지 |
+  | boss_level | 보스 이름 옆에 레벨 숫자가 없는지(2026-12-27 사용자 요청으로 뺌) |
   | boss_poise | 사람형 보스가 연타에 묶이지 않고 버티며 반격하는지, 뒤의 보스일수록 빨리 버티는지 |
   | first_train | 첫차 결말에서 앉은 사람이 모두 좌석 위에 있는지 |
   | chief_weak | 병원장이 뛰어내린 직후와 기절한 동안 두 배로 아픈지 |
