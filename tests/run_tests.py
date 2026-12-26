@@ -180,8 +180,8 @@ async def t_foeo(pg):
 @test('boss_rank')
 async def t_brank(pg):
     # 보스전 평가: 안 맞고 잘 치면 S, 많이 맞으면 내려간다. S면 강화를 넷 중에서 고르고 표시는 한 번만 한다
-    r = await ev(pg, """start();G.pkT=1;g.pkReset();const q=(h,c,p)=>g.rkOf({h,c,p}).g;G.rkR=g.rkOf({h:1,c:30,p:2});g.pkOpen();const n=G.pkw.length,t=document.getElementById('pkr').textContent.includes('30연타');G.pkS=-999;g.pkPick(3);const v=G.pause;g.pkOpen();const m=G.pkw.length,u=document.getElementById('pkr').textContent;G.pkS=-999;g.pkPick(0);g.pkReset();return [q(0,0,0),q(5,20,0),q(12,20,1),q(20,10,0),n,t,v,m,u]""")
-    return r == ['S', 'A', 'B', 'C', 4, True, False, 3, ''], r
+    r = await ev(pg, """start();G.pkT=1;g.pkReset();const q=(h,c,p)=>g.rkOf({h,c,p}).g;G.rkR=g.rkOf({h:1,c:30,p:2});g.pkOpen();const n=G.pkw.length,t=document.getElementById('pkr').textContent.includes('30연타');G.pkS=-999;g.pkPick(3);const v=G.pause;g.pkOpen();const m=G.pkw.length,u=document.getElementById('pkr').textContent;G.pkS=-999;g.pkPick(0);g.pkReset();G.rk=null;G.rkE=null;const e=boss('umb');face(e);e.npc=0;e.hp=e.max=1e6;g.hitEnemy(e,{dmg:5,aoe:1,nb:1},1);const w=!!G.rk;return [w,q(0,0,0),q(5,20,0),q(12,20,1),q(20,10,0),n,t,v,m,u]""")
+    return r == [True, 'S', 'A', 'B', 'C', 4, True, False, 3, ''], r
 
 @test('pal_aid')
 async def t_pal_aid(pg):
