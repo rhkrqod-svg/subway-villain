@@ -358,6 +358,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | wall_bounce | 콤보 마무리로 날아간 적이 벽에 튕겨 나오기 |
   | combo_rank | 연속 타격 등급 이름, 점수와 기 보상, 맞으면 처음부터 |
   | perk_pick | 보스 보상 강화 셋 중 하나 고르기, 저장, 3단계 한도, 처음부터 시작하면 비우기 |
+  | occluder_fade | 승강장 자판기와 간판이 주인공을 가리면 비치고, 비키면 되돌아오기 |
   | ending_kept | 결말 도중 꺼도 결말부터 잇기, 깬 횟수 남기기 |
 
 - 새 기능을 넣으면 여기에도 테스트를 하나 추가하세요.
