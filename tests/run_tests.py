@@ -159,6 +159,12 @@ async def t_thr(pg):
     r = await ev(pg, """start();G.cs=null;G.pause=false;G.bint=0;const e=boss('umb');Object.assign(g.camPos,{x:P.x-4.5,y:2.4,z:P.z});Object.assign(g.camTgt,{x:P.x+.6,y:1.3,z:P.z});e.npc=0;const at=(x,z,st)=>{e.x=P.x+x;e.z=P.z+z;e.st=st;return g.thrList().filter(q=>q[1]>0)};const b=at(-7,0,'wind'),rt=at(-7,3,'wind'),lf=at(-7,-3,'wind');return [b.length,Math.abs(b[0][0])>3,rt[0][0]>0,lf[0][0]<0,at(-7,0,'walk').length,at(-15,0,'wind').length]""")
     return r == [1, True, True, True, 0, 0], r
 
+@test('npc_occluder')
+async def t_npco(pg):
+    # 승객이 카메라와 주인공 사이에 서면 감추고, 비키면 다시 보인다
+    r = await ev(pg, """start();G.cs=null;G.cineOn=false;const n={x:P.x-2,z:P.z,rig:{root:{visible:true}}},keep=g.npcs.splice(0);g.npcs.push(n);Object.assign(g.camPos,{x:P.x-4.5,y:2.4,z:P.z});g.occTick(.05);const a=n.rig.root.visible;n.z=P.z+2;g.occTick(.05);const b=n.rig.root.visible;n.x=P.x+1;n.z=P.z;g.occTick(.05);const c=n.rig.root.visible;g.npcs.splice(0);g.npcs.push(...keep);return [a,b,c]""")
+    return r == [False, True, True], r
+
 @test('pal_aid')
 async def t_pal_aid(pg):
     # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다
