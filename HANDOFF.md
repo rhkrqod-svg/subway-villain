@@ -361,6 +361,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | occluder_fade | 승강장 자판기와 간판이 주인공을 가리면 비치고, 비키면 되돌아오기 |
   | danger_feel | 맞으면 폰 진동, 체력 30% 아래면 화면 가장자리 붉게 |
   | npc_occluder | 승객이 카메라와 주인공 사이에 서면 감추기 |
+  | foe_occluder | 적이 카메라 코앞을 막으면 몸만 감추고 공격 방향은 표시하기 |
   | offscreen_warn | 화면 밖에서 공격을 준비하는 적의 방향을 붉은 화살촉으로 알리기 |
   | ending_kept | 결말 도중 꺼도 결말부터 잇기, 깬 횟수 남기기 |
 

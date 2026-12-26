@@ -171,6 +171,12 @@ async def t_dang(pg):
     r = await ev(pg, """start();G.cs=null;const L=[];Object.defineProperty(navigator,'vibrate',{value:q=>{L.push(q);return true},configurable:true});const lv=()=>document.getElementById('lowv').classList.contains('on');P.hp=P.max;g.hud();const a=lv(),e=boss('umb');P.inv=0;P.guard=false;P.dashT=0;g.hurtPlayer(e,5);const n=L.length;P.hp=P.max*.2;g.hud();const b=lv();P.hp=P.max;g.hud();return [a,n>0,b,lv()]""")
     return r == [False, True, True, False], r
 
+@test('foe_occluder')
+async def t_foeo(pg):
+    # 적이 카메라 코앞을 막으면 몸만 감추고 공격 방향은 표시하며, 비키거나 쓰러지면 다시 보인다
+    r = await ev(pg, """start();G.cs=null;G.cineOn=false;G.pause=false;G.bint=0;const e=boss('umb');e.npc=0;Object.assign(g.camPos,{x:P.x-3.3,y:2,z:P.z});Object.assign(g.camTgt,{x:P.x+.6,y:1.3,z:P.z});const at=(x,st)=>{e.x=P.x+x;e.z=P.z;e.st=st;g.occTick(.05);return e.rig.root.visible};const a=at(-2.2,'wind'),n=g.thrList().length;return [a,n,at(-.8,'wind'),at(-2.2,'walk'),at(-2.2,'dead'),at(3,'walk')]""")
+    return r == [False, 1, True, False, True, True], r
+
 @test('pal_aid')
 async def t_pal_aid(pg):
     # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다
