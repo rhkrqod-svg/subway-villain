@@ -34,6 +34,11 @@ def test(name):
     def d(f): TESTS[name] = f; return f
     return d
 
+def json_arr(x):
+    import json; return json.loads(re_dot(x))
+def re_dot(x):
+    import re; return re.sub(r"(?<![\d])\.(\d)", r"0.\1", x)
+
 async def ev(pg, body, arg=None):
     return await pg.evaluate("async (A)=>{" + PRE + body + "}", arg)
 
@@ -74,6 +79,67 @@ async def t_load(pg):
 async def t_skill_pose(pg):
     r = await ev(pg, "start();P.lv=6;P.sk={k1:1,k2:1};const e=boss('umb');face(e);P.inv=9;P.ki=100;const h=e.hp;tap('KeyT');const a=[P.skA,P.ki,e.hp<h];run(60);P.ki=100;tap('KeyG');const b=[P.skA,P.ki];run(60);return [a,b,P.skA]")
     return r == [['gb', 70, True], ['es', 50], 0], r
+
+@test('skill_moves')
+async def t_skill_moves(pg):
+    # 헛점찌르기는 멀리서 파고들고, 발도술은 길목을 베며 지나가고, 일도양단은 뛰어내려 찍고, 음파밀치기는 적 공격 순간에 시간을 늦추고, 광역기는 적을 끌어모은다
+    r = await ev(pg, """const o={};const reset=c=>{start();if(c==='j'){G.pick='j';g.newGame();G.state='play';run(20);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(100);G.phase='fight';G.arrFn=null}P.lv=12;P.sk={k1:1,k2:1,s3:1};P.ki=300;P.x=20;P.z=0;P.ang=Math.PI/2;for(const q of g.props)q.x=999};
+      const mob=(x,z=0)=>{const e=boss('umb');e.boss=false;e.x=x;e.z=z;e.hp=e.max=5000;e.awake=true;e.st='stun';e.stT=9;return e};
+      reset('d');let e=mob(25.5);tap('KeyT');const early=e.hp;run(40);o.thrust=[early===5000,e.hp<5000,+(e.x-P.x).toFixed(1)<2.2,!P.lg];
+      reset('j');e=mob(22.4);const m=mob(21.2,.4),far=mob(21.2,3);tap('KeyT');run(30);o.thru=[e.hp<5000,m.hp<5000,far.hp===5000,P.x>23.2,!P.lg];
+      reset('j');e=mob(24.5);tap('KeyG');const mid=e.hp;run(12);const up=P.y;run(30);o.leap=[mid===5000,up>.8,e.hp<5000,P.y===0,!P.lg];
+      reset('d');e=mob(22);tap('KeyG');o.nowitch=!(P.wt>0);reset('d');e=mob(22);e.st='wind';e.stT=3;tap('KeyG');o.witch=P.wt>1.5;run(120);o.back=!(P.wt>0);
+      for(const c of['d','j']){reset(c);e=mob(24.5);const x0=e.x;tap('KeyR');run(c==='j'?90:50);o['pull'+c]=e.x<x0-1.2}
+      return o""")
+    ok = all(all(v) if isinstance(v, list) else v for v in r.values())
+    return ok, r
+
+@test('ult_police_cap')
+async def t_ult_cap(pg):
+    # 두 주인공의 시간 정지 필살기: 특공대장·장갑차·로봇도 대상, 큰 보스는 한 번에 체력 35%까지만
+    r = await ev(pg, """const o=[];for(const c of['d','j']){start();if(c==='j'){G.pick='j';g.newGame();G.state='play';run(20);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(60)}P.lv=50;P.st.str=60;P.st.ki=60;P.sk={m1:5,s3:5};g.recalc();
+      const e=boss('umb');face(e);const D=g.muDmg();o.push(g.muTarget()===e);e.hp=e.max=1000;g.muStart(e);run(260);o.push(!G.mu&&e.hp>=1000*(1-g.MUC)-1&&e.hp<900);e.hp=0;e.st='dead';
+      const t=boss('umb');t.boss=false;t.sheriff=true;t.tier=3;face(t);o.push(g.muTarget()===t);t.tier=2;o.push(g.muTarget()!==t)}return o""")
+    return all(r), r
+
+@test('chief_runs')
+async def t_chief_runs(pg):
+    # 병원장은 장면을 건너뛰어도 실제로 달려서 비상구로 나간다
+    r = await ev(pg, BIO + """g.bioSet(3);G.cs=null;G.quiet=1;P.x=53;P.z=0;G.chR=0;g.labOut();const a=G.chR;run(330);return [a,G.chR]""")
+    return r == [1, 2], r
+
+@test('pal_aid')
+async def t_pal_aid(pg):
+    # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다
+    r = await ev(pg, BIO + """const o=[];for(const [h,low] of[['d',1],['j',0]]){start();G.pick=h;g.newGame();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(6);G.cs=null;G.quiet=1;g.enemies.length=0;const e=g.monSpawn('chief',20,0,{still:1});e.bip=0;e.said=1;e.han.in=1;e.han.m='deck';e.han.mt=0;e.han.cd=99;G.hallBoss=e;G.phase='bioBoss';P.x=16;P.z=0;P.hp=P.max;run(5);const a=!!G.aid;
+      if(low)P.hp=P.max*.3;else e.hp=e.max*.45;run(3);const A=G.aid,h0=e.hp;for(let i=0;i<600;i++){P.inv=9;e.han.cd=99;run(1)}o.push([a,A&&A.name,A&&A.L.length,G.aid===A,e.hp<h0,P.hp>P.max*.3])}return o""")
+    return r == [[False, '자르반', 1, True, True, True], [False, '단소히어로', 1, True, True, True]], r
+
+@test('boss_loot_rank')
+async def t_boss_loot(pg):
+    # 센 보스일수록 좋은 등급이 나올 비율이 높다
+    src = open(FILE, encoding='utf-8').read(); import re
+    m = re.search(r'const BOSR=\{([^}]*)\}', src); k = [x.split(':')[0] for x in m.group(1).split(',')]
+    g = json_arr(re.search(r'GRB=\[GRT\.b,(.*?\])\];', src).group(1).join('[]')); top = [x[3] + x[4] for x in g]
+    return k[-1] == 'chief' and top == sorted(top) and top[-1] > top[0] and all(abs(sum(x) - 100) < .01 for x in g), [k, g]
+
+@test('boss_atk')
+async def t_boss_atk(pg):
+    # 보스 공격력: 갓 만난 초보에게는 그대로, 튼튼하게 키운 주인공에게는 세진다(최대 2.4배)
+    r = await ev(pg, """start();G.mode='e';const L=g.LOOKS.find(l=>l.bk==='mask'),dm=hp=>{P.max=hp;return g.mkEnemy(L.kind,10,0,L).dm};P.S.def=0;const a=dm(300),b=dm(600),c=dm(2000),d=dm(99999);return [a,b,c,d]""")
+    return abs(r[0] - r[1]) < 1e-6 and r[2] > r[1] * 1.5 and abs(r[3] / r[0] - 2.4) < .01, r
+
+@test('down_talk')
+async def t_down_talk(pg):
+    # 보스가 등장 대사 도중 쓰러져도 남은 등장 대사 대신 쓰러지는 말이 나온다
+    r = await ev(pg, """start();G.quiet=0;const L=g.LOOKS.find(l=>l.bk==='umb'),e=g.mkEnemy(L.kind,P.x+1,P.z,L);e.awake=true;e.intro=0;e.bip=1;g.enemies.push(e);e.hp=1;g.hitEnemy(e,{dmg:99,sb:0},1);const n=document.querySelector('#dlg').textContent;return [e.st,e.bip,n]""")
+    return r[0] == 'dead' and r[1] == 0 and '우산을 휘둘렀지' in r[2], r
+
+@test('touch_labels')
+async def t_touch_labels(pg):
+    # 폰 버튼: 두 주인공 모두 '공격'이고 아이콘이 실제로 있다
+    r = await ev(pg, """const o=[];for(const c of['d','j']){g.setChar(c);G.pick=c;g.newGame();run(5);const b=[...document.querySelectorAll('svg.bi use')].map(u=>u.getAttribute('href')||u.getAttribute('xlink:href'));o.push([document.querySelector('#tA .lb')?.textContent,b.length,b.every(h=>document.querySelector(h))])}return o""")
+    return all(x[0] == '공격' and x[1] == 9 and x[2] for x in r), r
 
 @test('title_pick')
 async def t_title_pick(pg):
@@ -219,7 +285,7 @@ async def t_police_bench_civ(pg):
 async def t_seoul(pg, reload):
     # 공항도둑 격파 -> 1번 출구 계단 -> 서울 밤거리 -> 중간 보스 3명 -> 무협고수 -> 피해자인 척하는 장면 -> 경찰 포위망, 저장은 서울부터
     r = await ev(pg, """start();const wait=ms=>new Promise(r=>setTimeout(r,ms)),o=[],kill=()=>g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1}),live=()=>g.enemies.filter(e=>e.st!=='dead');
-      G.wave=5;G.bn=3;G.sv={route:2,w:5,bn:3,mx:5,rd:1};g.enterConcourse(false);kill();P.x=22;P.hp=P.max=9999;run(90);kill();run(30);o.push(G.phase);
+      G.wave=5;G.bn=3;G.sv={route:2,w:5,bn:3,mx:5,rd:1};g.enterConcourse(false);kill();P.x=22;P.hp=P.max=9999;run(90);if(G.bint)g.bossIntroEnd();kill();run(30);o.push(G.phase);
       P.x=58;P.z=-.6;run(2);await wait(600);o.push(G.zone);P.x=23;run(2);await wait(600);o.push(G.zone,G.phase);
       const mids=[];for(let n=0;n<3;n++){let th=0;for(let i=0;i<900&&!live().some(e=>e.mid);i++){run(1);const L=live();if(L.length&&!L.some(e=>e.mid)){th=Math.max(th,L.length);kill()}}if(th<3)o.push('no thugs');mids.push(live().find(e=>e.mid).look.atk);kill();run(10)}o.push(mids.join());
       for(let i=0;i<900&&G.phase!=='seoulBoss';i++)run(1);const b=live().find(e=>e.boss);o.push(b&&b.look.bk,G.phase);kill();run(260);o.push(G.phase);run(900);o.push(G.inf&&!!G.pc);return o""")
@@ -312,6 +378,16 @@ async def t_police(pg, reload):
 BIO = """start();P.hp=P.max=1e7;G.wave=5;G.sv={route:2,w:5,bn:3,mx:5,rd:1,hall:1};G.hallCleared=true;const live=()=>g.enemies.filter(e=>e.st!=='dead'),kill=e=>{e.hp=0;e.st='dead';e.stT=.05;e.bm=2};
   const skip=()=>{for(let i=0;i<2400&&G.cs;i++)run(1)},step=()=>{P.hp=P.max;P.vir=0;P.virT=0;if(G.bint)g.bossIntroEnd();G.pause=false;G.note=0;run(1)},wait=n=>new Promise(r=>setTimeout(r,n));"""
 
+@test('ending_kept')
+async def t_ending(pg, reload):
+    # 끝판: 연타로는 결말이 넘어가지 않고, 보스를 잡은 순간 저장돼 도중에 꺼도 결말부터 잇고, 깬 횟수가 남는다
+    r = await ev(pg, BIO + """const o=[],w=n=>new Promise(r=>setTimeout(r,n));G.pick='d';g.bioSet(6);G.cs=null;G.quiet=1;const e=g.monSpawn('chief',20,0,{still:1});G.hallBoss=e;G.phase='bioBoss';e.bip=0;kill(e);run(3);o.push(G.phase,g.PR.locD.end,g.PR.locD.bio);
+      run(300);o.push(!!G.cs);for(let i=0;i<60;i++){tap('KeyJ');run(5)}o.push(!!G.cs&&G.cs.t>4);return o""")
+    pg2 = await reload()
+    z = await ev(pg2, """const w=n=>new Promise(r=>setTimeout(r,n));G.pick='d';G.resume=1;g.newGame();G.resume=0;await w(200);const o=[G.bio,G.phase,!!G.cs,G.cs&&G.cs.dur];run(30);kd('KeyJ');run(60);ku('KeyJ');await w(600);o.push(G.fin3);run(30);kd('KeyJ');run(60);ku('KeyJ');o.push(G.state,g.PR.clr.locD,g.PR.locD.bio,g.PR.locD.fin,!!g.PR.locD.end,document.getElementById('ovs').textContent.includes('결말 완료 1번'));return o""")
+    pg3 = await reload(); y = await pg3.evaluate("()=>document.getElementById('ovs').textContent")
+    return r == ['bioClear', 1, 6, True, True] and z == [6, 'bioCine', True, 41, 1, 'over', 1, 1, 2, False, True] and '결말 완료 1번' in y, [r, z, y]
+
 @test('bio_story')
 async def t_bio_story(pg, reload):
     # 2막과 3막: 버스 장면에서 승객이 괴물로 변하고, 여섯 구역의 무리 3번과 보스를 차례로 지나 첫차 결말까지 간다. 장마다 저장되고 이어하기는 그 장부터. 2막까지만 있던 때 끝낸 저장(fin 1)은 3막 첫 장부터
@@ -335,7 +411,7 @@ async def t_story_thread(pg):
       o.ruin=rec(4,g.ruinOut);o.park=rec(5,g.parkOut);o.tower=rec(6,g.finale);return o""")
     t = r['tower']
     ok = (r['cine'] == [True, False] * 3 and '원장은 약 가방만' in r['ruin'] and '많이 먹으면 독' in r['ruin'] and 'CCTV' in r['park'] and '먼저 덤빈 건' in r['park']
-          and 0 <= t.find('한 상자 숨겨') < t.find('뿌렸는데') < t.find('돌아왔어요') < t.find('당신만 안 변한'))
+          and 0 <= t.find('한 상자 숨겨') < t.find('자수하러') < t.find('돌아왔어요') < t.find('당신만 안 변한'))
     return ok, r
 
 @test('bio_monsters')
@@ -699,10 +775,10 @@ g.bioSet(1);G.cs=null;G.cineOn=0;const {x:cx,z:cz}=g.cam.position,n={x:cx+(P.x-c
 
 @test('mob_growth')
 async def t_mob_growth(pg):
-    # 일반 몹과 중간 보스는 주인공이 자란 만큼 강해지고, 보스는 표의 수치 그대로다. 그래도 그 장의 보스가 중간 보스보다 튼튼하다
+    # 일반 몹과 중간 보스는 주인공이 자란 만큼 강해지고, 보스는 체력은 그대로에 공격만 세진다. 그래도 그 장의 보스가 중간 보스보다 튼튼하다
     r = await ev(pg, BIO + """G.wave=5;g.bioSet(2);G.cs=null;const M=(lv,str,mx)=>{P.lv=lv;P.st.str=str;P.max=mx;g.enemies.length=0;return ['walk','brute','han'].map(k=>{const e=g.monSpawn(k,30,0,{still:1});return [e.max,e.dm]})};const a=M(20,30,500),b=M(50,120,1600);return {a,b}""")
     a, b = r['a'], r['b']
-    return all(b[i][0] > a[i][0] * 1.5 and b[i][1] > a[i][1] * 1.4 for i in (0, 1)) and b[2] == a[2] and b[1][0] < b[2][0], r
+    return all(b[i][0] > a[i][0] * 1.5 and b[i][1] > a[i][1] * 1.4 for i in (0, 1)) and b[2][0] == a[2][0] and 1.2 < b[2][1] / a[2][1] <= 2.41 and b[1][0] < b[2][0], r
 
 @test('hero_hole')
 async def t_hero_hole(pg):
