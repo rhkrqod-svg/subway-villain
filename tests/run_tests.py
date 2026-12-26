@@ -108,6 +108,21 @@ async def t_chief_runs(pg):
     r = await ev(pg, BIO + """g.bioSet(3);G.cs=null;G.quiet=1;P.x=53;P.z=0;G.chR=0;g.labOut();const a=G.chR;run(330);return [a,G.chR]""")
     return r == [1, 2], r
 
+@test('perfect_dodge')
+async def t_perfect_dodge(pg):
+    # 맞기 직전 대시면 안 다치고 적의 시간이 느려지며, 다음 한 방만 1.6배. 늦게 피하면 보통 무적만
+    r = await ev(pg, """start();const e=boss('umb');face(e);P.S.crit=0;P.S.def=0;const h=P.hp;P.dashT=.3;P.sinceDash=.05;P.inv=.36;g.hurtPlayer(e,50);const a=[P.hp===h,P.wt>0,P.pdT>G.t];
+      G.hitstop=0;const At={dmg:20,r:2,kb:1,nb:1};e.st='walk';e.gdCd=1e9;let q=e.hp;g.hitEnemy(e,At,1);const d1=q-e.hp;e.st='walk';q=e.hp;g.hitEnemy(e,At,1);const d2=q-e.hp;
+      P.wt=0;P.pdC=0;P.dashT=.05;P.sinceDash=.29;P.inv=.1;g.hurtPlayer(e,50);return [...a,Math.round(d1/d2*10)/10,P.wt,P.hp===h]""")
+    return r == [True, True, True, 1.6, 0, True], r
+
+@test('boss_break')
+async def t_boss_break(pg):
+    # 패링과 공격 끊기로 보스 자세 게이지가 차고, 다 차면 무방비가 되며 다음 게이지는 더 길다. 가만두면 줄어든다
+    r = await ev(pg, """start();const e=boss('umb');face(e);g.grog(e,36);g.grog(e,36);const a=[e.gr,e.st];g.grog(e,36);const b=[e.st,Math.round(e.grm),e.gr,e.grT>G.t];g.grog(e,50);const c=e.gr;
+      e.grT=0;e.st='walk';g.grog(e,50);e.grL=G.t-4;g.foeTick(1);return [...a,...b,c,Math.round(e.gr)]""")
+    return r == [72, 'walk', 'stun', 130, 0, True, 0, 43], r
+
 @test('pal_aid')
 async def t_pal_aid(pg):
     # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다
