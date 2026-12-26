@@ -139,7 +139,7 @@ async def t_wall_bounce(pg):
 async def t_combo_rank(pg):
     # 10연타부터 등급 이름이 붙고 점수와 기를 받는다. 맞으면 처음부터 다시 센다
     r = await ev(pg, """start();const e=boss('umb');face(e);e.hp=e.max=1e6;P.ki=0;G.combo=0;const hit=()=>g.hitEnemy(e,{dmg:5,aoe:1,nb:1,kiSkill:1},1);const T=()=>(document.querySelector('#combo i')||{}).textContent||'';for(let i=0;i<9;i++)hit();const a=[G.combo,T()],k=P.ki;hit();const b=[G.combo,T(),Math.round((P.ki-k)*100)/100];P.inv=0;P.guard=false;P.dashT=0;g.hurtPlayer(e,10,true);return [...a,...b,G.combo]""")
-    return r == [9, '', 10, '좋아', 3.6, 0], r
+    return r == [9, '', 10, '좋아', 1.2, 0], r
 
 @test('perk_pick')
 async def t_perk(pg):
@@ -343,6 +343,13 @@ async def t_drop(pg):
       G.inf=true;const endless=[grade('m'),grade('b','flora')];
       Math.random=random;G.inf=false;G.wave=1;return [early,bubble,endless,g.dropHtml().includes('table')]""")
     return r == [[2, 2, 2], [3, 3], [3, 3], True], r
+
+@test('recovery_scarce')
+async def t_recovery(pg):
+    # 체력 음료는 무리마다가 아니라 보스 바로 앞에서만 한 개. 기강은 한 대에 1.5, 10연타 보상 1.2
+    r = await ev(pg, BIO + """const o=[];for(const c of[2,3]){g.bioSet(c);skip();let n=0;const ip=g.items.push;g.items.push=function(...a){for(const q of a)if(q.type==='drink'&&Math.abs(q.x-P.x-1.2)<.05)n++;return ip.apply(this,a)};for(let i=0;i<60*400&&G.phase!=='bioBoss';i++){step();if(G.phase==='bioWalk')P.x+=.12;if(i%50===49)live().forEach(kill)}o.push(n);delete g.items.push}
+      start();G.cs=null;const e=boss('umb');e.boss=false;e.hp=e.max=1e6;face(e);e.ang=-Math.PI/2;e.st='stun';e.stT=9;P.ki=0;G.combo=0;P.atk=0;tap('KeyJ');run(20);o.push(+P.ki.toFixed(2),G.combo);return o""")
+    return r[0] == 1 and r[1] == 1 and r[3] >= 1 and abs(r[2] - 1.5 * r[3]) < .01, r
 
 @test('ki_capacity')
 async def t_ki_capacity(pg):
