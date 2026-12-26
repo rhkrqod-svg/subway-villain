@@ -196,6 +196,12 @@ async def t_hallcam(pg):
     ok = r[0][1] > -2.3 and r[1][0] > 34.2 and r[2][0] < 21.9 and r[3][0] < 34.2 and r[4] == [36, 0]
     return ok, r
 
+@test('prop_slam')
+async def t_pslam(pg):
+    # 콤보 마무리로 날아간 적이 자판기에 부딪히면 자판기가 부서지고 벽꽝보다 피해가 크다
+    r = await ev(pg, """start();const v=g.props.find(p=>p.type==='vend'&&!p.dead);const go=(x,z,kx)=>{const e=boss('umb');e.boss=false;e.hp=e.max=1e6;e.x=x;e.z=z;e.st='down';e.stT=1.4;e.dinvT=G.t+1.4;e.vy=3.4;e.kx=kx;e.kz=0;e.kickT=G.t+.6;const h=e.hp;for(let i=0;i<24;i++)run(1);const d=h-e.hp;e.st='dead';e.stT=0;run(1);return d};P.x=40;P.z=-2;const w=go(59,0,6),a=v.dead,b=go(v.x-1.4,v.z,6);return [!!a,!!v.dead,w>0,b>w]""")
+    return r == [False, True, True, True], r
+
 @test('pal_aid')
 async def t_pal_aid(pg):
     # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다
