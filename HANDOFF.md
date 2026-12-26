@@ -365,6 +365,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | boss_rank | 보스전 평가(S, A, B, C), S면 강화를 넷 중에서 고르기 |
   | ko_tip | 쓰러지면 상대와 피하는 법 알려 주기, 능력치 창의 소리·진동·그래픽 설정 |
   | occluder_fade | 승강장 자판기와 간판이 주인공을 가리면 비치고, 비키면 되돌아오기 |
+  | hall_camera | 대합실 카메라가 편의점 벽 뒤로 들어가지 않기 |
   | danger_feel | 맞으면 폰 진동, 체력 30% 아래면 화면 가장자리 붉게 |
   | npc_occluder | 승객이 카메라와 주인공 사이에 서면 감추기 |
   | foe_occluder | 적이 카메라 코앞을 막으면 몸만 감추고 공격 방향은 표시하기 |

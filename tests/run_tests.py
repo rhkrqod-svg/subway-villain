@@ -180,7 +180,7 @@ async def t_foeo(pg):
 @test('boss_rank')
 async def t_brank(pg):
     # 보스전 평가: 안 맞고 잘 치면 S, 많이 맞으면 내려간다. S면 강화를 넷 중에서 고르고 표시는 한 번만 한다
-    r = await ev(pg, """start();G.pkT=1;g.pkReset();const q=(h,c,p)=>g.rkOf({h,c,p}).g;G.rkR=g.rkOf({h:1,c:30,p:2});g.pkOpen();const n=G.pkw.length,t=document.getElementById('pkr').textContent.includes('30연타');G.pkS=-999;g.pkPick(3);const v=G.pause;g.pkOpen();const m=G.pkw.length,u=document.getElementById('pkr').textContent;G.pkS=-999;g.pkPick(0);g.pkReset();G.rk=null;G.rkE=null;const e=boss('umb');face(e);e.npc=0;e.hp=e.max=1e6;g.hitEnemy(e,{dmg:5,aoe:1,nb:1},1);const w=!!G.rk;return [w,q(0,0,0),q(5,20,0),q(12,20,1),q(20,10,0),n,t,v,m,u]""")
+    r = await ev(pg, """start();G.pkT=1;g.pkReset();const q=(h,c,p)=>g.rkOf({h,c,p}).g;G.rkR=g.rkOf({h:1,c:30,p:2});g.pkOpen();const n=G.pkw.length,t=document.getElementById('pkr').textContent.includes('30연타');G.pkS=-999;g.pkPick(3);const v=G.pause;g.pkOpen();const m=G.pkw.length,u=document.getElementById('pkr').textContent;G.pkS=-999;g.pkPick(0);g.pkReset();G.rk=null;G.rkE=null;const e=boss('umb');face(e);e.npc=0;e.hp=e.max=1e6;g.hitEnemy(e,{dmg:5,aoe:1,nb:1},1);const w=!!G.rk;return [w,q(0,0,0),q(4,20,0),q(9,20,1),q(20,10,0),n,t,v,m,u]""")
     return r == [True, 'S', 'A', 'B', 'C', 4, True, False, 3, ''], r
 
 @test('ko_tip')
@@ -188,6 +188,13 @@ async def t_ko(pg):
     # 쓰러지면 상대 이름과 피하는 법이 나오고, 다시 시작하면 사라진다. 게임 도중 설정 단추가 있다
     r = await ev(pg, """start();G.cs=null;const o=document.getElementById('ovk'),e=boss('umb');P.inv=0;P.guard=false;P.dashT=0;P.hp=P.max;g.hurtPlayer(e,5);const n=!!P.koL&&P.koL.name;g.koTip();const a=!o.hidden&&o.textContent.startsWith(n);P.koL=null;g.koTip();const b=o.hidden,h=g.setHtml();return [!!n,a,b,h.includes('data-set="snd2"')&&h.includes('data-set="gfx"')]""")
     return r == [True, True, True, True], r
+
+@test('hall_camera')
+async def t_hallcam(pg):
+    # 대합실 카메라가 편의점 벽 뒤로 들어가지 않는다
+    r = await ev(pg, """start();const at=(x,z,cx,cz)=>{P.x=x;P.z=z;return g.hallCam(cx,cz)};return [at(30,0,28,-4),at(36,-4,33,-4),at(20,-4,23,-4),at(28,-4,36,-4),at(40,0,36,0)]""")
+    ok = r[0][1] > -2.3 and r[1][0] > 34.2 and r[2][0] < 21.9 and r[3][0] < 34.2 and r[4] == [36, 0]
+    return ok, r
 
 @test('pal_aid')
 async def t_pal_aid(pg):
