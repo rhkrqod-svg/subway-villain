@@ -108,6 +108,13 @@ async def t_chief_runs(pg):
     r = await ev(pg, BIO + """g.bioSet(3);G.cs=null;G.quiet=1;P.x=53;P.z=0;G.chR=0;g.labOut();const a=G.chR;run(330);return [a,G.chR]""")
     return r == [1, 2], r
 
+@test('pal_aid')
+async def t_pal_aid(pg):
+    # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다
+    r = await ev(pg, BIO + """const o=[];for(const [h,low] of[['d',1],['j',0]]){start();G.pick=h;g.newGame();G.wave=5;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(6);G.cs=null;G.quiet=1;g.enemies.length=0;const e=g.monSpawn('chief',20,0,{still:1});e.bip=0;e.said=1;e.han.in=1;e.han.m='deck';e.han.mt=0;e.han.cd=99;G.hallBoss=e;G.phase='bioBoss';P.x=16;P.z=0;P.hp=P.max;run(5);const a=!!G.aid;
+      if(low)P.hp=P.max*.3;else e.hp=e.max*.45;run(3);const A=G.aid,h0=e.hp;for(let i=0;i<600;i++){P.inv=9;e.han.cd=99;run(1)}o.push([a,A&&A.name,A&&A.L.length,G.aid===A,e.hp<h0,P.hp>P.max*.3])}return o""")
+    return r == [[False, '자르반', 1, True, True, True], [False, '단소히어로', 1, True, True, True]], r
+
 @test('boss_loot_rank')
 async def t_boss_loot(pg):
     # 센 보스일수록 좋은 등급이 나올 비율이 높다
@@ -379,7 +386,7 @@ async def t_ending(pg, reload):
     pg2 = await reload()
     z = await ev(pg2, """const w=n=>new Promise(r=>setTimeout(r,n));G.pick='d';G.resume=1;g.newGame();G.resume=0;await w(200);const o=[G.bio,G.phase,!!G.cs,G.cs&&G.cs.dur];run(30);kd('KeyJ');run(60);ku('KeyJ');await w(600);o.push(G.fin3);run(30);kd('KeyJ');run(60);ku('KeyJ');o.push(G.state,g.PR.clr.locD,g.PR.locD.bio,g.PR.locD.fin,!!g.PR.locD.end,document.getElementById('ovs').textContent.includes('결말 완료 1번'));return o""")
     pg3 = await reload(); y = await pg3.evaluate("()=>document.getElementById('ovs').textContent")
-    return r == ['bioClear', 1, 6, True, True] and z == [6, 'bioCine', True, 38, 1, 'over', 1, 1, 2, False, True] and '결말 완료 1번' in y, [r, z, y]
+    return r == ['bioClear', 1, 6, True, True] and z == [6, 'bioCine', True, 41, 1, 'over', 1, 1, 2, False, True] and '결말 완료 1번' in y, [r, z, y]
 
 @test('bio_story')
 async def t_bio_story(pg, reload):
@@ -404,7 +411,7 @@ async def t_story_thread(pg):
       o.ruin=rec(4,g.ruinOut);o.park=rec(5,g.parkOut);o.tower=rec(6,g.finale);return o""")
     t = r['tower']
     ok = (r['cine'] == [True, False] * 3 and '원장은 약 가방만' in r['ruin'] and '많이 먹으면 독' in r['ruin'] and 'CCTV' in r['park'] and '먼저 덤빈 건' in r['park']
-          and 0 <= t.find('한 상자 숨겨') < t.find('뿌렸는데') < t.find('돌아왔어요') < t.find('당신만 안 변한'))
+          and 0 <= t.find('한 상자 숨겨') < t.find('자수하러') < t.find('돌아왔어요') < t.find('당신만 안 변한'))
     return ok, r
 
 @test('bio_monsters')
