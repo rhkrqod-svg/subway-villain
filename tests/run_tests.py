@@ -177,6 +177,12 @@ async def t_foeo(pg):
     r = await ev(pg, """start();G.cs=null;G.cineOn=false;G.pause=false;G.bint=0;const e=boss('umb');e.npc=0;Object.assign(g.camPos,{x:P.x-3.3,y:2,z:P.z});Object.assign(g.camTgt,{x:P.x+.6,y:1.3,z:P.z});const at=(x,st)=>{e.x=P.x+x;e.z=P.z;e.st=st;g.occTick(.05);return e.rig.root.visible};const a=at(-2.2,'wind'),n=g.thrList().length;return [a,n,at(-.8,'wind'),at(-2.2,'walk'),at(-2.2,'dead'),at(3,'walk')]""")
     return r == [False, 1, True, False, True, True], r
 
+@test('boss_rank')
+async def t_brank(pg):
+    # 보스전 평가: 안 맞고 잘 치면 S, 많이 맞으면 내려간다. S면 강화를 넷 중에서 고르고 표시는 한 번만 한다
+    r = await ev(pg, """start();G.pkT=1;g.pkReset();const q=(h,c,p)=>g.rkOf({h,c,p}).g;G.rkR=g.rkOf({h:1,c:30,p:2});g.pkOpen();const n=G.pkw.length,t=document.getElementById('pkr').textContent.includes('30연타');G.pkS=-999;g.pkPick(3);const v=G.pause;g.pkOpen();const m=G.pkw.length,u=document.getElementById('pkr').textContent;G.pkS=-999;g.pkPick(0);g.pkReset();return [q(0,0,0),q(5,20,0),q(12,20,1),q(20,10,0),n,t,v,m,u]""")
+    return r == ['S', 'A', 'B', 'C', 4, True, False, 3, ''], r
+
 @test('pal_aid')
 async def t_pal_aid(pg):
     # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다

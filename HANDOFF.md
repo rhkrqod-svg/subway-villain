@@ -362,6 +362,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | wall_bounce | 콤보 마무리로 날아간 적이 벽에 튕겨 나오기 |
   | combo_rank | 연속 타격 등급 이름, 점수와 기 보상, 맞으면 처음부터 |
   | perk_pick | 보스 보상 강화 셋 중 하나 고르기, 저장, 3단계 한도, 처음부터 시작하면 비우기 |
+  | boss_rank | 보스전 평가(S, A, B, C), S면 강화를 넷 중에서 고르기 |
   | occluder_fade | 승강장 자판기와 간판이 주인공을 가리면 비치고, 비키면 되돌아오기 |
   | danger_feel | 맞으면 폰 진동, 체력 30% 아래면 화면 가장자리 붉게 |
   | npc_occluder | 승객이 카메라와 주인공 사이에 서면 감추기 |
