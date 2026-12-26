@@ -220,6 +220,12 @@ async def t_seoul_ck(pg):
     r = await ev(pg, """const o=[];for(const [mid,h] of[[1,'j'],[3,'d']]){start();G.pick=h;g.newGame();G.wave=5;G.bn=3;G.hallCleared=true;G.sv={w:5,c:0};g.enterSeoul();const m0=G.midN;G.midN=G.thN=mid;P.inv=0;P.shield=0;P.hp=1;const e=boss('umb');for(let i=0;i<50&&!P.dead;i++){P.inv=0;g.hurtPlayer(e,99,1);run(1)}const dead=P.dead;P.dead=false;P.hp=P.max;G.state='play';g.enterSeoul();o.push([m0,dead,G.midN,G.thN])}return o""")
     return r == [[0, True, 0, 0], [0, True, 2, 2]], r
 
+@test('bubble_size')
+async def t_bub(pg):
+    # 말풍선은 카메라 코앞에서도 화면을 덮지 않는다: 거리에 비례해 작아진다
+    r = await ev(pg, """start();run(5);const e=boss('umb');g.shout(e,'시험');const c=g.camPos,o=[];for(const d of[1,2,6]){e.x=c.x+d;e.z=c.z;e.y=c.y-2.45;e.bubT=2;g.bubMove(e,0);o.push(+(e.bub.scale.y/d).toFixed(3))}return o""")
+    return max(r) < .1 and abs(r[0] - r[2]) < .01, r
+
 @test('pal_aid')
 async def t_pal_aid(pg):
     # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다
