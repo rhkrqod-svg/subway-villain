@@ -214,6 +214,12 @@ async def t_hold(pg):
     r = await ev(pg, """start();P.x=20;P.z=0;P.ang=Math.PI/2;const e=boss('umb');e.boss=false;e.hp=e.max=1e6;let n=0,h=e.hp;const go=t=>{n=0;for(let i=0;i<t;i++){e.x=21.2;e.z=0;e.st='stun';e.stT=1;P.x=20;P.z=0;P.hurtT=0;run(1);if(e.hp<h){n++;h=e.hp}}return n};g.pressed.atk=true;g.held.atk=true;const a=go(180);g.held.atk=false;go(60);const b=go(90);return [a,b]""")
     return r[0] >= 4 and r[1] == 0, r
 
+@test('seoul_checkpoint')
+async def t_seoul_ck(pg):
+    # 서울 거리에서 세 번째 중간 보스에게 지면 물리친 두 명은 건너뛰고, 첫 번째에게 지면 처음부터 시작한다
+    r = await ev(pg, """const o=[];for(const [mid,h] of[[1,'j'],[3,'d']]){start();G.pick=h;g.newGame();G.wave=5;G.bn=3;G.hallCleared=true;G.sv={w:5,c:0};g.enterSeoul();const m0=G.midN;G.midN=G.thN=mid;P.inv=0;P.shield=0;P.hp=1;const e=boss('umb');for(let i=0;i<50&&!P.dead;i++){P.inv=0;g.hurtPlayer(e,99,1);run(1)}const dead=P.dead;P.dead=false;P.hp=P.max;G.state='play';g.enterSeoul();o.push([m0,dead,G.midN,G.thN])}return o""")
+    return r == [[0, True, 0, 0], [0, True, 2, 2]], r
+
 @test('pal_aid')
 async def t_pal_aid(pg):
     # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다
