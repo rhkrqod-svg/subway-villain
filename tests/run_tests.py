@@ -123,6 +123,18 @@ async def t_boss_break(pg):
       e.grT=0;e.st='walk';g.grog(e,50);e.grL=G.t-4;g.foeTick(1);return [...a,...b,c,Math.round(e.gr)]""")
     return r == [72, 'walk', 'stun', 130, 0, True, 0, 43], r
 
+@test('final_blow')
+async def t_final_blow(pg):
+    # 자세가 무너진 보스에게 기술을 넣으면 결정타가 한 번만 크게 들어간다
+    r = await ev(pg, """start();const e=boss('umb');face(e);e.hp=e.max=1e6;Math.random=()=>.99;e.grm=100;g.grog(e,120);const hit=()=>{const h=e.hp;g.hitEnemy(e,{dmg:100,aoe:1,nb:1,kiSkill:1},1);return h-e.hp};const a=hit(),b=hit();return [e.grF,Math.round(a/b*10)/10]""")
+    return r == [1, 1.8], r
+
+@test('wall_bounce')
+async def t_wall_bounce(pg):
+    # 콤보 마무리로 날아간 적이 벽에 부딪히면 피해를 더 받고 반대쪽으로 튕겨 나온다
+    r = await ev(pg, """start();const e=boss('umb');e.boss=false;e.hp=e.max=1e6;P.x=50;e.x=59;e.z=0;e.st='down';e.stT=1.4;e.dinvT=G.t+1.4;e.vy=3.4;e.kx=6;e.kz=0;e.kickT=G.t+.6;const h=e.hp;let b=0;for(let i=0;i<30;i++){run(1);if(e.kx<-1)b=1}return [b,e.hp<h,e.st]""")
+    return r == [1, True, 'down'], r
+
 @test('pal_aid')
 async def t_pal_aid(pg):
     # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다
