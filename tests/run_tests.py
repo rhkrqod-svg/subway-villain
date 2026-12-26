@@ -144,8 +144,8 @@ async def t_combo_rank(pg):
 @test('perk_pick')
 async def t_perk(pg):
     # 보스를 잡으면 강화 셋이 뜨고 게임이 멈춘다. 고르면 저장되어 피해가 늘고, 3단계가 끝이며, 처음부터 시작하면 비워진다
-    r = await ev(pg, """start();G.pkT=1;g.pkReset();const e=boss('umb');face(e);e.hp=e.max=1e6;Math.random=()=>.99;const hit=()=>{const h=e.hp;g.hitEnemy(e,{dmg:100,aoe:1,nb:1},1);return h-e.hp};const d0=hit();g.pkOpen();const a=[G.pause,G.pkw.length,new Set(G.pkw).size];G.pkw=['atk','def','ki'];G.pkS=-999;g.pkPick(0);const d1=hit(),b=[G.pause,g.PK('atk'),d1>d0,JSON.parse(localStorage.getItem(G.pkId)).atk];for(let i=0;i<4;i++){G.pkw=['atk'];G.pkS=-999;g.pkPick(0)}const c=g.PK('atk');let q=0;for(let i=0;i<20;i++){g.pkOpen();if(G.pkw.includes('atk'))q++}g.pkReset();return [...a,...b,c,q,g.PK('atk')]""")
-    return r == [True, 3, 3, False, 1, True, 1, 3, 0, 0], r
+    r = await ev(pg, """start();G.pkT=1;g.pkReset();const e=boss('umb');face(e);e.hp=e.max=1e6;Math.random=()=>.99;const hit=()=>{const h=e.hp;g.hitEnemy(e,{dmg:100,aoe:1,nb:1},1);return h-e.hp};const d0=hit();g.pkOpen();const a=[G.pause,G.pkw.length,new Set(G.pkw).size];G.pkw=['atk','def','ki'];G.pkS=-999;g.pkPick(0);const d1=hit(),b=[G.pause,g.PK('atk'),d1>d0,JSON.parse(localStorage.getItem(G.pkId)).atk];const sh=g.pkHtml().includes('매운 손 1단계');for(let i=0;i<4;i++){G.pkw=['atk'];G.pkS=-999;g.pkPick(0)}const c=g.PK('atk');let q=0;for(let i=0;i<20;i++){g.pkOpen();if(G.pkw.includes('atk'))q++}g.pkReset();return [...a,...b,sh,c,q,g.PK('atk')]""")
+    return r == [True, 3, 3, False, 1, True, 1, True, 3, 0, 0], r
 
 @test('occluder_fade')
 async def t_occ(pg):
