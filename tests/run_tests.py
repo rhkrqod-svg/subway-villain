@@ -226,6 +226,12 @@ async def t_bub(pg):
     r = await ev(pg, """start();run(5);const e=boss('umb');g.shout(e,'시험');const c=g.camPos,o=[];for(const d of[1,2,6]){e.x=c.x+d;e.z=c.z;e.y=c.y-2.45;e.bubT=2;g.bubMove(e,0);o.push(+(e.bub.scale.y/d).toFixed(3))}return o""")
     return max(r) < .1 and abs(r[0] - r[2]) < .01, r
 
+@test('boss_report')
+async def t_report(pg):
+    # 보스 성적표: 가장 좋은 평가만 남고, 낮은 평가로 덮어쓰지 않는다. 표의 보스 이름이 모두 있다
+    r = await ev(pg, """start();const k='danso3d-rk-';for(const q of Object.keys(localStorage))if(q.startsWith(k))localStorage.removeItem(q);const a=g.rkSave('jb',{g:'B'}),b=g.rkSave('jb',{g:'S'}),c=g.rkSave('jb',{g:'C'}),h=g.rkHtml();return [a,b,c,g.rkBest().jb,h.includes('무협고수'),h.includes('S 1/11'),g.RKB.every(q=>q==='rival'||idx(l=>l.bk===q)>=0)]""")
+    return r == [False, True, False, 'S', True, True, True], r
+
 @test('pal_aid')
 async def t_pal_aid(pg):
     # 최종전에서 밀리거나 보스가 절반이 되면 고르지 않은 쪽 주인공만 한 번 도우러 온다
