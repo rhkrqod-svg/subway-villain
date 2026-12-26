@@ -19,7 +19,7 @@ ONLY = set(ARGS)
 STUB = ("(()=>{const mk=()=>{const f=function(){};return new Proxy(f,{get:(t,k)=>{if(k===Symbol.toPrimitive)return()=>0;"
         "if(k==='then')return undefined;if(!(k in t))t[k]=mk();return t[k]},set:(t,k,v)=>{t[k]=v;return true},"
         "apply:()=>mk(),construct:()=>mk()})};window.THREE=mk()})();")
-TIPS = "localStorage.setItem('danso3d-tips','{\"bin\":1,\"bench\":1,\"vend\":1,\"fire\":1,\"gd\":1}');"
+TIPS = "localStorage.setItem('danso3d-tips','{\"bin\":1,\"bench\":1,\"vend\":1,\"fire\":1,\"gd\":1,\"gr\":1,\"dd\":1}');"
 # 공통 JS 도우미: 새 게임 시작, 첫 웨이브 정리, 키 입력, 프레임 진행
 PRE = TIPS + """const g=__g,P=g.P,G=g.G;const run=n=>{for(let i=0;i<n;i++)g.tick(1/60)};
 const kd=c=>window.dispatchEvent(new KeyboardEvent('keydown',{code:c})),ku=c=>window.dispatchEvent(new KeyboardEvent('keyup',{code:c}));
