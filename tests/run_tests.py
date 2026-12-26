@@ -189,6 +189,12 @@ async def t_ko(pg):
     r = await ev(pg, """start();G.cs=null;const o=document.getElementById('ovk'),e=boss('umb');P.inv=0;P.guard=false;P.dashT=0;P.hp=P.max;g.hurtPlayer(e,5);const n=!!P.koL&&P.koL.name;g.koTip();const a=!o.hidden&&o.textContent.startsWith(n);P.koL=null;g.koTip();const b=o.hidden,h=g.setHtml();return [!!n,a,b,h.includes('data-set="snd2"')&&h.includes('data-set="gfx"')]""")
     return r == [True, True, True, True], r
 
+@test('play_speed')
+async def t_speed(pg):
+    # 싸울 때만 기본 0.88배, 단추로 0.78배와 1배. 대결은 늘 0.88배, 대사 장면은 1배. 고른 값은 저장된다
+    r = await ev(pg, """start();G.cs=null;G.mu=null;G.duelMode=false;const o=[];for(const v of[0,1,2]){g.spdSet(v,1);o.push(g.playRate())}G.duelMode=true;o.push(g.playRate());G.duelMode=false;G.cs={};o.push(g.playRate());G.cs=null;o.push(localStorage.getItem('danso3d-spd'),g.setHtml().includes('data-set="spdb"'));document.getElementById('spdb').click();o.push(g.playRate());return o""")
+    return r == [.88, .78, 1, .88, 1, '2', True, .88], r
+
 @test('hall_camera')
 async def t_hallcam(pg):
     # 대합실 카메라가 편의점 벽 뒤로 들어가지 않는다
