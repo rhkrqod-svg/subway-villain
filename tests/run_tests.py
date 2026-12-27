@@ -235,7 +235,7 @@ async def t_bub(pg):
 @test('boss_report')
 async def t_report(pg):
     # 보스 성적표: 가장 좋은 평가만 남고, 낮은 평가로 덮어쓰지 않는다. 표의 보스 이름이 모두 있다
-    r = await ev(pg, """start();const k='danso3d-rk-';for(const q of Object.keys(localStorage))if(q.startsWith(k))localStorage.removeItem(q);const a=g.rkSave('jb',{g:'B'}),b=g.rkSave('jb',{g:'S'}),c=g.rkSave('jb',{g:'C'}),h=g.rkHtml();return [a,b,c,g.rkBest().jb,h.includes('무협고수'),h.includes('S 1/11'),g.RKB.every(q=>q==='rival'||idx(l=>l.bk===q)>=0)]""")
+    r = await ev(pg, """start();const k='danso3d-rk-';for(const q of Object.keys(localStorage))if(q.startsWith(k))localStorage.removeItem(q);const a=g.rkSave('jb',{g:'B'}),b=g.rkSave('jb',{g:'S'}),c=g.rkSave('jb',{g:'C'}),h=g.rkHtml();return [a,b,c,g.rkBest().jb,h.includes('무협고수'),h.includes('S 1/15'),g.RKB.every(q=>q==='rival'||idx(l=>l.bk===q)>=0)]""")
     return r == [False, True, False, 'S', True, True, True], r
 
 @test('pal_aid')
@@ -250,8 +250,8 @@ async def t_boss_loot(pg):
     # 센 보스일수록 좋은 등급이 나올 비율이 높다
     src = open(FILE, encoding='utf-8').read(); import re
     m = re.search(r'const BOSR=\{([^}]*)\}', src); k = [x.split(':')[0] for x in m.group(1).split(',')]
-    g = json_arr(re.search(r'GRB=\[GRT\.b,(.*?\])\];', src).group(1).join('[]')); top = [x[3] + x[4] for x in g]
-    return k[-1] == 'chief' and top == sorted(top) and top[-1] > top[0] and all(abs(sum(x) - 100) < .01 for x in g), [k, g]
+    g = json_arr(re.search(r'GRB=\[GRT\.b,(.*?\])\];', src).group(1).join('[]')); top = [sum(x[3:]) for x in g]; my = [x[5] for x in g]
+    return k[-5:] == ['chief', 'splay', 'sky', 'prof', 'cmdr'] and len(g) >= 11 and top == sorted(top) and my == sorted(my) and top[-1] > top[0] and all(abs(sum(x) - 100) < .01 for x in g), [k, g]
 
 @test('boss_atk')
 async def t_boss_atk(pg):
@@ -357,6 +357,49 @@ async def t_drop(pg):
       G.inf=true;const endless=[grade('m'),grade('b','flora')];
       Math.random=random;G.inf=false;G.wave=1;return [early,bubble,endless,g.dropHtml().includes('table')]""")
     return r == [[2, 2, 2], [3, 3], [3, 3], True], r
+
+@test('myth_gear')
+async def t_myth_gear(pg):
+    # 신화: 삐에로부터 4막 보스로 갈수록 잘 나오고, 앞 보스와 일반 빌런에게서는 안 나온다. 전설의 1.25배
+    r = await ev(pg, """start();G.wave=10;G.hallCleared=true;const R=Math.random;let q=0;const seq=[];
+      const best=(src,b)=>{Math.random=()=>.9999;const x=g.rollG(src,0,b);Math.random=R;return x.g};
+      const o=[best('n'),best('b','mask'),best('b','amb'),best('b','clown'),best('b','cmdr')];
+      const share=[5,6,7,8,9,10,11].map(k=>g.gEff('b',5,k)[5]);
+      const sum=[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>g.gEff('b',5,k).reduce((a,b)=>a+b,0));
+      Math.random=()=>.9999;const it=g.rollG('b',0,'cmdr');Math.random=R;
+      const L=g.gVal({s:'hat',b:4,g:4,lv:0},'hp'),M=g.gVal({s:'hat',b:5,g:5,lv:0},'hp');
+      const n0=P.mat.tok;P.gear.push({id:7001,s:'hat',b:5,g:5,lv:0});g.scrapGear(7001);
+      return [o,share,sum.every(v=>Math.abs(v-100)<.01),it.g,M/L,P.mat.tok-n0,g.dropHtml().includes('외계 사령관')]""")
+    up = all(b > a for a, b in zip(r[1], r[1][1:]))
+    return r[0] == [2, 4, 4, 5, 5] and r[1][0] == 0 and up and r[2] and r[3] == 5 and abs(r[4] - 1.25) < .001 and r[5] == 20 and r[6], r
+
+@test('myth_hard')
+async def t_myth_hard(pg):
+    # 고수: 1막 첫 보스와 중간 보스부터 신화가 나오고 뒤로 갈수록 잘 나온다. 초보와 일반 빌런은 그대로
+    r = await ev(pg, """start();const R=Math.random,best=(src,b)=>{Math.random=()=>.9999;const x=g.rollG(src,0,b);Math.random=R;return x.g};G.wave=2;
+      const o=[];for(const m of['e','h']){G.mode=m;o.push([best('n'),best('m'),best('b','rival')])}
+      const w=[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>g.gEff('b',5,k)),e=g.gEff('b',1,0),m=g.gEff('m',1),t=g.dropHtml().includes('1막 지하철 보스');G.mode='e';
+      return [o,w.map(x=>x[5]),w.concat([e,m]).every(x=>Math.abs(x.reduce((a,b)=>a+b,0)-100)<.01&&x.every(v=>v>=0)),e[5],m[5],t,g.dropHtml().includes('1막 지하철 보스')]""")
+    return r[0] == [[2, 2, 2], [2, 5, 5]] and r[1] == sorted(r[1]) and r[1][-1] == 32 and r[2] and r[3] == 8 and r[4] == 2 and r[5] and not r[6], r
+
+@test('myth_set')
+async def t_myth_set(pg, reload):
+    # 신화 세 개면 필살기 우주 이펙트, 두 개면 없음. 저장했다가 다시 켜도 남는다
+    r = await ev(pg, BIO + """start();const o=[];for(const n of[2,3]){P.eq={danso:{id:1,s:'danso',b:6,g:5,lv:0}};['hat','vest'].slice(0,n-1).forEach((k,i)=>P.eq[k]={id:2+i,s:k,b:5,g:5,lv:0});g.recalc();
+      g.enemies.length=0;const e=boss('umb');face(e);g.muStart(e);o.push([P.S.my,!!G.mu.cos]);run(200);o.push(!G.mu)}
+      g.gearFlush&&g.gearFlush();run(120);return o""")
+    pg2 = await reload()
+    b = await ev(pg2, "G.pick='d';g.newGame();return [P.eq.danso.b,P.eq.hat&&P.eq.hat.g,P.S.my]")
+    return r == [[2, False], True, [3, True], True] and b == [6, 5, 3], [r, b]
+
+@test('drop_pity')
+async def t_drop_pity(pg):
+    # 보스에게서 못 얻으면 다음 보스는 반드시 준다. 비었거나 약한 부위가 더 잘 나온다
+    r = await ev(pg, """start();G.wave=10;G.hallCleared=true;const R=Math.random,n=()=>g.items.filter(i=>i.gear||i.kind==='gear'||i.g).length,o=[];
+      Math.random=()=>.9999;for(let i=0;i<4;i++){const a=n();g.dropBossGear(3,0,'umb');o.push(n()-a)}Math.random=R;
+      ['hat','vest','glove','shoe','wrist'].forEach((k,i)=>{});const ks=Object.keys(g.GB);P.eq={};ks.slice(1).forEach((k,i)=>P.eq[k]={id:50+i,s:k,b:4,g:5,lv:0});
+      let c=0;for(let i=0;i<3000;i++)if(g.rollG('b',0,'cmdr').s===ks[0])c++;return [o,c/3000]""")
+    return r[0] == [0, 1, 0, 1] and .5 < r[1] < .67, r
 
 @test('recovery_scarce')
 async def t_recovery(pg):
@@ -531,13 +574,13 @@ BIO = """start();P.hp=P.max=1e7;G.wave=5;G.sv={route:2,w:5,bn:3,mx:5,rd:1,hall:1
 
 @test('ending_kept')
 async def t_ending(pg, reload):
-    # 끝판: 연타로는 결말이 넘어가지 않고, 보스를 잡은 순간 저장돼 도중에 꺼도 결말부터 잇고, 깬 횟수가 남는다
+    # 끝판: 연타로는 결말이 넘어가지 않고, 보스를 잡은 순간 저장돼 도중에 꺼도 결말부터 잇고, 깬 횟수가 남고, 이어서 4막 첫차로 들어간다
     r = await ev(pg, BIO + """const o=[],w=n=>new Promise(r=>setTimeout(r,n));G.pick='d';g.bioSet(6);G.cs=null;G.quiet=1;const e=g.monSpawn('chief',20,0,{still:1});G.hallBoss=e;G.phase='bioBoss';e.bip=0;kill(e);run(3);o.push(G.phase,g.PR.locD.end,g.PR.locD.bio);
       run(300);o.push(!!G.cs);for(let i=0;i<60;i++){tap('KeyJ');run(5)}o.push(!!G.cs&&G.cs.t>4);return o""")
     pg2 = await reload()
     z = await ev(pg2, """const w=n=>new Promise(r=>setTimeout(r,n));G.pick='d';G.resume=1;g.newGame();G.resume=0;await w(200);const o=[G.bio,G.phase,!!G.cs,G.cs&&G.cs.dur];run(30);kd('KeyJ');run(60);ku('KeyJ');await w(600);o.push(G.fin3);run(30);kd('KeyJ');run(60);ku('KeyJ');o.push(G.state,g.PR.clr.locD,g.PR.locD.bio,g.PR.locD.fin,!!g.PR.locD.end,document.getElementById('ovs').textContent.includes('결말 완료 1번'));return o""")
     pg3 = await reload(); y = await pg3.evaluate("()=>document.getElementById('ovs').textContent")
-    return r == ['bioClear', 1, 6, True, True] and z == [6, 'bioCine', True, 45, 1, 'over', 1, 1, 2, False, True] and '결말 완료 1번' in y, [r, z, y]
+    return r == ['bioClear', 1, 6, True, True] and z == [6, 'bioCine', True, 45, 1, 'play', 1, 7, 2, False, False] and '결말 완료 1번' in y, [r, z, y]
 
 @test('bio_story')
 async def t_bio_story(pg, reload):
@@ -548,11 +591,84 @@ async def t_bio_story(pg, reload):
       await wait(50);o.end=[G.state,document.getElementById('ovt').textContent,G.sv.bio,G.sv.fin];o.n=Object.keys(o.kinds).sort().join();return o""")
     pg2 = await reload()
     z = await ev(pg2, """const out=[];
-      for(const [b,f] of [[undefined],[2],[3],[9],[4],[5],[6],[1,1],[1,2],[1,0]]){Object.assign(g.PR.locD,{bio:b,fin:f});G.pick='d';G.mode='e';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,120));out.push(G.zone);G.resume=false}g.newGame();out.push(G.zone,G.bio);return out""")
-    ok = (r['cs'] and r['seat'] == 11 and r['held'] and r['turned'] == 4 and r['phase'] == 'bioFight' and r['zones'] == ['bus', 'bridge', 'lab', 'ruin', 'park', 'tower', 'train'] and r['boss'] == ['driver', 'han', 'zero', 'amb', 'clown', 'chief'] and r['save'] == [1, 2, 3, 4, 5, 6] and r['ex'] == '12345'
-          and r['waves'] == [c * 10 + i for c in range(1, 7) for i in range(3)] and r['alive'] <= 10 and r['n'] == 'amb,boom,brute,chief,clown,cop,crawl,croc,driver,eleph,elite,fly,han,lump,monkey,parrot,run,scream,spider,spit,tiger,walk,wall,zebra,zero' and r['end'] == ['over', '서울 첫차 출발', 1, 2]
-          and z == ['seoul', 'bridge', 'lab', 'seoul', 'ruin', 'park', 'tower', 'ruin', 'bus', 'bus', 'plat', 0])
+      for(const [b,f] of [[undefined],[2],[3],[19],[4],[5],[6],[1,1],[1,2],[1,0],[7,2],[1,3],[1,4],[1,5],[1,6]]){Object.assign(g.PR.locD,{bio:b,fin:f});G.pick='d';G.mode='e';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,120));out.push(G.zone);G.resume=false}g.newGame();out.push(G.zone,G.bio);return out""")
+    ok = (r['cs'] and r['seat'] == 11 and r['held'] and r['turned'] == 4 and r['phase'] == 'bioFight' and r['zones'] == ['bus', 'bridge', 'lab', 'ruin', 'park', 'tower', 'train', 'roof', 'hive', 'core', 'rail'] and r['boss'] == ['driver', 'han', 'zero', 'amb', 'clown', 'chief', 'splay', 'sky', 'prof', 'cmdr'] and r['save'] == list(range(1, 11)) and r['ex'] == '1234589999'
+          and r['waves'] == [c * 10 + i for c in range(1, 11) for i in range(3)] and r['alive'] <= 10 and r['n'] == 'alien,amb,boom,brute,chief,clown,cmdr,cop,crawl,croc,driver,eleph,elite,fly,greed,han,host,lump,monkey,para,parrot,prof,rsr,run,scream,shell,sky,spider,spit,splay,tiger,walk,wall,wing,zebra,zero' and r['end'] == ['over', '집으로 가는 첫차', 7, 6]
+          and z == ['seoul', 'bridge', 'lab', 'seoul', 'ruin', 'park', 'tower', 'ruin', 'train', 'bus', 'train', 'train', 'hive', 'core', 'bus', 'plat', 0])
     return ok, [r, z]
+
+@test('alien_train')
+async def t_alien_train(pg):
+    # 4막 1스테이지: 첫차 안에서 정체가 드러나는 대사, 감염 게이지 없음, 위장한 외계인의 쓸기는 뛰면 안 맞음, 붙잡힌 승객은 쓰러뜨리면 기생체만 떨어지고 사람은 달아남, 손잡이 촉수에 묶이면 대시로 풀림
+    r = await ev(pg, BIO + """const o=[],D=document.getElementById('dlg'),T=[];G.sv.bio=7;G.sv.fin=2;g.bioSet(7);G.quiet=0;
+      for(let i=0;i<1500&&G.cs;i++){run(1);const t=D.textContent;if(D.classList.contains('on')&&T[T.length-1]!==t)T.push(t)}
+      o.push(G.zone,T.join('/'),G.phase,G.vioT);P.virT=0;g.enemies.splice(0);G.phase='x';G.bq=[];run(30);o.push(P.vir|0);
+      const hit=j=>{g.enemies.splice(0);P.hp=P.max=1e6;P.inv=0;P.x=26;P.z=0;P.y=0;P.vx=P.vz=0;const e=g.monSpawn('alien',27.9,0,{still:1});e.cd=0;let n=0,sn=0;for(let i=0;i<600;i++){P.x=26;P.z=0;e.x=27.9;e.z=0;G.pause=false;if(j&&(e.st==='strike'||e.st==='wind'&&e.stT<.1)){P.y=1;P.vy=0}run(1);if(P.hp<P.max){n=1;break}if(e.st==='strike')sn=1;else if(sn)break}return [sn,n]};
+      o.push(hit(0),hit(1));
+      g.enemies.splice(0);P.inv=99;const n0=g.bioA.length,h=g.monSpawn('host',28,0,{still:1});kill(h);run(4);o.push(g.bioA.length-n0);run(700);o.push(g.bioA.length-n0);
+      G.phase='bioFight';G.bs=2;G.bq=[];g.monSpawn('para',35,0,{still:1});run(90);const q=G.strap[0];o.push(G.strap.length);G.rtI=0;for(let i=0;i<200&&!(G.rootT>0);i++){P.x=q.x;P.z=q.z;P.inv=99;run(1)}o.push(G.rootT>0);P.dashT=.2;run(2);o.push(G.rootT>0);return o""")
+    return r[0] == 'train' and 0 <= r[1].find('다리 좀 오므리시오.') < r[1].find('이게 오므린 건데.') < r[1].find('왜 안 싸워? 바이러스까지 뿌려 줬는데!') < r[1].find('어쩐지. 댁들 짓이었소?') < r[1].find('뒤 칸은 내가 맡겠소.') and r[2:] == ['bioFight', 1, 0, [0, 1], [1, 0], 1, 0, 6, True, False], r
+
+@test('splay_boss')
+async def t_splay(pg):
+    # 쩍벌 외계인: 쓸기는 뛰면 피하고, 세 자리 찍기는 세 번 떨어지며, 천장에서 떨어질 때 피하면 다리가 낀다. 체력 절반에서 열차 폭을 막고, 앞다리를 때리면 넘어진다. 이기면 열차가 떠오른다
+    r = await ev(pg, BIO + """G.sv.bio=7;g.bioSet(7);skip();g.enemies.splice(0);G.phase='bioBoss';G.bmin=18.8;G.bmax=35.3;P.max=P.hp=1e6;P.x=26;P.z=0;const e=g.monSpawn('splay',30,0,{still:1}),h=()=>e.han;e.bip=0;G.hallBoss=e;const o=[],S=()=>{G.pause=false;G.note=0;G.aid=null;run(1)};S();S();
+      const sw=j=>{e.st='walk';e.atkKind='';h().m='deck';h().first=1;h().cd=0;h().na=0;h().la='lstab';P.hp=P.max;P.inv=0;let n=0,seen=0;for(let i=0;i<500;i++){P.x=e.x-1.5;P.z=0;if(!seen){h().na=0;h().la='lstab'}if(e.atkKind==='lsweep')seen=1;P.y=j&&seen?1.2:0;if(j)P.vy=0;if(e.atkKind==='lstab'){e.st='walk';e.atkKind='';h().sb=null;h().cd=0}S();if(P.hp<P.max)n=1;if(seen&&e.st==='walk')break}return [seen,n]};
+      o.push(sw(0),sw(1));
+      e.st='walk';e.atkKind='';h().first=0;h().m='drop';h().mt=0;h().k=0;P.inv=0;P.hp=P.max;let st=0;for(let i=0;i<400;i++){P.x=e.x>27?20:34;P.y=0;S();if(e.st==='stun'){st=1;break}}o.push(st,P.hp===P.max);
+      e.st='walk';h().m='deck';h().wn=0;e.hp=e.max*.49;P.inv=99;S();o.push(h().m,h().leg.join());let k=0;for(;k<60&&h().m==='wide';k++){P.x=e.x-1.2;e.hp-=5;for(let i=0;i<12;i++)S()}o.push(e.st,k>=8&&k<20);
+      P.x=26;kill(e);for(let i=0;i<60*20&&G.bio===7;i++){S();if(G.trans)await wait(30)}await wait(40);o.push(G.state,G.bio,G.sv.bio);return o""")
+    return r == [[1, 1], [1, 0], 1, True, 'wide', '4,4', 'stun', True, 'play', 8, 8], r
+
+@test('sky_boss')
+async def t_sky(pg):
+    # 4막 2스테이지: 지붕에서 떨어지면 체력이 조금 깎이고 도로 던져 올려진다. 하늘 촉수는 끝을 세 번 자르면 눈을 뜬 채 기절하고 그때 피해가 두 배다. 이기면 3스테이지로 이어진다
+    r = await ev(pg, BIO + """G.sv.bio=8;g.bioSet(8);skip();const o=[G.zone];g.enemies.splice(0);G.phase='x';g.bioBack(8);o.push(G.zone);const S=()=>{G.pause=false;G.note=0;G.aid=null;if(G.bint)g.bossIntroEnd();run(1)};
+      P.max=P.hp=1000;P.inv=0;P.x=15;P.z=3.2;P.y=0;let mn=1e9;for(let i=0;i<240;i++){S();mn=Math.min(mn,P.hp)}o.push(mn<1000&&mn>800,Math.abs(P.z)<2.4);
+      G.phase='bioBoss';P.max=P.hp=1e6;P.inv=1e6;const e=g.monSpawn('sky',26,0,{still:1});e.bip=0;G.hallBoss=e;let n=0,st=0;for(let i=0;i<60*60&&!st;i++){S();P.inv=99;for(const q of g.enemies)if(q.look.mon==='stub'&&q.st!=='dead'){kill(q);q.hp=0;n++}if(e.st==='stun')st=1}
+      o.push(st,n>=3);kill(e);for(let i=0;i<60*30&&G.bio===8;i++){S();if(G.trans)await wait(30)}await wait(60);o.push(G.bio,G.zone,G.sv.bio);return o""")
+    return r == ['train', 'roof', True, True, 1, True, 9, 'hive', 9], r
+
+@test('hive_pals')
+async def t_hive(pg):
+    # 4막 3스테이지: 무리를 정리하면 고치에서 한 팀씩 구하고, 구한 사람들이 적을 기절시키거나 넘어뜨린다. 바이러스 웅덩이를 밟으면 감염이 오른다
+    r = await ev(pg, BIO + """G.sv.bio=9;g.bioSet(9);skip();const o=[G.zone],S=()=>{P.hp=P.max;G.pause=false;G.note=0;run(1)};
+      for(let k=0;k<3;k++){for(let i=0;i<60*40&&G.phase!=='bioExit';i++){step();if(G.phase==='bioWalk')P.x+=.12;if(i%40===39)live().forEach(kill)}P.x=G.ex.x;P.z=G.ex.z;for(let i=0;i<200&&!G.cs;i++)step();skip();o.push(G.pals.map(q=>q.k).join('+'))}
+      g.enemies.splice(0);G.phase='bioFight';G.bs=1;G.bq=[];P.x=30;P.z=0;for(const q of G.pals)q.cd=.2;const L=[-1,0,1].map(z=>g.monSpawn('shell',32.5,z,{still:1}));let st=0,hp=0;const h0=L.map(e=>e.hp);for(let i=0;i<300;i++){S();P.x=30;P.inv=9;if(L.some(e=>e.st==='stun'))st=1;if(L.some((e,i)=>e.hp<h0[i]))hp=1}o.push(st,hp);
+      g.enemies.splice(0);G.phase='x';P.vir=0;P.inv=0;g.vialPud(P.x,P.z);for(let i=0;i<60;i++){run(1);P.y=0}o.push(P.vir>5);return o""")
+    return r == ['hive', 'spread', 'spread+phone', 'spread+phone+aunt', 1, 1, True], r
+
+@test('prof_boss')
+async def t_prof(pg):
+    # 외계 박사: 쳐낸 병이 탱크를 터뜨리면 기절, 거품은 피해를 막고 여러 번 때리거나 헛점찌르기로 터진다. 체력 절반에서 커진다. 이기면 승강기로 함교에 간다
+    r = await ev(pg, BIO + """G.sv.bio=9;g.bioSet(9);skip();g.enemies.splice(0);G.phase='bioBoss';G.bmin=55.6;G.bmax=71.6;P.max=P.hp=1e6;P.x=60;P.z=0;const e=g.monSpawn('prof',65,0,{still:1}),o=[],S=()=>{G.pause=false;G.note=0;P.inv=9;run(1)};e.bip=0;G.hallBoss=e;S();S();const h=()=>e.han;
+      h().k='vial';h().wt=.02;for(let i=0;i<20&&!g.eprojs.length;i++)S();const v=g.eprojs.filter(q=>q.prof);o.push(v.length);P.ang=Math.PI/2;for(let i=0;i<200&&e.st!=='stun';i++){if(!v.some(q=>q.ret)){P.x=v[2].x-1;P.z=v[2].z;if(i%6===0)tap('KeyJ')}S()}o.push(e.st,g.bioG.hive.userData.U.tk.filter(t=>t.on).length);
+      e.st='walk';e.stT=0;h().cd=99;h().bub=9;h().bubT=99;const hp=e.hp;g.hitEnemy(e,{dmg:50},1);o.push(e.hp===hp,h().bub>0);g.hitEnemy(e,{dmg:50,kiSkill:1},1);o.push(h().bub,e.st);
+      e.st='walk';e.hp=e.max*.4;for(let i=0;i<200;i++)S();o.push(!!e.rage,h().gw>.6);
+      kill(e);for(let i=0;i<60*30&&G.bio===9;i++){S();if(G.phase==='bioExit'&&!G.trans){P.x=G.ex.x;P.z=G.ex.z}if(G.trans)await wait(30)}await wait(60);o.push(G.bio,G.zone,(G.pals||[]).length);return o""")
+    return r == [5, 'stun', 2, True, True, 0, 'stun', True, True, 10, 'core', 3], r
+
+@test('cmdr_boss')
+async def t_cmdr(pg, reload):
+    # 외계 사령관: 70%에서 의자를 끌어안고 커지고, 쳐낸 부하에 맞고, 돌진을 피하면 벽에 박는다. 25%부터 구한 사람들과 반대쪽 주인공이 네 팔을 붙잡는다. 도중에 꺼도 결말부터 잇고 집으로 가는 첫차로 끝난다
+    r = await ev(pg, BIO + """G.sv.bio=10;G.pick='d';g.bioSet(10);skip();const o=[G.zone,G.pals.length];g.enemies.splice(0);G.phase='bioBoss';G.bmin=20.5;G.bmax=41;P.max=P.hp=1e6;P.x=30;P.z=0;const e=g.monSpawn('cmdr',35,0,{still:1}),h=()=>e.han,S=()=>{G.pause=false;G.note=0;P.inv=9;run(1)};e.bip=0;G.hallBoss=e;S();S();
+      e.hp=e.max*.59;S();S();o.push(!!G.cs);skip();o.push(h().ph,h().m);for(let i=0;i<30;i++)S();
+      e.st='walk';h().cd=99;h().k='charge';h().ra=-Math.PI/2;h().wt=.02;for(let i=0;i<200&&e.st!=='stun';i++){P.x=35;P.z=5.5;S()}o.push(e.st);
+      e.st='walk';e.stT=0;h().m='deck';e.x=36;e.z=0;h().cd=99;P.x=30;P.z=0;P.ang=Math.PI/2;const hp=e.hp;h().k='throw';h().wt=.02;for(let i=0;i<260&&e.hp===hp;i++){const q=g.eprojs.find(q=>q.cmd&&!q.ret);if(q&&q.x-P.x<1.6&&i%6===0)tap('KeyJ');P.x=30;P.z=0;P.ang=Math.PI/2;S()}o.push(e.hp<hp);
+      e.st='walk';e.stT=0;e.hp=e.max*.2;h().cd=0;for(let i=0;i<60*20&&!h().hold;i++)S();o.push(h().hold,h().hn,G.pals.some(q=>q.k==='hero'&&q.name==='자르반'),e.st);
+      kill(e);run(3);o.push(G.phase,g.PR.locD.end,g.PR.locD.bio);return o""")
+    pg2 = await reload()
+    z = await ev(pg2, """const w=n=>new Promise(r=>setTimeout(r,n));G.pick='d';G.resume=1;g.newGame();G.resume=0;await w(200);const o=[G.bio,!!G.cs],Z=[];for(let i=0;i<60*120&&G.state==='play';i++){run(1);if(Z[Z.length-1]!==G.zone)Z.push(G.zone);if(G.trans)await w(30)}await w(40);o.push(Z.join(),G.state,document.getElementById('ovt').textContent,g.PR.locD.fin,g.PR.locD.bio,!!P.sit);return o""")
+    return r == ['core', 3, True, 2, 'deck', 'stun', True, 1, 5, True, 'stun', 'bioClear', 1, 10] and z == [10, True, 'core,hive,rail,train', 'over', '집으로 가는 첫차', 6, 7, False], [r, z]
+
+@test('end_choice')
+async def t_end_choice(pg, reload):
+    # 4막 결말 뒤 고르기: 4막부터 다시 하거나 고수로 처음부터. 레벨과 장비는 그대로고, 초보 진행도 4막에 남는다
+    A = """const w=n=>new Promise(r=>setTimeout(r,n)),W=()=>{G.sv.bio=10;g.addXp(30000);P.eq.hat={id:77,s:'hat',b:5,g:5,lv:3};g.recalc();g.bioSet(10);G.cs=null;g.bioWin();G.t+=2};const H=document.getElementById('ovh'),B=document.getElementById('ovb'),tp=e=>e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));window.confirm=()=>{window.cf=(window.cf||0)+1;return window.cy};"""
+    r = await ev(pg, BIO + A + """W();const lv=P.lv,o=[G.state,!H.hidden,H.textContent,B.textContent];tp(B);await w(120);o.push(G.state,G.bio,G.mode,H.hidden,P.lv===lv,P.eq.hat.g);
+      W();tp(H);await w(120);o.push(G.state,G.bio,G.mode,G.wave,G.zone,P.lv>=lv&&lv>5,P.eq.hat.g,P.eq.hat.lv,g.PR.locD.bio,window.cf||0);
+      G.mode='e';g.PR.locHD={w:3,bn:1,route:2,mx:3,t:1};G.sv=Object.assign({},g.PR.locD);G.state='play';W();window.cy=false;tp(H);await w(60);o.push(G.state,g.PR.locHD.w,window.cf,G.mode);window.cy=true;tp(H);await w(120);o.push(G.state,G.mode,G.wave);return o""")
+    return r == ['over', True, '고수 모드로 처음부터', '4막부터 다시 하기', 'play', 7, 'e', True, True, 5, 'play', 0, 'h', 1, 'train', True, 5, 3, 7, 0, 'over', 3, 1, 'e', 'play', 'h', 1], r
 
 @test('han_origin')
 async def t_han_origin(pg):
