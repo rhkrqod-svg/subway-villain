@@ -1230,7 +1230,7 @@ async def t_skill_buttons(pg):
         await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(250)
         out.append(await ev(pg, """start();P.lv=20;P.sk={k1:1,k2:1,e1:1,s3:1,b1:1,m1:1};P.ki=100;run(12);const pad=document.getElementById('kiSkills').parentElement,ds=pad.style.display;pad.style.display='block';
           const q=['tGB','tES','tS','tWV','tRG','tMU','tG','tJ'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width/2]});let gap=99;for(let i=0;i<q.length;i++)for(let k=0;k<i;k++)gap=Math.min(gap,Math.hypot(q[i][0]-q[k][0],q[i][1]-q[k][1])-q[i][2]-q[k][2]);
-          pad.style.display=ds;return [+gap.toFixed(1),+(Math.min(...q.slice(0,5).map(c=>c[0]-c[2]))/innerWidth).toFixed(2),+(q[0][2]*2).toFixed(0)]"""))
+          pad.style.display=ds;if(!(q[0][0]<q[3][0]&&q[1][0]<q[4][0]&&q[4][0]<q[2][0]))gap=-1;/* 기강 소요량 순서 */return [+gap.toFixed(1),+(Math.min(...q.slice(0,5).map(c=>c[0]-c[2]))/innerWidth).toFixed(2),+(q[0][2]*2).toFixed(0)]"""))
     return all(g > 1 and x > .6 and d >= 44 for g, x, d in out), out
 
 @test('new_actives')
