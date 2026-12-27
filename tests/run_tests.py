@@ -560,6 +560,12 @@ async def t_han_origin(pg):
     r = await ev(pg, BIO + """G.wave=5;g.bioSet(2);skip();live().forEach(kill);run(20);G.phase='x';G.quiet=0;G.bmin=46;G.bmax=73.6;g.DQ.length=0;const h=g.monSpawn('han',58,0,{still:1}),D=document.getElementById('dlg'),o=[];h.bip=0;h.cd=99;for(let i=0;i<700;i++){P.hp=P.max;P.inv=9;G.pause=false;run(1);const t=D.textContent;if(D.classList.contains('on')&&o[o.length-1]!==t)o.push(t)}return o.join('/')""")
     return 0 <= r.find('그워어') < r.find('폐수와 쓰레기') < r.find('버린 사람을'), r
 
+@test('zoo_origin')
+async def t_zoo_origin(pg):
+    # 어린이대공원에 들어서면 동물이 왜 변했는지(바이러스가 옮음) 말해 준다
+    r = await ev(pg, BIO + """G.wave=5;g.PR.seen=[];G.quiet=0;g.bioSet(5);const D=document.getElementById('dlg'),o=[];for(let i=0;i<60*20&&G.cs;i++){run(1);const t=D.textContent;if(o[o.length-1]!==t)o.push(t)}return o.join('/')""")
+    return 0 <= r.find('먹이 주기') < r.find('짐승들한테까지 번졌') < r.find('옮긴 사람이 죄'), r
+
 @test('story_thread')
 async def t_story_thread(pg):
     # 이야기 앞뒤: 병원장이 어디로 갔는지, 경찰이 왜 마음을 바꿨는지, 약이 어디서 났는지 결말 전에 나오고, 장면 중에는 공격 버튼만 보인다
