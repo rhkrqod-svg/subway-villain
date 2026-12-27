@@ -607,7 +607,7 @@ async def t_prof(pg):
 
 @test('cmdr_boss')
 async def t_cmdr(pg, reload):
-    # 외계 사령관: 60%에서 의자를 끌어안고 커지고, 쳐낸 부하에 맞고, 돌진을 피하면 벽에 박는다. 25%부터 구한 사람들과 반대쪽 주인공이 네 팔을 붙잡는다. 도중에 꺼도 결말부터 잇고 집으로 가는 첫차로 끝난다
+    # 외계 사령관: 70%에서 의자를 끌어안고 커지고, 쳐낸 부하에 맞고, 돌진을 피하면 벽에 박는다. 25%부터 구한 사람들과 반대쪽 주인공이 네 팔을 붙잡는다. 도중에 꺼도 결말부터 잇고 집으로 가는 첫차로 끝난다
     r = await ev(pg, BIO + """G.sv.bio=10;G.pick='d';g.bioSet(10);skip();const o=[G.zone,G.pals.length];g.enemies.splice(0);G.phase='bioBoss';G.bmin=20.5;G.bmax=41;P.max=P.hp=1e6;P.x=30;P.z=0;const e=g.monSpawn('cmdr',35,0,{still:1}),h=()=>e.han,S=()=>{G.pause=false;G.note=0;P.inv=9;run(1)};e.bip=0;G.hallBoss=e;S();S();
       e.hp=e.max*.59;S();S();o.push(!!G.cs);skip();o.push(h().ph,h().m);for(let i=0;i<30;i++)S();
       e.st='walk';h().cd=99;h().k='charge';h().ra=-Math.PI/2;h().wt=.02;for(let i=0;i<200&&e.st!=='stun';i++){P.x=35;P.z=5.5;S()}o.push(e.st);
