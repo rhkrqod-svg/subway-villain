@@ -359,7 +359,7 @@ async def t_guard_break_interrupt(pg):
 async def t_skill_tree_unlock(pg, reload):
     r = await ev(pg, """start();P.lv=10;P.spt=3;G.tab='sk';g.drawStats();
       const box=document.getElementById('stw'),result=[box.querySelectorAll('[data-sk^=uk]').length];
-      for(const key of ['k1','k2','s3']){box.querySelector('[data-ss='+key+']').click();box.querySelector('[data-sk='+key+']').click();result.push(box.querySelector('[data-ss='+key+']').textContent.includes('1/5'))}
+      for(const key of ['k1','k2','s3']){box.querySelector('[data-ss='+key+']').click();box.querySelector('[data-sk='+key+']').click();result.push(box.querySelector('[data-ss='+key+']').textContent.includes('1/'+g.SKN[key].m))}
       return [...result,P.spt]""")
     await ev(pg, """const key='danso3d-prog',save=JSON.parse(localStorage.getItem(key));save.d.sk={uk1:1,uk2:1,k2:5,uk3:1,k3:2,o2:1};save.d.spt=0;localStorage.setItem(key,JSON.stringify(save));return true""")
     pg2 = await reload()
@@ -373,6 +373,84 @@ async def t_diff(pg):
       const e=g.enemies.slice(n0).find(e=>!e.boss&&!e.mid&&e.st!=='dead');o[m+w]=[e.max,+e.dm.toFixed(2)];g.enemies.forEach(e=>{e.hp=0;e.st='dead'})}G.mode='e';return o""")
     ok = r['h1'][0] > r['e10'][0] * 1.5 and r['h1'][1] > r['e10'][1] * 2
     return ok, r
+
+@test('hard_act1')
+async def t_hard_act1(pg):
+    # 고수 1막 보스는 주인공이 셀수록 오래 버틴다. 약한 주인공, 초보, 서울 거리(무협고수)는 그대로다. 공항도둑은 실제 대합실에서 나온 것으로 잰다
+    r = await ev(pg, """start();const o={},mk=(m,bk,str)=>{G.mode=m;P.st.str=str;P.lv=str?50:1;g.recalc();const L=bk==='rival'?g.STL('rival'):g.LOOKS[idx(l=>l.bk===bk)],e=g.mkEnemy('brawler',24,0,L),v=[e.max,+e.dm.toFixed(2)];e.st='dead';e.hp=0;return v};
+      G.wave=5;G.bn=4;for(const bk of['rival','umb','lady','mask'])o[bk]=[mk('e',bk,0),mk('e',bk,98),mk('h',bk,0),mk('h',bk,98)];
+      const z=G.zone;G.zone='seoul';o.jb=[mk('h','jb',0)[0],mk('h','jb',98)[0]];G.zone=z;G.mode='h';P.st.str=98;P.lv=50;g.recalc();g.enemies.length=0;g.enterConcourse(false);G.cs=null;P.inv=9;
+      for(let i=0;i<3600&&!G.hallBoss;i++){P.inv=9;P.dead=false;P.hp=P.max;G.state='play';g.DQ.length=0;G.pause=false;for(const e of g.enemies)if(!e.boss){e.hp=0;e.st='dead'}if(!G.cs&&P.x<22)P.x+=.06;g.tick(1/60)}const m=G.hallBoss;o.hall=m?[G.zone,m.max]:null;G.mode='e';return o""")
+    b = {k: r[k] for k in ('rival', 'umb', 'lady', 'mask')}
+    ok = all(v[0][0] == v[1][0] and v[3][0] > v[2][0] * (1.02 if k == 'mask' else 2) and v[3][1] >= v[2][1] for k, v in b.items())
+    h = [b[k][3][0] for k in ('rival', 'umb', 'lady', 'mask')]
+    return ok and h == sorted(h) and r['jb'][0] == r['jb'][1] > h[-1] and r['hall'] and r['hall'][0] == 'hall' and r['hall'][1] > b['mask'][2][0] * 1.02, r
+
+@test('rank_auto')
+async def t_rank_auto(pg):
+    # 랭킹 자동 갱신: 처음 로그인한 계정은 카카오 이름으로 한 번만 올리고, 레벨이 오르면 고친다. 낮추지 않고, 닉네임은 그대로, 점수는 높을 때만 바꾼다
+    r = await ev(pg, """start();const db=(rows,fail)=>{const L=[];return{L,rows,fail,from(){const t=this,f=[];let up=null,ins=null;const q={select:()=>q,order:()=>q,limit:()=>q,eq:(k,v)=>{f.push(r=>r[k]===v);return q},lt:(k,v)=>{f.push(r=>r[k]<v);return q},
+        lte:(k,v)=>{f.push(r=>r[k]<=v);return q},insert:v=>{ins={id:77,...v};return q},update:v=>{up=v;return q},single:()=>q.maybeSingle(),maybeSingle:async()=>{L.push(ins?'insert':up?'update':'select');if(t.fail)return{data:null,error:{message:'x'}};if(ins){t.rows.push(ins);return{data:{id:ins.id},error:null}}const w=t.rows.find(r=>f.every(c=>c(r)));if(up&&w)Object.assign(w,up);return{data:w?{...w}:null,error:null}}};return q}}};
+      const lv=n=>{P.lv=n;for(const k of['d','j'])if(g.PR&&g.PR[k])g.PR[k].lv=1},o={};
+      const RA=db([{id:1,uid:'a',name:'가',lv:9,score:5000,station:'대합실',wave:4}]),u={id:'a'};
+      lv(20);G.score=100;o.up=[await g.rankSync(RA,u),{...RA.rows[0]}];o.same=[await g.rankSync(RA,u),RA.L.join()];
+      lv(21);G.score=9000;o.score=[await g.rankSync(RA,u),RA.rows[0].lv,RA.rows[0].score,RA.rows[0].name];
+      lv(5);o.low=[await g.rankSync(RA,u),RA.rows[0].lv];
+      const B=db([]),b={id:'b',user_metadata:{name:'아주아주긴카카오이름입니다'}};lv(30);G.score=10;o.none=[await g.rankSync(B,b),await g.rankSync(B,b),B.L.join(),B.rows.length,B.rows[0].name,B.rows[0].lv,B.rows[0].uid];G.score=20;const h=await g.rankSync(B,b),D=Date.now;Date.now=()=>D()+61000;o.late=[h,await g.rankSync(B,b),B.rows[0].score];Date.now=D;
+      const C=db([{id:3,uid:'c',name:'다',lv:9,score:1}],true),c={id:'c'};o.err=[await g.rankSync(C,c)];C.fail=false;o.err.push(await g.rankSync(C,c),C.rows[0].lv);
+      G.duelMode=1;lv(40);o.duel=[await g.rankSync(C,c),C.rows[0].lv];G.duelMode=0;return o""")
+    u = r['up'][1]
+    ok = r['up'][0] and u['lv'] == 20 and u['score'] == 5000 and u['station'] == '대합실' and u['name'] == '가' and 'created_at' in u
+    return ok and r['same'] == [False, 'select,update'] and r['score'] == [True, 21, 9000, '가'] and r['low'] == [False, 21] and r['none'] == [True, False, 'select,insert', 1, '아주아주긴카카오이름', 30, 'b'] and r['late'] == [False, True, 20] and r['err'] == [False, True, 30] and r['duel'] == [False, 30], r
+
+@test('throw_power')
+async def t_throw_power(pg):
+    # 던진 물건: 힘이 오르면 피해도 같은 비율로 오르고, 언제나 평타 한 대의 세 배가 넘는다
+    r = await ev(pg, """start();Math.random=()=>.99;const thr=(str)=>{P.st.str=str;g.recalc();const o={};for(const ty of['bin','bench']){g.enemies.length=0;const e=boss('umb');face(e);e.hp=e.max=1e7;e.ang=Math.atan2(P.x-e.x,P.z-e.z);
+        const p=g.props.find(q=>q.type===ty);p.cm=p.cm||null;P.carry=p;let h=e.hp;e.st='walk';g.throwIt();for(let i=0;i<120&&e.hp===h;i++)g.updProjs(1/60);o[ty]=h-e.hp;for(let i=0;i<120&&g.projs.length;i++)g.updProjs(1/60);h=e.hp;e.st='walk';g.hitEnemy(e,{dmg:12},1);o.hit=h-e.hp}return o};
+      return [thr(0),thr(50),thr(100)]""")
+    ok = all(a[k] > 3 * a['hit'] for a in r for k in ('bin', 'bench'))
+    return ok and r[2]['bin'] > r[1]['bin'] * 1.5 > r[0]['bin'] * 1.5, r
+
+@test('break_more')
+async def t_break_more(pg):
+    # 다리의 차, 병실 침대, 상자, 수레, 배양 탱크, 볼라드도 때리면 부서지고 길이 트인다. 다시 시작하면 돌아온다
+    r = await ev(pg, """start();const o={};for(const z of['seoul','bridge','lab','ruin','park','tower','hive']){g.setZone(z);g.enemies.length=0;const L=g.props.filter(p=>g.WPB[p.type]&&p.zone===z),C=z==='seoul'?null:g.bioG[z].userData.cols,n0=C&&C.length;let hit=0;
+        for(const p of L){for(let i=0;i<9&&!p.dead;i++)g.propsHit(p.x,p.z,.2,1);if(p.dead)hit++}
+        const n1=C&&C.length,cs=L.reduce((a,p)=>a+p.cs.length,0);g.resetProps(true);o[z]=[L.length,hit,C?n0-n1===cs:true,C?C.length===n0:true,L.every(p=>!p.dead&&p.hp===p.max),[...new Set(L.map(p=>p.type))].join()]}
+      return o""")
+    ok = all(v[0] > 0 and v[0] == v[1] and v[2] and v[3] and v[4] for v in r.values())
+    return ok and r['bridge'][5] == 'car' and 'bed' in r['lab'][5] and 'cart' in r['park'][5], r
+
+@test('level_100')
+async def t_level_100(pg):
+    # 레벨은 100까지 오르고, 스킬은 Lv.50부터 새 단계가 열린다. 저장했다 불러와도 그대로다
+    r = await ev(pg, """start();const o={};P.lv=49;P.xp=0;P.sk={a1:5,s4:3};P.spt=9;g.recalc();o.c49=g.skCan('a1');g.addXp(g.xpNeed(49));o.lv50=P.lv;o.c50=[g.skCan('a1'),g.skCan('s4')];
+      g.skUp('a1');o.a1=P.sk.a1;o.n7=g.skCan('a1');o.txt=(G=>{G.tab='sk';G.skS='a1';g.drawStats();return document.querySelector('.skb').textContent})(g.G);P.lv=55;o.c55=g.skCan('a1');
+      for(let i=0;i<90;i++)g.addXp(g.xpNeed(P.lv));o.max=P.lv;o.need=[50,51,75,99,100].map(g.xpNeed);
+      P.spt=999;for(const k in g.SKN)for(let i=0;i<9;i++)if(!g.SKN[k].o||g.SKN[k].m)g.skUp(k);o.over=Object.keys(P.sk).filter(k=>P.sk[k]>g.SKN[k].m).length;o.top=Object.keys(g.SKN).filter(k=>g.SKN[k].o&&P.sk[k]===g.SKN[k].m).length;
+      const sv=JSON.parse(localStorage.getItem('danso3d-prog'));o.sv=sv.d.lv;o.tot=Object.keys(g.SKN).reduce((a,k)=>a+g.SKN[k].m,0);return o""")
+    return (r['c49'] is False and r['lv50'] == 50 and r['c50'] == [True, True] and r['a1'] == 6 and r['n7'] is False and 'Lv.55' in r['txt'] and r['c55']
+            and r['max'] == 100 and r['over'] == 0 and r['top'] == 15 and r['sv'] == 100), r
+
+@test('pals_boss')
+async def t_pals_boss(pg):
+    # 둥지에서 구한 사람들은 외계 박사와 사령관에게 스스로 다가가 때린다. 마지막 한 대는 주인공에게 남긴다
+    r = await ev(pg, BIO + """const o={};for(const [ch,k,x0,x1,px] of[[9,'prof',55.6,71.6,60],[10,'cmdr',20.5,41,30]]){G.sv.bio=ch;g.bioSet(ch);skip();g.enemies.splice(0);if(ch===9)g.palSet(3);G.phase='bioBoss';G.bs=3;G.bq=[];G.bmin=x0;G.bmax=x1;P.max=P.hp=1e6;P.x=px;P.z=0;P.lv=45;P.st.str=60;g.recalc();const e=g.monSpawn(k,px+4,0,{still:1});e.bip=0;G.hallBoss=e;e.awake=true;
+        const S=()=>{G.pause=false;G.note=0;P.inv=9;P.hp=P.max;run(1)};S();const h0=e.hp,who=new Set();for(let i=0;i<60*20;i++){S();for(const q of G.pals)for(const a of q.A)if(a.hw>0)who.add(q.k)}const per=(h0-e.hp)/20/g.heroHit();
+        e.hp=e.max*.021;if(k==='cmdr')e.han.ph=2;for(let i=0;i<60*12;i++)S();o[k]=[[...who].sort().join(),+per.toFixed(2),e.st!=='dead'&&e.hp>0]}return o""")
+    return all(v[0] == 'aunt,phone,spread' and .2 < v[1] < 1.6 and v[2] for v in r.values()), r
+
+@test('train_flee')
+async def t_train_flee(pg):
+    # 첫차: 정체가 드러나면 앉아 있는 승객이 한 명도 없고, 뒤 칸으로 달아나며, 그 틈의 사람이 외계인으로 변한다. 넘겨도 같다. 떠오른 첫차에서도 모두 달아난다
+    r = await ev(pg, BIO + """const o=[],sit=()=>g.bioA.filter(a=>a.sit===1).length;
+      G.sv.bio=7;G.sv.fin=2;g.bioSet(7);G.quiet=0;for(let i=0;i<900&&G.cs&&G.cs.t<4.6;i++)run(1);o.push(sit(),g.bioA.filter(a=>a.scare).length>6);
+      for(let i=0;i<1500&&G.cs;i++)run(1);o.push(sit());P.inv=99;P.max=P.hp=1e6;const n0=G.seat.length;run(60);o.push(g.enemies.some(e=>e.look.mon==='alien'));run(900);o.push(G.seat.filter(a=>g.bioA.includes(a)).length,n0>5);
+      g.bioSet(7);run(20);skip();o.push(sit());run(900);o.push(sit());
+      g.enemies.splice(0);G.phase='bioWalk';g.bioWave(1);o.push(G.seat.filter(a=>g.bioA.includes(a)).length);
+      G.sv.bio=8;g.bioSet(8);run(300);const n8=g.bioA.length;for(let i=0;i<1500&&G.cs;i++)run(1);P.inv=99;run(500);o.push(n8,g.bioA.length);return o""")
+    return r == [0, True, 0, True, 0, True, 0, 0, 4, 5, 0], r
 
 @test('drop_caps')
 async def t_drop(pg):
@@ -631,7 +709,7 @@ async def t_alien_train(pg):
       o.push(G.zone,T.join('/'),G.phase,G.vioT);P.virT=0;g.enemies.splice(0);G.phase='x';G.bq=[];run(30);o.push(P.vir|0);
       const hit=j=>{g.enemies.splice(0);P.hp=P.max=1e6;P.inv=0;P.x=26;P.z=0;P.y=0;P.vx=P.vz=0;const e=g.monSpawn('alien',27.9,0,{still:1});e.cd=0;let n=0,sn=0;for(let i=0;i<600;i++){P.x=26;P.z=0;e.x=27.9;e.z=0;G.pause=false;if(j&&(e.st==='strike'||e.st==='wind'&&e.stT<.1)){P.y=1;P.vy=0}run(1);if(P.hp<P.max){n=1;break}if(e.st==='strike')sn=1;else if(sn)break}return [sn,n]};
       o.push(hit(0),hit(1));
-      g.enemies.splice(0);P.inv=99;const n0=g.bioA.length,h=g.monSpawn('host',28,0,{still:1});kill(h);run(4);o.push(g.bioA.length-n0);run(700);o.push(g.bioA.length-n0);
+      g.enemies.splice(0);P.inv=99;run(900);const n0=g.bioA.length,h=g.monSpawn('host',28,0,{still:1});kill(h);run(4);o.push(g.bioA.length-n0);run(700);o.push(g.bioA.length-n0);
       G.phase='bioFight';G.bs=2;G.bq=[];g.monSpawn('para',35,0,{still:1});run(90);const q=G.strap[0];o.push(G.strap.length);G.rtI=0;for(let i=0;i<200&&!(G.rootT>0);i++){P.x=q.x;P.z=q.z;P.inv=99;run(1)}o.push(G.rootT>0);P.dashT=.2;run(2);o.push(G.rootT>0);return o""")
     return r[0] == 'train' and 0 <= r[1].find('다리 좀 오므리시오.') < r[1].find('이게 오므린 건데.') < r[1].find('왜 안 싸워? 바이러스까지 뿌려 줬는데!') < r[1].find('어쩐지. 댁들 짓이었소?') < r[1].find('뒤 칸은 내가 맡겠소.') and r[2:] == ['bioFight', 1, 0, [0, 1], [1, 0], 1, 0, 6, True, False], r
 
