@@ -139,7 +139,7 @@ async def t_wall_bounce(pg):
 async def t_combo_rank(pg):
     # 10연타부터 등급 이름이 붙고 점수와 기를 받는다. 맞으면 처음부터 다시 센다
     r = await ev(pg, """start();const e=boss('umb');face(e);e.hp=e.max=1e6;P.ki=0;G.combo=0;const hit=()=>g.hitEnemy(e,{dmg:5,aoe:1,nb:1,kiSkill:1},1);const T=()=>(document.querySelector('#combo i')||{}).textContent||'';for(let i=0;i<9;i++)hit();const a=[G.combo,T()],k=P.ki;hit();const b=[G.combo,T(),Math.round((P.ki-k)*100)/100];P.inv=0;P.guard=false;P.dashT=0;g.hurtPlayer(e,10,true);return [...a,...b,G.combo]""")
-    return r == [9, '', 10, '좋아', 3.6, 0], r
+    return r == [9, '', 10, '좋아', 1.2, 0], r
 
 @test('perk_pick')
 async def t_perk(pg):
@@ -188,6 +188,12 @@ async def t_ko(pg):
     # 쓰러지면 상대 이름과 피하는 법이 나오고, 다시 시작하면 사라진다. 게임 도중 설정 단추가 있다
     r = await ev(pg, """start();G.cs=null;const o=document.getElementById('ovk'),e=boss('umb');P.inv=0;P.guard=false;P.dashT=0;P.hp=P.max;g.hurtPlayer(e,5);const n=!!P.koL&&P.koL.name;g.koTip();const a=!o.hidden&&o.textContent.startsWith(n);P.koL=null;g.koTip();const b=o.hidden,h=g.setHtml();return [!!n,a,b,h.includes('data-set="snd2"')&&h.includes('data-set="gfx"')]""")
     return r == [True, True, True, True], r
+
+@test('play_speed')
+async def t_speed(pg):
+    # 싸울 때만 기본 0.88배, 단추로 0.78배와 1배. 대결은 늘 0.88배, 대사 장면은 1배. 고른 값은 저장된다
+    r = await ev(pg, """start();G.cs=null;G.mu=null;G.duelMode=false;const o=[];for(const v of[0,1,2]){g.spdSet(v,1);o.push(g.playRate())}G.duelMode=true;o.push(g.playRate());G.duelMode=false;G.cs={};o.push(g.playRate());G.cs=null;o.push(localStorage.getItem('danso3d-spd'),g.setHtml().includes('data-set="spdb"'));document.getElementById('spdb').click();o.push(g.playRate());return o""")
+    return r == [.88, .78, 1, .88, 1, '2', True, .88], r
 
 @test('hall_camera')
 async def t_hallcam(pg):
@@ -304,6 +310,12 @@ async def t_guard(pg):
     ok = r[0] == 'guard' and r[1] == 'guard:1:0' and r[2] == 'guard:2:0' and r[3] is True and r[4] != '3rd:guard'
     return ok, r
 
+@test('guard_pose')
+async def t_guard_pose(pg):
+    # 막기는 보호막이 아니라 자세로 보인다(우산만 물건이 나온다). 맞으면 뒤로 밀리고, 막는 자세가 없는 거대 보스는 막지 않는다
+    r = await ev(pg, """start();const o=[];for(const bk of['mask','thumb','flora','cult','chair','jb','umb','lady']){const e=boss(bk);e.st='walk';e.intro=0;e.awake=true;G.t=Math.max(G.t,9);const c=g.canGd(e);e.han={};const h=g.canGd(e);delete e.han;g.gdStart(e);e.anim='guard';e.gdF=0;const p=g.poseOf(e,G);e.gdF=1;const q=g.poseOf(e,G);o.push([bk,c,h,!!e.gdM,p.own===1&&!p.clip&&p.lArm[0]+p.lFore[0]<-1.5,q.spine[0]<p.spine[0]]);e.hp=0;e.st='dead'}return o""")
+    return len(r) == 8 and all(x[1] and not x[2] and x[3] == (x[0] == 'umb') and x[4] and x[5] for x in r), r
+
 @test('guard_break_interrupt')
 async def t_guard_break_interrupt(pg):
     r = await ev(pg, """start();unlockGuard();const e=g.mkBoss(1,21,0);e.hp=e.max=500;e.awake=true;e.st='wind';e.stT=3;e.atkKind='smash';face(e);e.ang=-Math.PI/2;P.ki=30;tap('KeyC');const removed=e.st==='wind'&&P.ki===30;tap('KeyT');return [removed,e.st,e.hp,P.ki]""")
@@ -337,6 +349,13 @@ async def t_drop(pg):
       G.inf=true;const endless=[grade('m'),grade('b','flora')];
       Math.random=random;G.inf=false;G.wave=1;return [early,bubble,endless,g.dropHtml().includes('table')]""")
     return r == [[2, 2, 2], [3, 3], [3, 3], True], r
+
+@test('recovery_scarce')
+async def t_recovery(pg):
+    # 체력 음료는 무리마다가 아니라 보스 바로 앞에서만 한 개. 기강은 한 대에 1.5, 10연타 보상 1.2
+    r = await ev(pg, BIO + """const o=[];for(const c of[2,3]){g.bioSet(c);skip();let n=0;const ip=g.items.push;g.items.push=function(...a){for(const q of a)if(q.type==='drink'&&Math.abs(q.x-P.x-1.2)<.05)n++;return ip.apply(this,a)};for(let i=0;i<60*400&&G.phase!=='bioBoss';i++){step();if(G.phase==='bioWalk')P.x+=.12;if(i%50===49)live().forEach(kill)}o.push(n);delete g.items.push}
+      start();G.cs=null;const e=boss('umb');e.boss=false;e.hp=e.max=1e6;face(e);e.ang=-Math.PI/2;e.st='stun';e.stT=9;P.ki=0;G.combo=0;P.atk=0;tap('KeyJ');run(20);o.push(+P.ki.toFixed(2),G.combo);return o""")
+    return r[0] == 1 and r[1] == 1 and r[3] >= 1 and abs(r[2] - 1.5 * r[3]) < .01, r
 
 @test('ki_capacity')
 async def t_ki_capacity(pg):
@@ -590,9 +609,9 @@ async def t_boss_poise(pg):
 
 @test('boss_level')
 async def t_boss_level(pg):
-    # 2막과 3막 보스 이름 옆 숫자는 버스 기사 Lv.4부터 병원장 Lv.9까지 장마다 하나씩 오른다
-    r = await ev(pg, BIO + """const o=[];for(const [k,c] of[['driver',1],['han',2],['zero',3],['amb',4],['clown',5],['chief',6]]){start();G.wave=5;G.bn=3;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(c);G.cs=null;G.quiet=1;const e=g.monSpawn(k,10,0,{still:1});g.enemies.splice(0,g.enemies.length,e);G.boss=e;for(let i=0;i<6;i++){G.pause=false;run(1)}o.push(document.getElementById('bn').textContent)}return o""")
-    return [x.split('Lv.')[-1] for x in r] == list('456789'), r
+    # 보스 이름 옆에는 레벨 숫자를 붙이지 않는다(1막 승강장 보스와 2막, 3막 보스)
+    r = await ev(pg, BIO + """const o=[];for(const [k,c] of[['driver',1],['han',2],['zero',3],['amb',4],['clown',5],['chief',6]]){start();G.wave=5;G.bn=3;G.sv={w:5,c:0};G.hallCleared=true;g.bioSet(c);G.cs=null;G.quiet=1;const e=g.monSpawn(k,10,0,{still:1});g.enemies.splice(0,g.enemies.length,e);G.boss=e;for(let i=0;i<6;i++){G.pause=false;run(1)}o.push([document.getElementById('bn').textContent,e.look.name])}start();G.cs=null;G.bio=0;G.bn=3;const e=boss('umb');G.boss=e;for(let i=0;i<6;i++){G.pause=false;run(1)}o.push([document.getElementById('bn').textContent,e.look.name]);return o""")
+    return len(r) == 7 and all(a == b and a and 'Lv' not in a for a, b in r), r
 
 
 @test('first_train')
