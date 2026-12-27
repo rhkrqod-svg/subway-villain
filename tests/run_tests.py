@@ -1111,6 +1111,27 @@ async def t_hero_hole(pg):
     r = await ev(pg, BIO + """G.wave=5;g.bioSet(4);G.cs=null;G.cineOn=false;g.enemies.length=0;const e=g.monSpawn('amb',55,0,{still:1});P.y=0;P.z=0;e.z=0;e.x=55;const see=x=>{P.x=x;g.cam.position.x=x-6;g.cam.position.z=0;g.bigGhost();return G.hole};return [see(57),see(80)]""")
     return r == [1, 0], r
 
+@test('cmdr_reach')
+async def t_cmdr_reach(pg):
+    # 사령관이 커진 뒤에도, 몸에 밀려난 자리에서 휘두르면 맞는다
+    r = await ev(pg, BIO + """G.wave=5;g.bioSet(10);G.cs=null;G.cineOn=false;g.enemies.length=0;const e=g.monSpawn('cmdr',30,0,{still:1});e.bip=0;G.bint=0;G.bmin=0;G.bmax=45;const out=[];for(const ph of[1,2]){P.x=26;P.z=0;for(let i=0;i<4;i++)g.cmdTick(e,.016);e.han.ph=ph;e.han.cd=9;e.st='walk';P.x=e.x-.5;P.z=e.z;for(let i=0;i<6;i++){e.han.cd=9;g.cmdTick(e,.016)}out.push(+(Math.hypot(P.x-e.x,P.z-e.z)-e.bw).toFixed(2))}return out""")
+    return all(0 <= q <= .9 for q in r), r
+
+@test('act4_look')
+async def t_act4_look(pg):
+    # 4막 맵마다 전용 색감이 있고, 함교와 자판기 그림 파일이 실제로 있고, 함교는 탱크가 깨졌다가 되돌아온다
+    import re
+    src = open(FILE, encoding='utf-8').read(); names = sorted(set(re.findall(r"kitTex\('([^']+)'", src))); root = os.path.join(os.path.dirname(os.path.abspath(FILE)), 'models')
+    miss = [n for n in names if '+' not in n and not os.path.exists(os.path.join(root, n))]
+    r = await ev(pg, BIO + """const k=['roof','hive','core','rail'].filter(z=>!g.FX.look[z]);G.wave=5;g.bioSet(10);G.cs=null;const U=g.bioG.core.userData.U,a=U.tl.visible;U.tl.visible=false;U.on=0;U.fall=1;U.chair.visible=false;g.coreReset();return [k.length,a,U.tl.visible,U.chair.visible,U.fall,U.con.length]""")
+    return not miss and len(names) > 5 and r == [0, True, True, True, 0, 5], [miss, r]
+
+@test('phone_text')
+async def t_phone_text(pg):
+    # 폰에서 안내 글이 기술 단추 자리까지 가지 않고, 콤보는 감염 수치 아래에 있다. 없는 기술 이름을 알려 주지 않는다
+    src = open(FILE, encoding='utf-8').read()
+    return '발차기(T)' not in src and '#banner{left:21.5%' in src and '#combo{top:52%}' in src, []
+
 async def main():
     html = open(FILE, encoding='utf-8').read()
     async with async_playwright() as p:
