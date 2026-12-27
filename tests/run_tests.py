@@ -316,6 +316,14 @@ async def t_guard_pose(pg):
     r = await ev(pg, """start();const o=[];for(const bk of['mask','thumb','flora','cult','chair','jb','umb','lady']){const e=boss(bk);e.st='walk';e.intro=0;e.awake=true;G.t=Math.max(G.t,9);const c=g.canGd(e);e.han={};const h=g.canGd(e);delete e.han;g.gdStart(e);e.anim='guard';e.gdF=0;const p=g.poseOf(e,G);e.gdF=1;const q=g.poseOf(e,G);o.push([bk,c,h,!!e.gdM,p.own===1&&!p.clip&&p.lArm[0]+p.lFore[0]<-1.5,q.spine[0]<p.spine[0]]);e.hp=0;e.st='dead'}return o""")
     return len(r) == 8 and all(x[1] and not x[2] and x[3] == (x[0] == 'umb') and x[4] and x[5] for x in r), r
 
+@test('guard_fx')
+async def t_guard_fx(pg):
+    # 막힌 것은 글씨 없이 그림으로만 보인다: 섬광과 되튀는 불꽃, 주인공 무기가 튕김, 반격 직전에는 몸이 떤다
+    r = await ev(pg, """start();G.cs=null;const e=boss('flora');e.hp=e.max=1e6;face(e);g.gdStart(e);e.gdT=99;const T=()=>[...document.querySelectorAll('.ft')].map(q=>q.textContent).join('|'),F=()=>document.querySelectorAll('.ft').length,f0=F(),pf=[Math.sin(P.ang),Math.cos(P.ang)],o={};
+      const n=g.fxs.length,k=g.sparks.length;g.gdHit(e,{dmg:5},pf);o.fx=g.fxs.length>n;const L=g.sparks.slice(k);o.back=L.length>5&&L.every(q=>q.vx*pf[0]+q.vz*pf[1]<0);const h=g.heroPose();o.recoil=!!(h.add&&h.add.rArm&&h.add.rArm[0]>.3);
+      g.gdHit(e,{dmg:5},pf);o.gh=e.gh;e.anim='guard';const a=g.poseOf(e,G).spine[0];e.gh=0;const b=g.poseOf(e,G).spine[0];o.shake=Math.abs(a-b)>.03;e.gh=2;g.gdHit(e,{dmg:5},pf);o.counter=e.st;o.text=F()-f0;o.words=/막|반격/.test(T());run(40);o.calm=!(g.heroPose().add&&P.rcE>G.t);return o""")
+    return r == dict(fx=True, back=True, recoil=True, gh=2, shake=True, counter='wind', text=0, words=False, calm=True), r
+
 @test('guard_break_interrupt')
 async def t_guard_break_interrupt(pg):
     r = await ev(pg, """start();unlockGuard();const e=g.mkBoss(1,21,0);e.hp=e.max=500;e.awake=true;e.st='wind';e.stT=3;e.atkKind='smash';face(e);e.ang=-Math.PI/2;P.ki=30;tap('KeyC');const removed=e.st==='wind'&&P.ki===30;tap('KeyT');return [removed,e.st,e.hp,P.ki]""")
@@ -688,9 +696,37 @@ async def t_corner_free(pg):
 
 @test('act1_clue')
 async def t_act1_clue(pg):
-    # 1막 승강장에 마스크를 쓴 0번 환자가 멀리 서 있고, 2막에서는 사라진다
-    r = await ev(pg, BIO + """start();G.quiet=0;const o=[];for(let i=0;i<900&&!G.mm;i++){P.hp=P.max;G.pause=false;G.note=0;run(1)}o.push(!!G.mm,G.mm&&Math.abs(G.mm.x-P.x)>4);g.bioSet(1);for(let i=0;i<5;i++)step();o.push(!!G.mm);return o""")
-    return r == [True, True, False], r
+    # 1막에는 마스크 쓴 남자가 나오지 않는다(2막 버스에서 처음 만난다). 기침 단서는 남는다
+    src = open(FILE, encoding='utf-8').read()
+    r = await ev(pg, """start();G.quiet=0;const e=g.mkEnemy('zombie',P.x+3,P.z);e.awake=false;e.cd=99;let n=0;for(let i=0;i<1500&&!n;i++){P.hp=P.max;P.inv=9;G.pause=false;G.note=0;run(1);if(e.bub)n=1}return [n,G.mm===undefined]""")
+    return r == [1, True] and '마스크 쓴 남자' not in src and '약 살 돈이 모자라서요' in src, r
+
+@test('opening')
+async def t_opening(pg, reload):
+    # 새로 시작하면 달리는 열차 안: 쩍벌남, 통화남, 밀치기 아줌마들이 대사 뒤에 차례로 덤비고, 다 이기면 건대입구역에 내려 첫 웨이브가 나온다. 끝내기 전에는 저장되지 않는다
+    r = await ev(pg, """const w=n=>new Promise(r=>setTimeout(r,n)),o={who:[],say:[],n0:0},live=()=>g.enemies.filter(e=>e.st!=='dead'),D=document.getElementById('dlg');G.pick='d';G.resume=1;g.newGame();G.resume=0;o.a=[G.zone,G.op,G.phase,!!G.cs,g.npcs.length,!!g.PR.locD];
+      for(let k=1;k<4;k++){let l='';for(let i=0;i<1500&&G.cs;i++){run(1);const t=D.lastElementChild.textContent;if(t!==l){l=t;o.say.push(t)}}o.who.push(live().map(e=>e.look.name).sort().join());run(5);o.who.push(G.phase);live().forEach(e=>{e.hp=0;e.st='dead';e.stT=.05});run(8);G.pause=false;G.note=0;run(4);if(k<3){o.who.push(G.phase,G.op);const x=P.x;run(30);o.stay=G.phase==='opWalk';P.x=k===1?9.3:21.8;run(2)}}
+      o.b=[G.phase,G.station,!!g.PR.locD];P.x=21;P.z=1.2;run(2);await w(600);run(5);o.c=[G.zone,G.wave,G.op|0,live().length>2,g.npcs.length>0,g.bioA.length,g.PR.locD&&g.PR.locD.w,!!G.quiet,D.classList.contains('on')];return o""")
+    pg2 = await reload()
+    z = await ev(pg2, """G.pick='d';G.resume=1;g.newGame();G.resume=0;return [G.zone,G.op|0]""")
+    ok = (r['a'] == ['train', 1, 'opCine', True, 0, False] and r['who'] == ['쩍벌남', 'fight', 'opWalk', 2, '스피커폰 아저씨', 'fight', 'opWalk', 3, '밀치기 아줌마,밀치기 아줌마,자리 맡기 아줌마', 'fight']
+          and r['stay'] and any('양심이 좁은' in x for x in r['say']) and any('가방도 요금' in x for x in r['say']) and r['b'] == ['open', '건대입구', False] and r['c'] == ['plat', 1, 0, True, True, 0, 1, False, True] and z == ['plat', 0])
+    return ok, [r, z]
+
+@test('opening_retry')
+async def t_opening_retry(pg):
+    # 열차 안에서 쓰러지면 그 빌런부터 다시, 꾹 누르면 장면이 넘어간다
+    r = await ev(pg, """const o=[];G.pick='d';G.opS=2;G.resume=1;g.newGame();G.resume=0;o.push(G.op,G.phase,G.cs&&G.cs.dur);run(20);kd('KeyJ');run(60);ku('KeyJ');o.push(!!G.cs,g.enemies.map(e=>e.look.name).join(),G.phase);return o""")
+    return r == [2, 'opCine', 12.8, False, '스피커폰 아저씨', 'fight'], r
+
+@test('rival_talk')
+async def t_rival_talk(pg):
+    # 라이벌전 대사: 등장, 분노, 패배와 답. 자르반으로 할 때 상대 단소히어로의 이름과 "단소는"이 바뀌지 않는다
+    r = await ev(pg, """const out=[];for(const c of['d','j']){start();g.setChar(c);G.quiet=0;g.DQ.length=0;const L=g.STL('rival'),e=g.mkEnemy('brawler',P.x+6,P.z,L);e.awake=true;e.intro=0;e.cd=99;e.ubT=99;e.bip=1;const o=[],D=document.getElementById('dlg'),see=n=>{for(let i=0;i<n;i++){P.hp=P.max;P.inv=9;G.pause=false;G.note=0;e.cd=99;run(1);const t=D.firstElementChild.textContent+': '+D.lastElementChild.textContent;if(D.classList.contains('on')&&o[o.length-1]!==t)o.push(t)}};see(560);e.hp=e.max*.2;see(260);e.hp=1;g.hitEnemy(e,{dmg:99999,sb:0},1);see(420);out.push(o.filter(t=>!/무전|방송/.test(t)))}return out""")
+    d, j = r
+    W = [['자르반: 멈추시오! 이 노선의 영웅은 나 하나로 족하오.', '단소히어로: 갑옷 입고 지하철 타는 양반이 누구더러 영웅이래.', '자르반: 어르신 대접은 여기까지요!', '자르반: 크윽… 허리만… 멀쩡했어도…', '단소히어로: 허리 펴고 천천히 일어나시오. 급할 것 없소.'],
+         ['단소히어로: 멈추시오! 이 노선의 영웅은 나 하나로 족하오.', '자르반: 단소 하나 들고 영웅이라? 내 검이 웃겠소.', '단소히어로: 이제 후렴이오. 꽉 잡으시오!', '단소히어로: 허허… 음 이탈이구먼.', '자르반: 좋은 승부였소. 다음엔 같은 편으로 봅시다.']]
+    return all(w in x for x, ws in zip((d, j), W) for w in ws), r
 
 @test('act3_monsters')
 async def t_act3_mon(pg):
@@ -871,12 +907,21 @@ async def t_joy(pg):
     ok = (r['R'] and r['rest'] == 0 and r['full'] == 1 and 0.3 < r['part'] < 0.6 and r['flip'] and r['up'] == 0 and r['off'] == 0 and r['offUp'] == [0, 1] and r['cancel'] == 0 and r['diff'] <= 12)
     return ok, r
 
-@test('arrest_hold')
-async def t_arrest(pg):
-    # 체포된 풍선껌녀는 기술에 맞아도 깨어나지 않고 주인공을 때리지 않는다
-    r = await ev(pg, """start();G.wave=4;G.toInf=1;P.lv=20;P.sk={k1:1,k2:1,s3:1};g.recalc();P.hp=P.max=1e6;g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1});let i=0;while(G.phase!=='arrest'&&i++<1500)run(1);
-      const l=g.enemies.find(e=>e.npc&&e.look.bk==='lady');if(!l)return 'none';P.hp=1e6;let woke=0;for(i=0;i<600;i++){P.ki=300;P.x=l.x-1;P.z=l.z;P.ang=Math.PI/2;if(i%40===0)g.pressed[['guardBreak','escape'][i/40%2]]=1;run(1);if(l.st!=='stun')woke++}return [woke,P.hp]""")
-    return r == [0, 1000000], r
+@test('lady_down')
+async def t_lady_down(pg):
+    # 풍선껌녀는 쓰러지면 끝난다: 체포 장면 없이 정신 차리는 말만 하고, 바로 계단으로 올라가 대합실에 간다
+    r = await ev(pg, """start();G.quiet=0;G.wave=4;P.hp=P.max=1e6;const e=g.mkEnemy('brawler',P.x+1,P.z,g.STL('lady'));e.awake=true;e.intro=0;e.bip=1;e.said=1;e.hp=1;const D=document.getElementById('dlg'),o=[];g.hitEnemy(e,{dmg:999,sb:0},1);let i=0;const see=()=>{const t=D.lastElementChild.textContent;if(D.classList.contains('on')&&!o.includes(t))o.push(t)};while(G.phase!=='upStairs'&&i++<1500){G.pause=false;G.note=0;run(1);see()}for(i=0;i<500;i++){G.pause=false;G.note=0;run(1);see()}
+      const n=g.enemies.filter(q=>q.npc||q.sheriff).length,a=G.phase,b=G.sv.w;P.x=57;P.z=2.5;run(3);return [a,n,b,G.zone,G.phase,o]""")
+    return r[:5] == ['upStairs', 0, 5, 'hall', 'hallApproach'] and any('낯가리는데' in x for x in r[5]) and any('딴사람' in x for x in r[5]), r
+
+@test('talk_rule')
+async def t_talk_rule(pg):
+    # 방송은 안내만 하고 주인공을 부르지 않는다. 부탁은 눈앞에 서서 주인공을 보는 승객이 한다. 첫차에는 마스크 쓴 청년이 없다
+    import re
+    src = open(FILE, encoding='utf-8').read(); pa = re.findall(r"\bPA,'([^']*)'", src); tr = src[src.index('function firstTrain'):src.index('function firstTrain') + 5000]
+    r = await ev(pg, """start();G.quiet=0;const w=n=>new Promise(r=>setTimeout(r,n)),o=[];for(const z of['train','plat','train']){G.pause=false;G.note=0;g.DQ.length=0;g.goZone(z);await w(600);run(2);const n=g.npcs.map(q=>[Math.hypot(q.x-P.x,q.z-P.z),Math.cos(q.ang-Math.atan2(P.x-q.x,P.z-q.z))]).filter(q=>q[0]<2.6&&q[1]>.9).length;o.push([G.zone,n>0,(G.ms[0]||{}).giver||''])}return o""")
+    return ('무전)' not in src and '(방송)' not in src and len(pa) >= 4 and not any(k in x for x in pa for k in ('단소히어로', '어르신', '부탁')) and '마스크' not in tr
+            and [q[0] for q in r] == ['train', 'plat', 'train'] and all(q[1] for q in r if q[2] == '승객')), [pa, r]
 
 @test('heavy_skills')
 async def t_heavy(pg):
