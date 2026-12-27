@@ -174,8 +174,8 @@ async def t_dang(pg):
 @test('foe_occluder')
 async def t_foeo(pg):
     # 적이 카메라 코앞을 막으면 몸만 감추고 공격 방향은 표시하며, 비키거나 쓰러지면 다시 보인다
-    r = await ev(pg, """start();G.cs=null;G.cineOn=false;G.pause=false;G.bint=0;const e=boss('umb');e.npc=0;Object.assign(g.camPos,{x:P.x-3.3,y:2,z:P.z});Object.assign(g.camTgt,{x:P.x+.6,y:1.3,z:P.z});const at=(x,st)=>{e.x=P.x+x;e.z=P.z;e.st=st;g.occTick(.05);return e.rig.root.visible};const a=at(-2.2,'wind'),n=g.thrList().length;return [a,n,at(-.8,'wind'),at(-2.2,'walk'),at(-2.2,'dead'),at(3,'walk')]""")
-    return r == [False, 1, True, False, True, True], r
+    r = await ev(pg, """start();G.cs=null;G.cineOn=false;G.pause=false;G.bint=0;const e=boss('umb');e.npc=0;Object.assign(g.camPos,{x:P.x-3.3,y:2,z:P.z});Object.assign(g.camTgt,{x:P.x+.6,y:1.3,z:P.z});const at=(x,st)=>{e.x=P.x+x;e.z=P.z;e.st=st;g.occTick(.05);return e.rig.root.visible};const a=at(-2.2,'wind'),n=g.thrList().length;return [a,n,at(-.8,'wind'),at(-2.2,'walk'),at(-2.2,'dead'),at(3,'walk'),(P.dead=true,at(-2.2,'walk'))]""")
+    return r == [False, 1, True, False, True, True, False], r
 
 @test('boss_rank')
 async def t_brank(pg):
