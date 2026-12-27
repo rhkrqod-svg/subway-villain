@@ -211,6 +211,12 @@ async def t_hsk(pg):
       const rt=o.d.map((v,i)=>v.map((x,k)=>+(x/o.j[i][k]).toFixed(3)));const T=n=>{P.st.ki=n;P.ki=0;g.addKi(1e6);return P.ki};const U=n=>{T(n);P.lv=20;P.sk={m1:1,s3:1};run(6);return +document.getElementById('tMU').textContent.replace(/\\D/g,'').slice(-3)};return [rt,T(0),T(10),T(40),[U(0),U(10),U(15),U(40)].join()==='150,150,175,200']""")
     return all(1.05 < x < 1.3 for v in r[0] for x in v) and r[1:] == [100, 150, 300, True], r
 
+@test('car_yaw')
+async def t_caryaw(pg):
+    # 객차 안에서는 시점이 앞뒤 방향에서 53도 안쪽에만 머물러 카메라가 머리 위에 붙지 않는다
+    r = await ev(pg, """start();const H=Math.PI/2,o=[];for(const c of [H,-H,1,-2])for(let a=-3.1;a<3.2;a+=.1)o.push(Math.abs(Math.sin(g.carYaw(a,c))));return [Math.min(...o),g.carYaw(H,-H),g.carYaw(-H,H),g.carYaw(0,H)>0,g.carYaw(0,-H)<0]""")
+    return r[0] > .6 and abs(r[1] - 1.5708) < .01 and abs(r[2] + 1.5708) < .01 and r[3] and r[4], r
+
 @test('hall_camera')
 async def t_hallcam(pg):
     # 대합실 카메라가 편의점 벽 뒤로 들어가지 않는다
