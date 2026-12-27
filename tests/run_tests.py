@@ -373,6 +373,15 @@ async def t_myth_gear(pg):
     up = all(b > a for a, b in zip(r[1], r[1][1:]))
     return r[0] == [2, 4, 4, 5, 5] and r[1][0] == 0 and up and r[2] and r[3] == 5 and abs(r[4] - 1.25) < .001 and r[5] == 20 and r[6], r
 
+@test('myth_hard')
+async def t_myth_hard(pg):
+    # 고수: 1막 첫 보스와 중간 보스부터 신화가 나오고 뒤로 갈수록 잘 나온다. 초보와 일반 빌런은 그대로
+    r = await ev(pg, """start();const R=Math.random,best=(src,b)=>{Math.random=()=>.9999;const x=g.rollG(src,0,b);Math.random=R;return x.g};G.wave=2;
+      const o=[];for(const m of['e','h']){G.mode=m;o.push([best('n'),best('m'),best('b','rival')])}
+      const w=[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>g.gEff('b',5,k)),e=g.gEff('b',1,0),m=g.gEff('m',1),t=g.dropHtml().includes('1막 지하철 보스');G.mode='e';
+      return [o,w.map(x=>x[5]),w.concat([e,m]).every(x=>Math.abs(x.reduce((a,b)=>a+b,0)-100)<.01&&x.every(v=>v>=0)),e[5],m[5],t,g.dropHtml().includes('1막 지하철 보스')]""")
+    return r[0] == [[2, 2, 2], [2, 5, 5]] and r[1] == sorted(r[1]) and r[1][-1] == 32 and r[2] and r[3] == 8 and r[4] == 2 and r[5] and not r[6], r
+
 @test('myth_set')
 async def t_myth_set(pg, reload):
     # 신화 세 개면 필살기 우주 이펙트, 두 개면 없음. 저장했다가 다시 켜도 남는다
@@ -584,7 +593,7 @@ async def t_bio_story(pg, reload):
     z = await ev(pg2, """const out=[];
       for(const [b,f] of [[undefined],[2],[3],[19],[4],[5],[6],[1,1],[1,2],[1,0],[7,2],[1,3],[1,4],[1,5],[1,6]]){Object.assign(g.PR.locD,{bio:b,fin:f});G.pick='d';G.mode='e';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,120));out.push(G.zone);G.resume=false}g.newGame();out.push(G.zone,G.bio);return out""")
     ok = (r['cs'] and r['seat'] == 11 and r['held'] and r['turned'] == 4 and r['phase'] == 'bioFight' and r['zones'] == ['bus', 'bridge', 'lab', 'ruin', 'park', 'tower', 'train', 'roof', 'hive', 'core', 'rail'] and r['boss'] == ['driver', 'han', 'zero', 'amb', 'clown', 'chief', 'splay', 'sky', 'prof', 'cmdr'] and r['save'] == list(range(1, 11)) and r['ex'] == '1234589999'
-          and r['waves'] == [c * 10 + i for c in range(1, 11) for i in range(3)] and r['alive'] <= 10 and r['n'] == 'alien,amb,boom,brute,chief,clown,cmdr,cop,crawl,croc,driver,eleph,elite,fly,greed,han,host,lump,monkey,para,parrot,prof,rsr,run,scream,shell,sky,spider,spit,splay,tiger,walk,wall,wing,zebra,zero' and r['end'] == ['over', '집으로 가는 첫차', 1, 6]
+          and r['waves'] == [c * 10 + i for c in range(1, 11) for i in range(3)] and r['alive'] <= 10 and r['n'] == 'alien,amb,boom,brute,chief,clown,cmdr,cop,crawl,croc,driver,eleph,elite,fly,greed,han,host,lump,monkey,para,parrot,prof,rsr,run,scream,shell,sky,spider,spit,splay,tiger,walk,wall,wing,zebra,zero' and r['end'] == ['over', '집으로 가는 첫차', 7, 6]
           and z == ['seoul', 'bridge', 'lab', 'seoul', 'ruin', 'park', 'tower', 'ruin', 'train', 'bus', 'train', 'train', 'hive', 'core', 'bus', 'plat', 0])
     return ok, [r, z]
 
@@ -650,7 +659,16 @@ async def t_cmdr(pg, reload):
       kill(e);run(3);o.push(G.phase,g.PR.locD.end,g.PR.locD.bio);return o""")
     pg2 = await reload()
     z = await ev(pg2, """const w=n=>new Promise(r=>setTimeout(r,n));G.pick='d';G.resume=1;g.newGame();G.resume=0;await w(200);const o=[G.bio,!!G.cs],Z=[];for(let i=0;i<60*120&&G.state==='play';i++){run(1);if(Z[Z.length-1]!==G.zone)Z.push(G.zone);if(G.trans)await w(30)}await w(40);o.push(Z.join(),G.state,document.getElementById('ovt').textContent,g.PR.locD.fin,g.PR.locD.bio,!!P.sit);return o""")
-    return r == ['core', 3, True, 2, 'deck', 'stun', True, 1, 5, True, 'stun', 'bioClear', 1, 10] and z == [10, True, 'core,hive,rail,train', 'over', '집으로 가는 첫차', 6, 1, False], [r, z]
+    return r == ['core', 3, True, 2, 'deck', 'stun', True, 1, 5, True, 'stun', 'bioClear', 1, 10] and z == [10, True, 'core,hive,rail,train', 'over', '집으로 가는 첫차', 6, 7, False], [r, z]
+
+@test('end_choice')
+async def t_end_choice(pg, reload):
+    # 4막 결말 뒤 고르기: 4막부터 다시 하거나 고수로 처음부터. 레벨과 장비는 그대로고, 초보 진행도 4막에 남는다
+    A = """const w=n=>new Promise(r=>setTimeout(r,n)),W=()=>{G.sv.bio=10;g.addXp(30000);P.eq.hat={id:77,s:'hat',b:5,g:5,lv:3};g.recalc();g.bioSet(10);G.cs=null;g.bioWin();G.t+=2};const H=document.getElementById('ovh'),B=document.getElementById('ovb'),tp=e=>e.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));window.confirm=()=>{window.cf=(window.cf||0)+1;return window.cy};"""
+    r = await ev(pg, BIO + A + """W();const lv=P.lv,o=[G.state,!H.hidden,H.textContent,B.textContent];tp(B);await w(120);o.push(G.state,G.bio,G.mode,H.hidden,P.lv===lv,P.eq.hat.g);
+      W();tp(H);await w(120);o.push(G.state,G.bio,G.mode,G.wave,G.zone,P.lv>=lv&&lv>5,P.eq.hat.g,P.eq.hat.lv,g.PR.locD.bio,window.cf||0);
+      G.mode='e';g.PR.locHD={w:3,bn:1,route:2,mx:3,t:1};G.sv=Object.assign({},g.PR.locD);G.state='play';W();window.cy=false;tp(H);await w(60);o.push(G.state,g.PR.locHD.w,window.cf,G.mode);window.cy=true;tp(H);await w(120);o.push(G.state,G.mode,G.wave);return o""")
+    return r == ['over', True, '고수 모드로 처음부터', '4막부터 다시 하기', 'play', 7, 'e', True, True, 5, 'play', 0, 'h', 1, 'train', True, 5, 3, 7, 0, 'over', 3, 1, 'e', 'play', 'h', 1], r
 
 @test('han_origin')
 async def t_han_origin(pg):
