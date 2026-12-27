@@ -3769,7 +3769,7 @@ MSIG={driver:[42,68],han:[48,70],zero:[48,64]},bigHit=k=>MSIG[k][G.mode==='h'?1:
 Object.assign(MTALK,{brute:['여기… 두 자리… 다 내 자리…','좁아… 다 비켜…'],scream:['여보세요!! 들려?! 여보세요오!!','어, 나 지금 버스야아아!!'],mspider:['가방은… 앞으로… 안 멘다…','등에… 뭐가… 있다…']});
 Object.assign(BTALK,{
   driver:{i:['이 버스는… 종점이… 없습니다…','그럼 여기서 내리겠소. 벨은 눌렀소.'],h:'손님… 자리에… 앉으세요오!!',o:'다음… 정류장은… 하차… 입니다…',b:['꽉 잡으세요…','뒤로… 들어가 주세요…','환승은… 안 됩니다…']},
-  han:{i:['그워어어어…','사람이 버린 게 사람을 잡으러 왔구먼.'],h:'그워어어어어!!',o:'꾸르르륵…',b:['그르르…','꾸룩…']},
+  han:{i:['그워어어어…','몰래 버린 폐수와 쓰레기가 뭉쳐 괴물이 됐구먼.','이제 버린 사람을 잡으러 왔소.'],h:'그워어어어어!!',o:'꾸르르륵…',b:['그르르…','꾸룩…']},
   zero:{i:['콜록… 어르신은 왜 안 변하지? 다들 이렇게 솔직해졌는데.','젊은이, 기침은 소매로 가리고 하는 거요.'],h:'마스크 따위… 이제 필요 없어!!',o:'마스크… 벗지… 말 걸…',b:['콜록… 콜록…','숨 쉬기 편하지 않아?','다 같이 옮으면 공평하잖아.'],u:'다 같이… 콜록!!'}});
 Object.assign(UBN,{zero:'집단 감염'});
 Object.assign(BINT,{
@@ -4555,7 +4555,7 @@ function giantTick(e,dt){const h=e.han,C=h.cf,ch=e.look.mon==='chief',H=G.mode==
   if(e.st==='dead'){h.sk=(h.sk||0)+dt;e.y=0;gPose(e,dt,'dead');g.position.y=-h.sk*h.sk*(ch?.35:1.1);g.rotation.z=sin(h.sk*9)*.05;if(!h.dn){h.dn=1;e.stT=ch?3.2:2.6;roar();G.shake=Math.max(G.shake,.45);for(let i=0;i<12;i++)smokeFx(e.x+rnd(-2,2),.6,e.z+rnd(-1.5,1.5),ch?0x8a1420:0x5a6a58,3)}if(Math.random()<dt*14)redSpray(e.x+rnd(-1,1),1.5,e.z,rnd(0,6),4,4);e.stT-=dt;return true}
   if(e.st==='stun'){e.stT-=dt;if(h.w){h.w.t=99;h.w=null}if(e.stT<=0){e.st='walk';h.cd=.5}}else if(e.st!=='wind'&&e.st!=='strike'){e.st='walk';if(e.bang)e.bang.visible=false}
   if(!e.rage&&e.hp<e.max*(ch?.5:.4)){e.rage=true;roar();G.shake=Math.max(G.shake,.4);ftext(e.x,3.8,e.z,'격분!','hurt');say([[e.look.name,BTALK[nm].h]]);for(let i=0;i<3;i++)ringFx(e.x,.4+i*.7,e.z,0xff2030,4+i);if(ch)chiefAid(e)}
-  if(!e.said&&!G.bint&&G.state==='play'){e.said=1;const d=BTALK[nm];if(d&&d.i)say([[e.look.name,d.i[0]],[HN,d.i[1]]])}
+  if(!e.said&&!G.bint&&G.state==='play'){e.said=1;const d=BTALK[nm];if(d&&d.i)say(d.i.map((t,i)=>[i?HN:e.look.name,t]))}
   if(P.dead||G.freeze||G.bint){gPose(e,dt,'idle');return true}
   h.mt+=dt;const px=e.x,pz=e.z,V=C.v*(e.rage?1.3:1)*(H?1.1:1),dx=P.x-e.x,dz=P.z-e.z,dist=Math.hypot(dx,dz)||.01,tf=(H?(ch?.93:.85):1)*(e.rage?.85:1);let an='';
   const go=(m)=>{h.m=m;h.mt=0;h.k=0},turn=(a,s)=>{e.ang=angTo(e.ang,a,1-Math.exp(-s*dt))};
