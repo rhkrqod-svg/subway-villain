@@ -1,4 +1,4 @@
-"""지하철 히어로 회귀 테스트 (station.html)
+"""단소히어로 회귀 테스트 (station.html)
 
 Three.js 대신 가짜 THREE(STUB)를 넣고 게임 로직만 돌립니다. 화면은 그리지 않아요.
 게임 내부는 window.__g 로 열려 있습니다 (G, P, enemies, newGame, tick, mkBoss ...).
@@ -194,6 +194,13 @@ async def t_speed(pg):
     # 싸울 때만 기본 0.88배, 단추로 0.78배와 1배. 대결은 늘 0.88배, 대사 장면은 1배. 고른 값은 저장된다
     r = await ev(pg, """start();G.cs=null;G.mu=null;G.duelMode=false;const o=[];for(const v of[0,1,2]){g.spdSet(v,1);o.push(g.playRate())}G.duelMode=true;o.push(g.playRate());G.duelMode=false;G.cs={};o.push(g.playRate());G.cs=null;o.push(localStorage.getItem('danso3d-spd'),g.drawCfgTab().includes('data-cf="spd:1"'));document.getElementById('spdb').click();o.push(g.playRate());return o""")
     return r == [.88, .78, 1, .88, 1, '2', True, .88], r
+
+@test('hero_speed_ki')
+async def t_hsk(pg):
+    # 단소 히어로는 자르반보다 빠르되 차이는 30% 안쪽, 기강 통은 10포인트 뒤로 천천히 커진다
+    r = await ev(pg, """const o={};for(const c of['d','j']){start();G.pick=c;g.newGame();G.state='play';o[c]=[];for(const [lv,ag,q] of[[1,0,0],[20,10,0],[30,20,1],[40,40,2]]){P.lv=lv;P.st.agi=ag;for(const k in P.eq)if(P.eq[k]&&q){P.eq[k].b=P.eq[k].g=q*2;P.eq[k].lv=q*4}g.recalc();o[c].push([1+P.S.spd,1+P.S.aspd])}}
+      const rt=o.d.map((v,i)=>v.map((x,k)=>+(x/o.j[i][k]).toFixed(3)));const T=n=>{P.st.ki=n;P.ki=0;g.addKi(1e6);return P.ki};return [rt,T(0),T(10),T(40)]""")
+    return all(1.05 < x < 1.3 for v in r[0] for x in v) and r[1:] == [100, 200, 290], r
 
 @test('hall_camera')
 async def t_hallcam(pg):

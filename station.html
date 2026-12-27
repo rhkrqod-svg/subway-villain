@@ -8,7 +8,7 @@
 <script>(function(){var cur="20261227i";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
 (function(){try{var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h)}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}}catch(e){}})()</script>
 <meta property="og:type" content="website">
-<meta property="og:title" content="지하철 히어로">
+<meta property="og:title" content="단소히어로">
 <meta property="og:description" content="지하철 빌런들을 단소 하나로 정리하라! 설치 없이 바로 하는 3D 액션 게임">
 <meta property="og:image" content="https://rhkrqod-svg.github.io/subway-villain/RCCRKS2.png?v=3">
 <meta property="og:image:width" content="1440">
@@ -25,10 +25,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="지하철 히어로">
+<meta name="apple-mobile-web-app-title" content="단소히어로">
 </head>
 <body>
-<title>지하철 히어로</title>
+<title>단소히어로</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gasoek+One&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Noto+Sans+KR:wght@500;700;900&display=swap">
@@ -265,7 +265,7 @@ kbd{background:var(--panel);border:1px solid #2c3833;border-radius:5px;padding:1
 /* 폰: 안내 글은 왼쪽 정보와 기술 단추 사이에, 콤보는 감염 수치 아래에 */@media (pointer:coarse){#banner{left:21.5%;transform:translateY(-50%);max-width:43%;box-sizing:border-box;white-space:normal;word-break:keep-all;padding-right:1.6em}#combo{top:52%}}/* 큰 모니터: 정보 표시와 대사를 화면에 비례해 키운다 */@media (min-width:1500px) and (min-height:780px) and (pointer:fine){#hudL,#hudR,#dlg,#hint,#boss,#banner{zoom:1.18}#stb,#eqb,#ivb,#dxb,#svb,#cfb,#fs2{--w:clamp(84px,6cqw,170px);height:39px;font-size:17px}#itm.vir{font-size:28px}#itm.vir small{font-size:15px}}@media (min-width:1800px) and (min-height:900px) and (pointer:fine){#hudL,#hudR,#dlg,#hint,#boss,#banner{zoom:1.36}#stb,#eqb,#ivb,#dxb,#svb,#cfb,#fs2{--w:clamp(84px,6cqw,170px);height:45px;font-size:19px}#itm.vir{font-size:33px}#itm.vir small{font-size:18px}}@media (min-width:2400px) and (min-height:1200px) and (pointer:fine){#hudL,#hudR,#dlg,#hint,#boss,#banner{zoom:1.8}#stb,#eqb,#ivb,#dxb,#svb,#cfb,#fs2{--w:clamp(84px,6cqw,170px);height:59px;font-size:25px}#itm.vir{font-size:43px}#itm.vir small{font-size:23px}}
 </style>
 <div class="wrap">
-  <div class="top"><span class="badge">7</span><h1 class="logo">지하철 히어로<small>오픈월드</small></h1><span class="sp"></span><button class="mini" id="galb" type="button" hidden>빌런 도감</button><button class="mini" id="itb" type="button">아이템</button><button class="mini" id="fs" type="button">전체화면</button><button class="mini" id="snd" type="button">소리 켬</button></div>
+  <div class="top"><span class="badge">7</span><h1 class="logo">단소히어로<small>오픈월드</small></h1><span class="sp"></span><button class="mini" id="galb" type="button" hidden>빌런 도감</button><button class="mini" id="itb" type="button">아이템</button><button class="mini" id="fs" type="button">전체화면</button><button class="mini" id="snd" type="button">소리 켬</button></div>
   <div id="stage" class="ld">
     <canvas id="c"></canvas><div id="vig"></div><div id="hurt"></div><div id="rkm" hidden><div><h3>TOP 10 랭킹</h3><ol id="rkl"></ol><button type="button" id="rkx">닫기</button></div></div><div id="lb"><i></i><i></i></div><div id="spf"><b>단소 불기</b></div>
     <div id="fl"></div>
@@ -278,7 +278,7 @@ kbd{background:var(--panel);border:1px solid #2c3833;border-radius:5px;padding:1
     <div id="itg" hidden><h3>아이템 도감</h3><div id="itl"></div><p>주운 아이템은 왼쪽 5칸에 보관되고, 칸을 누르거나 1~5 키로 사용해요.</p><button id="itx" type="button">닫기</button></div>
     <div id="fade"></div><div id="lowv" aria-hidden="true"></div><div id="thr" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="pkc" hidden><div class="nc"><div id="pkr"></div><b>강화 하나를 고르세요</b><div id="pkl"></div></div></div><div id="trc" hidden><div class="nc"><b>열차가 도착했습니다</b><span>다음 역으로 갈까요, 이전 역으로 돌아갈까요, 남아서 빌런을 더 처치할까요?</span><div class="trb"><button type="button" data-tr="go">다음 역으로</button><button type="button" data-tr="back">↩ 이전 역으로</button><button type="button" data-tr="stay">남아서 더 싸우기</button></div><i>남으면 열차에서 빌런과 중간 보스가 내려요 (두 번째마다 보스) · 경험치와 장비를 더 모을 수 있어요</i></div></div><div id="note" hidden><div class="nc"><b></b><span></span><button type="button" id="nbtn" hidden>능력치·스킬 올리러 가기</button><i>화면을 누르면 닫혀요</i></div></div><div id="bint" hidden><div class="bic"><img id="bimg" alt=""><div class="bix"><small id="brk"></small><h2 id="bnm"></h2><p id="bst"></p><p id="btp"></p><span id="bhint">화면을 누르면 닫혀요</span><button type="button" id="bskip" hidden>건너뛰기 ▶</button></div></div></div>
     <div id="ov" class="ttl"><div class="tt"><svg class="rb" viewBox="0 0 13 13" preserveAspectRatio="xMinYMin" aria-hidden="true"><path id="rbp" d=""/></svg><i class="rl"></i>
-      <h2 id="ovt">지하철 히어로</h2><p id="ovs">건대입구역 승강장을 자유롭게 돌아다니며 빌런을 정리하세요</p><p id="ovk" hidden></p>
+      <h2 id="ovt">단소히어로</h2><p id="ovs">건대입구역 승강장을 자유롭게 돌아다니며 빌런을 정리하세요</p><p id="ovk" hidden></p>
       <div class="st" id="ldb" role="status">불러오는 중</div><div class="st" id="ovb" role="button" tabindex="0">눌러서 시작</div>
       <button id="ovh" type="button" hidden></button>
       <div class="st" id="mds"><span>난이도</span><button type="button" data-md="e">초보자</button><button type="button" data-md="h">고수</button></div>
@@ -1202,7 +1202,7 @@ function rivalLook(){
 }
 function storyLook(key){return key==='rival'?rivalLook():LOOKS.find(l=>l.bk===key)}
 /* 체력 배율: 빌런·보스, 경찰 */
-const EHP=1.344,EHPC=1.2;
+/* 적 체력을 한꺼번에 조절한다(2026-12-27 요청으로 15% 낮춤) */const EHK=.85,EHP=1.344*EHK,EHPC=1.2*EHK;
 /* 일반 몹과 중간 보스는 주인공이 자란 만큼 함께 강해진다 (보스·경찰·대결·무한 모드는 그대로).
    hr, pr: 이 구간에서 기대하는 주인공의 한 대 피해와 최대 체력. 그보다 강하면 몹도 강해지고, 약하면 표의 수치 그대로다 */
 function heroHit(){return strikeBase(16)*Math.min(1,.7+.03*((P.lv||1)-1))*(1+.07*SKL('a1'))*(1+(P.S&&P.S.atk||0))}
@@ -1396,7 +1396,7 @@ function xpNeed(level){
 const KI_MAX=100,KI_CAP_PER_POINT=10,KI_GAIN_PER_POINT=.03,KI_SKILLS=[["tGB","guardBreak",30],["tES","escape",50],["tS","sp",120],["tMU","mu",200],["tWV","wave",40],["tRG","rage",90]];
 function kiSkillName(key){return ({guardBreak:PCH==="j"?"발도술":"헛점찌르기",escape:PCH==="j"?"대지강타":"음파밀치기",sp:PCH==="j"?"휠윈드":"단소 불기",mu:PCH==="j"?"일섬천검":"무음난무",wave:PCH==="j"?"검기":"소리 화살",rage:PCH==="j"?"기사의 맹세":"신명"})[key]}
 function areaBase(fin){return PCH==="j"?(fin?26:9):(fin?54:22)}
-function kiMax(){return KI_MAX+KI_CAP_PER_POINT*(P.st?.ki|0)}
+/* 10포인트(200, 필살기 값)까지는 +10, 그 뒤로는 +3 */function kiMax(){const n=P.st?.ki|0;return KI_MAX+KI_CAP_PER_POINT*Math.min(n,10)+3*Math.max(0,n-10)}
 /* 기강 얻는 양 배율 (1:1 대결은 따로) */
 const KIG=.3;
 function addKi(n){P.ki=Math.min(kiMax(),(P.ki||0)+n*(G.duelMode?.14:KIG)*(1+KI_GAIN_PER_POINT*P.st.ki)*(1+.15*PK('ki'))*(1+(P.S.ki||0))*(1+.15*SKL('s2')))}
@@ -1516,8 +1516,8 @@ function enemyXp(e){
 }
 function addXp(n,allowDead=false){if(P.dead&&!allowDead)return;P.xp+=n;let up=0;while(P.lv<50&&P.xp>=xpNeed(P.lv)){P.xp-=xpNeed(P.lv);P.lv++;P.pts+=5;P.spt=(P.spt|0)+1;up=P.lv;recalc();if(P.dead)P.hp=0;else P.hp=Math.min(P.max,P.hp+Math.round(P.max*.3));ftext(P.x,2.6,P.z,'레벨업! Lv.'+P.lv+' · 포인트 +5','crit');ringFx(P.x,1.1,P.z,0xffd166,2.4);sfx.chime()}if(P.lv>=50)P.xp=Math.min(P.xp,xpNeed(50));if(up)lvUnlock(up);drawLv();progSave()}
 function drawLv(){$('lvt').textContent=(DU.on?'':G.mode==='h'?'고수 · ':'초보 · ')+'Lv.'+P.lv+' ('+Math.floor(P.xp)+'/'+xpNeed(P.lv)+')'+bfStr();const b=$('stb');const pn=(P.pts|0)+(P.spt|0);b.textContent=pn>0?'능력치 +'+pn:'능력치';b.classList.toggle('on',pn>0)}
-const CHB={d:{atk:1.05,def:100,agi:100,hp:126},j:{atk:1.20,def:95,agi:75,hp:132}};let HB=CHB.d;
-const CHL={d:{str:1,hp:12,def:1.5,agi:.75,sp:.04},j:{str:1.25,hp:12,def:1.5,agi:.75,sp:.04}};let LVG=CHL.d,PCH='d';const CT=()=>PCH==='j'?GBJ:GB;
+/* 단소는 속도를 줄인 만큼 한 방과 근력 효과를 올려 초당 피해를 자르반과 맞춘다 */const CHB={d:{atk:1.08,def:100,agi:100,hp:126},j:{atk:1.20,def:95,agi:75,hp:132}};let HB=CHB.d;
+const CHL={d:{str:1.18,hp:12,def:1.5,agi:.75,sp:.04},j:{str:1.25,hp:12,def:1.5,agi:.75,sp:.04}};let LVG=CHL.d,PCH='d';const CT=()=>PCH==='j'?GBJ:GB;
 function strengthBonus(){return LVG.str*P.st.str}
 function strikeBase(base,bonus=strengthBonus()){return base*HB.atk+bonus}
 function areaPulseCount(){return PCH==='j'?8:3}
@@ -1529,7 +1529,7 @@ function drawStatTab(){const S=P.S||{},st=P.st;let h='<h3>능력치 <small>Lv.'+
     ['방어력',R(HB.def+(S.lvDef||0)+3*st.def),R(100+(S.def||0)),'맷집 1포인트마다 방어력 +3'],
     ['민첩',R(HB.agi+(S.lvAgi||0)+2*st.agi),R(HB.agi+(S.agi||0)),'이동 속도와 공격 속도에 영향을 줍니다.'],
     ['체력',HB.hp+LVG.hp*st.vit,P.max,'체력 1포인트마다 최대 체력 +'+LVG.hp+''],
-    ['기강',st.ki,kiMax(),'기강 1포인트마다 기본 최대 기강의 '+(100*KI_CAP_PER_POINT/KI_MAX)+'% 증가 · 충전 +3% · 광역 기술 피해 +4%']
+    ['기강',st.ki,kiMax(),'기강 1포인트마다 최대 기강 +'+(st.ki<10?KI_CAP_PER_POINT:3)+' · 충전 +3% · 광역 기술 피해 +4%']
   ];
   for(const [n,v,f,d] of rows){const g=f-v;h+='<div class="sr"><div><b>'+n+' <em>'+v+'</em>'+(g>0?' <i class="gp">+'+g+'</i> <i class="fv">= '+f+'</i>':'')+'</b><span>'+d+(g>0?' · <i class="gp">초록 숫자</i>는 장비로 오른 몫':'')+'</span></div></div>'}
   {const b=P.bf||{},bl=Object.keys(b).filter(k=>b[k]);if(bl.length)h+='<div class="sr"><div><b>능력치 아이템 <em>영구 적용</em></b><span>'+bl.map(k=>BUFF[k].e+' '+BUFF[k].n+' ×'+b[k]+' · '+bfDesc(BUFF[k].f,b[k])).join('<br>')+'</span></div></div>'}const ex=[];if(S.parry)ex.push('패링 판정 +'+S.parry.toFixed(2)+'초');if(S.pstun)ex.push('패링 기절 +'+S.pstun.toFixed(1)+'초');if(S.crit)ex.push('치명타 확률 '+pct(S.crit));if(S.critM)ex.push('치명타 피해 x'+S.critM.toFixed(2));if(S.bullet)ex.push('총알·폭발 피해 -'+pct(S.bullet));if(S.score)ex.push('점수 +'+pct(S.score));if(S.firm)ex.push('밀려나는 거리 -'+pct(1-S.firm));
@@ -2103,7 +2103,7 @@ function galOpen(){dropCarry();setZone('plat');G.ms=[];drawMis();G.state='galler
 function cineDemo(k){ac();$('gal').hidden=true;clearEnemies();newGame();$('ov').hidden=true;$('stw').hidden=true;G.pause=false;clearEnemies();startMis([]);sayClear();G.bn=8;G.rallyDone=true;G.finalOn=true;G.wave=Math.max(G.wave,9);P.x=ZX/2;P.z=2;P.ang=PI;P.inv=3;
   if(k===1){const a=allyGet(0);a.x=ZX/2;a.z=-1;a.ang=0;a.st='actor';a.as='';a.rig.root.visible=true;say([['공익근무요원 1호','이 뱃살도, 이 얼굴도… 전부 분장이었습니다.']]);G.finalWait=true}
   else{say([['안내방송 AI','이 역 전체가 이제 저의 몸입니다.']]);G.aiWait=true}hud()}
-function galClose(){$('gal').hidden=true;clearEnemies();G.state='title';P.x=4;P.z=0;$('ovt').textContent='지하철 히어로';$('ovs').textContent='건대입구역 승강장을 자유롭게 돌아다니며 빌런을 정리하세요';$('ov').classList.add('ttl');$('ovb').textContent='눌러서 시작';$('ov').hidden=false}
+function galClose(){$('gal').hidden=true;clearEnemies();G.state='title';P.x=4;P.z=0;$('ovt').textContent='단소히어로';$('ovs').textContent='건대입구역 승강장을 자유롭게 돌아다니며 빌런을 정리하세요';$('ov').classList.add('ttl');$('ovb').textContent='눌러서 시작';$('ov').hidden=false}
 /* ---------- breakable / throwable props and items ---------- */
 const items=[],projs=[];
 function setProp(p,on){const CL=BZ[p.zone]?bioG[p.zone]?bioG[p.zone].userData.cols:[]:p.zone==='seoul'?seoul.userData.cols:p.hall?(concourse?concourse.userData.cols:cols):PCOLS;for(const m of p.ms)m.visible=on;for(const c of p.cs){const i=CL.indexOf(c);if(on&&i<0)CL.push(c);if(!on&&i>=0)CL.splice(i,1)}}
@@ -2378,7 +2378,7 @@ function mkCore(x,z){const e=mkEnemy('brawler',x,z,LOOKS[0]);e.core=true;e.awake
   const cab=GC._mcab||(GC._mcab=toon(0x23262b)),scr=GC._mscr||(GC._mscr=new T.MeshBasicMaterial({color:0xff2a2a}));
   const add=(g,m,x0,y0,z0,ol=true)=>{const o=new T.Mesh(g,m);o.position.set(x0,y0,z0);if(ol)o.add(new T.Mesh(g,OUT));r.add(o);return o};
   add(gBox(.8,1.7,.55),cab,0,.85,0);for(const sd of[1,-1]){add(gBox(.6,.38,.02),scr,0,1.3,sd*.285,false);add(gBox(.5,.05,.02),scr,0,.75,sd*.285,false)}add(gBox(.05,.5,.05),cab,.25,1.95,0);add(gSph(.06),scr,.25,2.22,0,false);
-  e.hp=e.max=Math.round(1200*(1+.05*((G.wave||1)-1)));e.bar.visible=true;return e}
+  e.hp=e.max=Math.round(1200*EHK*(1+.05*((G.wave||1)-1)));e.bar.visible=true;return e}
 function hazMesh(g,col,op){const m=new T.Mesh(g,new T.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));scene.add(m);return m}
 function updHaz(dt){for(let i=hazs.length-1;i>=0;i--){const h=hazs[i];h.t-=dt;
   if(!h.fired){h.m.material.opacity=.45+.3*Math.abs(sin(h.t*18));if(h.t<=0){h.fired=true;h.t=.22;
@@ -2688,7 +2688,7 @@ const ITEMS={
 const GR=[{n:'일반',c:0xe8ece9,m:1},{n:'고급',c:0x5fe08a,m:1.35},{n:'희귀',c:0x4aa8ff,m:1.75},{n:'영웅',c:0xb07cff,m:2.2},{n:'전설',c:0xffd23a,m:2.8},{n:'신화',c:0x4dfff0,m:3.5}];
 let SLOTS=[['danso','단소'],['glove','장갑'],['hat','모자'],['vest','조끼'],['shoe','신발'],['acc','장신구']];const SLOTS_D=SLOTS,SLOTS_J=[['danso','검'],['glove','장갑'],['hat','투구'],['vest','갑옷'],['shoe','신발'],['acc','장신구']];
 const GB={danso:[{n:'대나무 단소',atk:.06},{n:'흑단 단소',atk:.07,agi:2},{n:'강철 단소',atk:.07,agi:2},{n:'청옥 단소',atk:.07,ki:.1,agi:2},{n:'국악원 명품 단소',atk:.08,sp:1,agi:2,t:'광역 공격 피해 증가'},{n:'명인의 단소',atk:.09,sp:1,note:1,agi:2,t:'기본 공격 때 확률로 음파(♪) 발사 · +0에서 5%, 강화마다 +1%p (+10에서 15%) · 단소 피해의 35% · 관통'},{n:'만파식적',atk:.09,sp:1,note:1,agi:2,t:'기본 공격 때 확률로 음파(♪) 발사 · +0에서 5%, 강화마다 +1%p (+10에서 15%) · 단소 피해의 35% · 관통'}],
-  hat:[{n:'하늘색 캡',hp:10},{n:'공사장 안전모',hp:8,def:4},{n:'등산모',hp:10,def:6},{n:'기관사 모자',hp:12,agi:3},{n:'명인의 백학 모자',hp:16,def:7,agi:2},{n:'해태의 모자',hp:16,def:7,agi:2}],
+  hat:[{n:'하늘색 캡',hp:10},{n:'공사장 안전모',hp:8,def:4},{n:'등산모',hp:10,def:6},{n:'기관사 모자',hp:12,def:6,agi:3},{n:'명인의 백학 모자',hp:16,def:7,agi:2},{n:'해태의 모자',hp:16,def:7,agi:2}],
   vest:[{n:'남색 조끼',def:8},{n:'공사장 형광 조끼',def:7,hp:5},{n:'등산 조끼',def:7,bullet:.1},{n:'기관사 제복 조끼',def:8,bullet:.08,hp:8},{n:'명인의 도포',def:10,ki:.09,hp:10},{n:'용왕의 도포',def:10,ki:.09,hp:10}],
   shoe:[{n:'구두',hp:5,def:2,agi:3},{n:'공사장 안전화',hp:6,def:2,agi:5},{n:'등산화',hp:7,def:3,firm:1,agi:4,t:'맞아도 덜 밀려남'},{n:'기관사 구두',hp:8,def:3,agi:8},{n:'명인의 축지 고무신',hp:11,def:4,firm:1,agi:9,t:'맞아도 덜 밀려남'},{n:'축지의 고무신',hp:11,def:4,firm:1,agi:9,t:'맞아도 덜 밀려남'}],
   glove:[{n:'면장갑',hp:5,agi:4},{n:'공사장 목장갑',hp:6,agi:4},{n:'등산 장갑',hp:7,parry:1,agi:4,t:'패링 판정 시간 증가'},{n:'기관사 흰 장갑',hp:8,parry:1,agi:4,t:'패링 판정 시간 증가'},{n:'명인의 비단 장갑',hp:12,parry:1,agi:4,t:'패링 판정 시간 증가'},{n:'치우의 장갑',hp:12,parry:1,agi:4,t:'패링 판정 시간 증가'}],
@@ -2916,7 +2916,7 @@ function duelGuest(c){if(!sbc)return;duelJoin(c,'guest');duelUI('<h3>⚔ 대결 
     duelSend({t:'hi',n:duelName()});if(el>8000&&!DU.wmsg){DU.wmsg=1;duelUI('<h3>⚔ 친구를 기다리는 중…</h3><p>신청한 친구가 아직 게임 화면으로 돌아오지 않았어요.<br>친구가 카카오톡에서 게임으로 돌아오면 <b>바로 신청서가 떠요.</b><br><span class="small">최대 3분까지 기다려요</span></p><button data-du="x">닫기</button>')}},2000)}
 function duelClick(e){const b=e.target.closest('[data-du]');if(!b)return;const k=b.dataset.du;
   if(k==='x'){clearInterval(DU.hiT);try{localStorage.removeItem('duelHostC')}catch(e){}duelLeave();duelUI('');try{history.replaceState(null,'',location.pathname)}catch(e){}}
-  else if(k==='share'){const L=duelLink(DU.code),t=duelName()+'님이 지하철 히어로 1:1 대결을 신청했어요! (5판 3선승) 링크를 눌러 수락하세요 ⚔';if(navigator.share)navigator.share({title:'지하철 히어로 대결 신청',text:t,url:L}).catch(()=>{});else duelCopy(L)}
+  else if(k==='share'){const L=duelLink(DU.code),t=duelName()+'님이 단소히어로 1:1 대결을 신청했어요! (5판 3선승) 링크를 눌러 수락하세요 ⚔';if(navigator.share)navigator.share({title:'단소히어로 대결 신청',text:t,url:L}).catch(()=>{});else duelCopy(L)}
   else if(k==='copy')duelCopy(duelLink(DU.code));
   else if(k==='acc'){duelSend({t:'acc',n:duelName(),spec:heroSpec(),r:DU.myR});duelUI('<h3>⚔ 대결 수락!</h3><p>곧 시작합니다…</p>')}
   else if(k==='no'){duelSend({t:'no'});duelLeave();duelUI('');try{history.replaceState(null,'',location.pathname)}catch(e){}}
@@ -2965,7 +2965,7 @@ function duelRound(meLost){if(DU.rp||!DU.on)return;DU.rp=true;DU.sc[meLost?1:0]+
 function duelEnd(win,why){if(!DU.on&&!why)return;clearTimeout(DU.dcT);if(DU.on&&!DU.recd){DU.recd=1;duelRec(win)}DU.on=false;const [a,b]=DU.sc;duelLeave();
   duelUI('<h3>'+(win?'🏆 대결 승리!':'대결 패배')+'</h3><p>'+(why?why+'<br>':'')+'최종 스코어 <b>나 '+a+' : '+b+' '+duEsc(DU.opp)+'</b></p><p id="durt">'+(sbUser?'대결 점수 계산 중…':'카카오 로그인하면 대결 점수가 랭킹에 올라가요')+'</p><button class="pri" data-du="end">나가기</button>');G.duelPause=true}
 function duelExit(){duelLeave();DU.on=false;duelUI('');if(O){scene.remove(O.rig.root);O=null}G.duelMode=false;G.duelPause=false;if(DU.npcs){for(const q of DU.npcs){scene.add(q.rig.root);npcs.push(q)}DU.npcs=null}
-  G.state='title';$('ovt').textContent='지하철 히어로';$('ovs').textContent='건대입구역 승강장을 자유롭게 돌아다니며 빌런을 정리하세요';$('ov').classList.add('ttl');$('ovb').textContent='눌러서 시작';$('ovb').hidden=false;$('ov').hidden=false}
+  G.state='title';$('ovt').textContent='단소히어로';$('ovs').textContent='건대입구역 승강장을 자유롭게 돌아다니며 빌런을 정리하세요';$('ov').classList.add('ttl');$('ovb').textContent='눌러서 시작';$('ovb').hidden=false;$('ov').hidden=false}
 function duelTick(dt){if(!O)return;if(DU.pause>0){DU.pause-=dt;P.inv=Math.max(P.inv,.2)}
   const k=Math.min(1,dt*12);O.x+=(O.tx-O.x)*k;O.z+=(O.tz-O.z)*k;O.y+=(O.ty-O.y)*k;let da=O.ta-O.ang;while(da>PI)da-=2*PI;while(da<-PI)da+=2*PI;O.ang+=da*k;O.animT+=dt;if(O.anim==='run')O.phase+=dt*9;
   O.rig.root.position.set(O.x,O.y,O.z);O.rig.root.rotation.y=O.ang;try{applyPose(O.rig,poseOf(O,G),dt)}catch(e){}
@@ -2993,7 +2993,7 @@ function loginUI(){const k=$('klog');if(!k)return;if(!PUB){k.hidden=true;return}
   if(sbUser){$('klt').innerHTML='카카오 로그인: <b></b> · 장비와 강화가 계정에 저장돼요';$('klt').querySelector('b').textContent=kName();$('klb').textContent='로그아웃';$('klb').className='out'}
   else{$('klt').innerHTML=over&&n>0?'모은 장비 <b>'+n+'개</b>와 강화, 이대로 사라지게 둘 건가요?<br>카카오 로그인하면 <b>랭킹 등록</b>과 <b>장비 유지</b>가 돼요.':'카카오 로그인하면 <b>랭킹 등록</b>과 <b>장비 유지</b>가 돼요';$('klb').textContent='카카오로 로그인';$('klb').className=''}}
 function recalc(){rebuildHero();gearSave();const S={sp:0,firm:0,sonic:0};for(const k in SN)S[k]=0;for(const k in P.eq){const g=P.eq[k];if(!g)continue;const b=gB(g);for(const q in SN)S[q]+=gVal(g,q);if(b.sp)S.sp=Math.max(S.sp,spM(g));if(b.firm)S.firm=firmK(g);if(b.crit)S.critM=critM(g);if(b.parry){S.parry=Math.max(S.parry||0,parryW(g));S.pstun=Math.max(S.pstun||0,pstunB(g))}if(g.s==='danso'&&g.lv>=10)S.sonic=1}{let n=0;for(const k in P.eq)if(P.eq[k]&&P.eq[k].g>4)n++;S.my=n}
-  S.gp={def:S.def*.007,agi:S.agi*.0065,hp:S.hp*.003};S.def=S.agi=S.hp=0;S.bullet=Math.min(.7,S.bullet);S.crit=Math.min(.4,S.crit);{const ln=Math.max(0,(P.lv||1)-1);S.lvDef=LVG.def*ln;S.def+=S.lvDef+HB.def-100+3*(P.st.def|0);S.lvAgi=LVG.agi*ln;S.agi+=S.lvAgi+2*(P.st.agi|0);S.def+=(100+S.def)*S.gp.def;S.agi+=(HB.agi+S.agi)*S.gp.agi;S.bf={atk:0,def:0,agi:0,hp:0};for(const k in (P.bf||{})){const f=BUFF[k].f,n=P.bf[k];for(const q in S.bf)S.bf[q]+=(f[q]||0)*n}S.agi+=(HB.agi+S.agi)*S.bf.agi;S.def+=(100+S.def)*S.bf.def;S.atk+=S.bf.atk;const ag=HB.agi-100+S.agi;const moveAgi=S.agi-15.5;S.spd=(1+moveAgi*.0042)*(PCH==='d'?1.1:1)-1;S.aspd=Math.min(2,ag*.0028)}S.spd+=.03*SKL('s4');if(SKL('p1'))S.parry=(S.parry||0)+.01*SKL('p1');P.S=S;
+  S.gp={def:S.def*.007,agi:S.agi*.0065,hp:S.hp*.003};S.def=S.agi=S.hp=0;S.bullet=Math.min(.7,S.bullet);S.crit=Math.min(.4,S.crit);{const ln=Math.max(0,(P.lv||1)-1);S.lvDef=LVG.def*ln;S.def+=S.lvDef+HB.def-100+3*(P.st.def|0);S.lvAgi=LVG.agi*ln;S.agi+=S.lvAgi+2*(P.st.agi|0);S.def+=(100+S.def)*S.gp.def;S.agi+=(HB.agi+S.agi)*S.gp.agi;S.bf={atk:0,def:0,agi:0,hp:0};for(const k in (P.bf||{})){const f=BUFF[k].f,n=P.bf[k];for(const q in S.bf)S.bf[q]+=(f[q]||0)*n}S.agi+=(HB.agi+S.agi)*S.bf.agi;S.def+=(100+S.def)*S.bf.def;S.atk+=S.bf.atk;const ag=HB.agi-100+S.agi;const moveAgi=S.agi-15.5;/* 단소 장비는 민첩이 많이 붙어 자르반과 차이가 벌어지므로 효과를 줄인다. 이동 13~30%, 공격 8~20%쯤 빠르다 */const ak=PCH==='d'?.7:1;S.spd=(1+moveAgi*.0042*ak)*(PCH==='d'?1.1:1)-1;S.aspd=Math.min(2,ag*.0028*ak)}S.spd+=.03*SKL('s4');if(SKL('p1'))S.parry=(S.parry||0)+.01*SKL('p1');P.S=S;
   const mx=Math.max(20,Math.round((HB.hp+LVG.hp*P.st.vit)*(1+S.gp.hp)*(1+(S.bf?S.bf.hp:0))*(1+.05*SKL('s1'))));if(mx!==P.max){P.hp=Math.max(1,Math.min(mx,P.hp+(mx-P.max)));P.max=mx}
   const d=P.eq.danso,wm=P.rig.M&&P.rig.M.wood;if(wm&&wm.emissive){const on=d&&(d.lv>=7||d.g>4);wm.emissive.setHex(on?GR[d.g].c:0);wm.emissiveIntensity=on?.3+.07*Math.max(0,d.lv-7):1}hud()}
 function gainGear(g){
@@ -3386,16 +3386,16 @@ function rgTick(dt){if(!(G.t<(P.rgT||0))||P.dead)return;const c=RGC(),v=Math.hyp
 /* 휠윈드: 도는 동안 몸을 감싸는 불바람 기둥, 세 겹 칼날, 말려 오르는 불티. 끝나면 밖으로 터진다 */
 function tornFx(){if(kitOff())return;const g=new T.Group(),mat=(c,o,m)=>new T.MeshBasicMaterial({color:c,map:m,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
   const tx=FXT.torn||(FXT.torn=(()=>{const t=ctex(512,256,(c,w,h)=>{c.clearRect(0,0,w,h);c.lineCap='round';for(let i=0;i<70;i++){const x=(i*97)%w,y=h*(.06+.88*((i*61)%100)/100),l=90+(i*37)%190,o=.35+((i*29)%60)/100;for(const k of[-w,0,w]){const q=c.createLinearGradient(x+k,0,x+k+l,0);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.8,'rgba(255,255,255,'+o+')');q.addColorStop(1,'rgba(255,255,255,0)');c.strokeStyle=q;c.lineWidth=2+(i%5)*3;c.beginPath();c.moveTo(x+k,y);c.lineTo(x+k+l,y-34);c.stroke()}}const v=c.createLinearGradient(0,0,0,h);v.addColorStop(0,'rgba(0,0,0,1)');v.addColorStop(.25,'rgba(0,0,0,0)');v.addColorStop(.85,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.8)');c.globalCompositeOperation='destination-out';c.fillStyle=v;c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over'});t.wrapS=T.RepeatWrapping;return t})());
-  const cone=(a,b,h)=>{const q=new T.CylinderGeometry(a,b,h,36,1,true);q.translate(0,h/2,0);return q},c1=new T.Mesh(geo('tor1',()=>cone(1.75,.75,2.7)),mat(0xff6a10,1,tx)),c2=new T.Mesh(geo('tor2',()=>cone(1.35,.6,2.3)),mat(0xffa53a,.8,tx));c1.material.blending=T.NormalBlending;g.add(c1,c2);
-  const bl=[[.5,1.35,0xff5a10,.06],[1.05,1.75,0xff8a1e,-.1],[1.1,1.3,0xffc060,-.16],[1.65,1.45,0xff6a10,.14]].map(([y,r,c,t],i)=>{const h=new T.Group(),m=new T.Mesh(arcGeo(),mat(c,.62,slTex()));m.material.vertexColors=true;m.rotation.set(-PI/2+t,0,0);m.scale.setScalar(r);h.position.y=y;h.add(m);h.rotation.y=i*2.1;g.add(h);return h});
-  const st=new T.Points(geo('torP',()=>{const p=[];for(let i=0;i<150;i++){const k=Math.random(),a=k*9+(i%3)*2.1,r=.8+k*1.1+rnd(-.2,.2);p.push(sin(a)*r,.1+k*3.1,cos(a)*r)}const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));return q}),new T.PointsMaterial({size:.11,map:glowTex,color:0xff8a2a,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));g.add(st);
+  const cone=(a,b,h)=>{const q=new T.CylinderGeometry(a,b,h,36,1,true);q.translate(0,h/2,0);return q},c1=new T.Mesh(geo('tor1',()=>cone(1.75,.75,2.7)),mat(0xff6a10,.62,tx)),c2=new T.Mesh(geo('tor2',()=>cone(1.35,.6,2.3)),mat(0xffa53a,.42,tx));c1.material.blending=T.NormalBlending;g.add(c1,c2);
+  const bl=[[.5,1.35,0xff5a10,.06],[1.05,1.75,0xff8a1e,-.1],[1.1,1.3,0xffc060,-.16],[1.65,1.45,0xff6a10,.14]].map(([y,r,c,t],i)=>{const h=new T.Group(),m=new T.Mesh(arcGeo(),mat(c,.42,slTex()));m.material.vertexColors=true;m.rotation.set(-PI/2+t,0,0);m.scale.setScalar(r);h.position.y=y;h.add(m);h.rotation.y=i*2.1;g.add(h);return h});
+  const st=new T.Points(geo('torP',()=>{const p=[];for(let i=0;i<100;i++){const k=Math.random(),a=k*9+(i%3)*2.1,r=.8+k*1.1+rnd(-.2,.2);p.push(sin(a)*r,.1+k*3.1,cos(a)*r)}const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));return q}),new T.PointsMaterial({size:.11,map:glowTex,color:0xff8a2a,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));g.add(st);
   scene.add(g);let o=0,l=performance.now(),r=0;const M=[c1,c2,st,...bl.map(h=>h.children[0])],O=M.map(m=>m.material.opacity);
   fxs.push({m:g,life:.35,max:.35,up:f=>{const n=performance.now(),dt=Math.min(.05,(n-l)/1000);l=n;r+=dt;if(P.cast>0&&PCH==='j'&&!P.dead){f.life=f.max;o=Math.min(1,o+dt*5);g.position.set(P.x,P.y+gy(P.x),P.z)}else{o=Math.min(o,f.life/f.max);g.scale.set(1+(1-o)*.9,1-(1-o)*.3,1+(1-o)*.9)}
     c1.rotation.y=r*9;c2.rotation.y=r*14;st.rotation.y=r*8;const w=1+.05*sin(r*17);c1.scale.set(w,1,w);bl.forEach((h,i)=>{h.rotation.y=r*(17+i*2.5)+i*2.1});M.forEach((m,i)=>{m.material.opacity=O[i]*o})}})}
 /* 휠윈드의 한 박자. 번갈아 기운 칼바람이 퍼지고, 마지막에는 사방으로 터진다 */
 function tornBeat(fin){const n=P.castN,c=n%2?0xffb03a:0xff7a18;shockFx(P.x,P.z,c,fin?4.2:2.6,fin?.5:.3);
-  if(fin)for(let i=0;i<3;i++)crescentFx(P.x,.8+i*.3,P.z,n+i*PI*2/3,(i-1)*.2,0xff6a10,1.5,.36,2.5);
-  if(!fin)return;for(let i=0;i<6;i++)crackFx(P.x,P.z,i*PI/3+.3,i%2?2:3,i%2?0xff5a10:0xffa53a);debris(P.x,.2,P.z,12,0x8d938f);spark(P.x,1.1,P.z,40,0xff8a2a,10);for(let i=0;i<4;i++)dust(P.x+rnd(-2,2),P.z+rnd(-2,2),5);ringFx(P.x,.5,P.z,0xffc070,3.6);G.shake=Math.max(G.shake,.3);G.hitstop=Math.max(G.hitstop,.1);noise(.5,.4,380);tone(120,.6,'sawtooth',.18,40)}
+  if(fin)for(let i=0;i<3;i++)crescentFx(P.x,.8+i*.3,P.z,n+i*PI*2/3,(i-1)*.2,0xff6a10,1.3,.3,2.2);
+  if(!fin)return;for(let i=0;i<6;i++)crackFx(P.x,P.z,i*PI/3+.3,i%2?2:3,i%2?0xff5a10:0xffa53a);debris(P.x,.2,P.z,12,0x8d938f);spark(P.x,1.1,P.z,26,0xff8a2a,9);for(let i=0;i<4;i++)dust(P.x+rnd(-2,2),P.z+rnd(-2,2),5);ringFx(P.x,.5,P.z,0xffc070,3.6);G.shake=Math.max(G.shake,.3);G.hitstop=Math.max(G.hitstop,.1);noise(.5,.4,380);tone(120,.6,'sawtooth',.18,40)}
 function useKiSkill(){
   const skill=KI_SKILLS.find(([,key])=>pressed[key]);
   if(!skill||P.kiCd>0||P.lg||P.cast>0||!P.onG||P.dead||P.hurtT>0||P.carry)return;
@@ -4327,7 +4327,7 @@ function virTick(dt){if(P.dead)return;if(G.bio===7||G.bio===8){/* 외계인은 �
 /* ---------- 괴물 만들기 ---------- */
 const MLK=k=>LOOKS.find(l=>l.mon===k),MBW={driver:.3,zero:.28,brute:.32,scream:.18,spider:.3};
 function monSpawn(k,x,z,o={}){const L=o.look||MLK(k),D=MST[k],H=G.mode==='h',ch=Math.max(1,G.bio|0),e=mkEnemy(L.kind,x,z,L),boss=!!L.boss;
-  e.hp=e.max=MBH[k]?MBH[k][H?1:0]:Math.round(D[0]*(H?MHD[0]:1)*(1+.25*(ch-1)));e.dm=D[1]*(H?MHD[boss?2:1]*(k==='han'?.88:1):boss?EBD[ch-1]||1.45:1.15)*(1+.12*(ch-1));e.spd=D[2]*rnd(.93,1.07);{/* 초보: 같은 장의 무리에게 진 만큼 약해진다 */const n=H||boss?0:Math.min(4,BAID[LK(PCH)+'w'+ch]||0);if(n){e.hp=e.max=Math.round(e.max*(1-.1*n));e.dm*=1-.06*n;if(!o.still&&G.wAid!==ch*9+n){G.wAid=ch*9+n;ftext(P.x,2.7,P.z,'괴물들이 지쳐 보인다 · 체력 -'+n*10+'%','sys')}}}e.mid=MIDK.includes(k);e.boss=boss;if(!boss&&G.state==='play')growMob(e,H?150:62,H?1000:600,H?1.15:e.mid?1.45:1.35,1.5);e.gdCd=1e9;e.awake=true;if(k==='shell')e.shd=1;if(k==='cop'){e.shd=1;if(!o.still&&!G.copSaid&&!G.quiet){G.copSaid=1;bioSay(HN,'저건… 아까 그 기동대 아니오!');banner('감염된 기동대원','방패는 '+kiSkillName('guardBreak')+'나 3번째 공격으로 깨세요',3)}}e.cd=rnd(.5,1.5);e.cl=0;e.tkT=rnd(3,5);
+  e.hp=e.max=Math.round(EHK*(MBH[k]?MBH[k][H?1:0]:D[0]*(H?MHD[0]:1)*(1+.25*(ch-1))));e.dm=D[1]*(H?MHD[boss?2:1]*(k==='han'?.88:1):boss?EBD[ch-1]||1.45:1.15)*(1+.12*(ch-1));e.spd=D[2]*rnd(.93,1.07);{/* 초보: 같은 장의 무리에게 진 만큼 약해진다 */const n=H||boss?0:Math.min(4,BAID[LK(PCH)+'w'+ch]||0);if(n){e.hp=e.max=Math.round(e.max*(1-.1*n));e.dm*=1-.06*n;if(!o.still&&G.wAid!==ch*9+n){G.wAid=ch*9+n;ftext(P.x,2.7,P.z,'괴물들이 지쳐 보인다 · 체력 -'+n*10+'%','sys')}}}e.mid=MIDK.includes(k);e.boss=boss;if(!boss&&G.state==='play')growMob(e,H?150:62,H?1000:600,H?1.15:e.mid?1.45:1.35,1.5);e.gdCd=1e9;e.awake=true;if(k==='shell')e.shd=1;if(k==='cop'){e.shd=1;if(!o.still&&!G.copSaid&&!G.quiet){G.copSaid=1;bioSay(HN,'저건… 아까 그 기동대 아니오!');banner('감염된 기동대원','방패는 '+kiSkillName('guardBreak')+'나 3번째 공격으로 깨세요',3)}}e.cd=rnd(.5,1.5);e.cl=0;e.tkT=rnd(3,5);
   /* 몸통 두께: 부딪힘과 맞는 범위가 커진 몸에 맞는다 */e.bw=MBW[k]||0;if(GI[k])gBuild(e);if(boss){e.bip=1;bossAtk(e,k)}
   if(!boss&&!o.still){e.st='down';e.stT=.75;e.anim='down';e.animT=1;dust(e.x,e.z,5);groan()}if(e.mid){ringFx(e.x,.3,e.z,0xff5ad0,3);banner('중간 보스 · '+L.name,L.desc.replace('중간 보스. ','').split('. ')[0],3);roar()}return e}
 /* 보스 버티기: 연달아 맞으면 잠시 경직되지 않고 바로 반격한다. 뒤에 나오는 보스일수록 빨리, 오래 버틴다 */
@@ -5627,7 +5627,7 @@ function endSeat(){endOff();clearEnemies();setZone('train');for(const n of npcs)
   const seat=()=>{if(P.sit)return;sp.sit=2;sp.hold=1;sp.x=X+1.9;sp.z=.35;sp.ang=PI-.3;P.x=X;P.z=Z;P.ang=PI;P.anim='';setAnim(P,'idle');P.sit=1};
   csPlay(21,[[1,()=>{sp.sit=2;sp.z=Z-.5;sp.x=X+.2;sp.ang=PI+.5;sp.give=1;bioSay('쩍벌남','여기 앉으세요.')}],[4,()=>{sp.give=0;seat();bioSay(HN,'이제 정말 집에 좀 갑시다.')}],[8,()=>{sayClear();P.doze=1}],[10.6,()=>bioSay('안내방송','이번 역은 건대입구, 건대입구역입니다.')],[13.6,()=>{sp.hold=0;sp.give=1;sp.x=X+1.8;sp.z=.45;sp.ang=PI+1}],[14.6,()=>{sp.give=0;bioSay('할머니','깨우지 마. 고생했잖아.')}],[18,sayClear]],()=>{P.sit=P.doze=0;fadeTo(bioWin)},()=>{const t=G.cs.t,k=clamp((t-14.4)/6,0,1);return t<3.9?[X-1.9,1.6,-1.1,X+.1,1.2,Z]:t<8?[X-.55,1.4,-.5,X,1,Z]:t<14.4?[X-.35-(t-8)*.05,1.35,-.35,X+.1,.95,Z]:[X+.5-k*1.4,1.5+k*.25,-.7-k*.5,X+.3,.95,Z]})}
 if(FX.q0===undefined)FX.q0=FX.q;try{gfxSet(+localStorage.getItem('danso3d-gfx')||0)}catch(e){}
-window.__g={cmdTick,gDrop,mythParts,bioWin,dropBossGear,GB,gVal,scrapGear,gearFlush,gEff,bRate,GDR,coreStart,coreReset,cmdGrow,cmdHoldStart,cmdMist,cmdIntro,cmdrOut,endBoard,endFall,endSeat,setZone,hiveStart,hvCoc,hvFree,hvFill,palSet,palTick,profTick,profTank,profIntro,profOut,vialPud,eprojs,lfStart,lfEvent,lfLadder,alRoof,sktTick,skySlam,skySweep,skyCut,skyOut,BIOZ,alGo,alStart,alOpen,alOut,alEvent,splayBuild,splayTick,splayPose,hostFree,hallScene,blkFx,gdHit,heroPose,fxs,sparks,poseOf,canGd,opStart,opTick,DQ,STL:storyLook,playRate,spdSet,rkSave,rkBest,rkHtml,RKB,bubMove,shout,held,propSlam,hallCam,koTip,drawCfgTab,openCfg,cfgSet,INAPP,SKN,SKLN,SKL,skUp,skCan,waves,aspd,rkOf,pkHtml,hud,buzz,thrList,camTgt,OCC,occTick,camPos,PK,pkAsk,pkOpen,pkPick,pkReset,gfxSet,flare,FLR,SND,sp,grog,pDodge,foeTick,debris,maskPuff,syncRig,inertia,bakeList,glowTex,notice,bigGhost,collide,bioBack,get PR(){return PR},giantTick,gWind,chiefBuild,finale,firstTrain,chiefAid,chiefIntro,labOut,chiefRun,muDmg,muStart,muTarget,MUC,ruinOut,parkOut,a3Tick,hanBuild,pcSpawn,ubBlast,bigHit,bioSet,bioSay,bioEnter,bioTick,bioWave,bioA,bioF,bioG,monSpawn,MST,MLK,BIOW,pcEnd,pcList,csTick,bioLeft,virAdd,bioOutro,warnDisc,warnLine,hanSlam,hanSweep,hitEnemy,hurtPlayer,eggThrow,capeTick,robotBuild,KIT,FX,RF,fxRender,PPL,MO,poseOf,applyPose,makeRig,enterConcourse,enterStair,enterSeoul,stunPlayer,copWind,beamMark,pcStart,pcBest,camPos,bossIntro,bossIntroEnd,LOOKS,setChar,get PCH(){return PCH},dropBuff,duelStart,duelMsg,DU,duelKO,get O(){return O},spawnMid,mkEnemy,get seoul(){return seoul},bags,eStart,gearCount,loginUI,get RB(){return RB},robotStart,infStart,ICON,heroSpec,gearMesh,recalc,rollGear,gainGear,doUp,tryPick,drawStats,hazs,spawnWave,get ally(){return allies[0]},allies,allyJoin,gdStart,rollG,dropHtml,G,P,get enemies(){return enemies},npcs,newGame,galOpen,galShow,goZone,setZone,addXp,rOpen:()=>rOpen(),mkBoss:(i,x,z)=>mkEnemy('brawler',x,z,LOOKS[i]),props,items,projs,eprojs,down,up,pressed,K,joy,tick,T,scene,cam,renderer,env,cols,get camYaw(){return camYaw},set camYaw(v){camYaw=v}};
+window.__g={addKi,cmdTick,gDrop,mythParts,bioWin,dropBossGear,GB,gVal,scrapGear,gearFlush,gEff,bRate,GDR,coreStart,coreReset,cmdGrow,cmdHoldStart,cmdMist,cmdIntro,cmdrOut,endBoard,endFall,endSeat,setZone,hiveStart,hvCoc,hvFree,hvFill,palSet,palTick,profTick,profTank,profIntro,profOut,vialPud,eprojs,lfStart,lfEvent,lfLadder,alRoof,sktTick,skySlam,skySweep,skyCut,skyOut,BIOZ,alGo,alStart,alOpen,alOut,alEvent,splayBuild,splayTick,splayPose,hostFree,hallScene,blkFx,gdHit,heroPose,fxs,sparks,poseOf,canGd,opStart,opTick,DQ,STL:storyLook,playRate,spdSet,rkSave,rkBest,rkHtml,RKB,bubMove,shout,held,propSlam,hallCam,koTip,drawCfgTab,openCfg,cfgSet,INAPP,SKN,SKLN,SKL,skUp,skCan,waves,aspd,rkOf,pkHtml,hud,buzz,thrList,camTgt,OCC,occTick,camPos,PK,pkAsk,pkOpen,pkPick,pkReset,gfxSet,flare,FLR,SND,sp,grog,pDodge,foeTick,debris,maskPuff,syncRig,inertia,bakeList,glowTex,notice,bigGhost,collide,bioBack,get PR(){return PR},giantTick,gWind,chiefBuild,finale,firstTrain,chiefAid,chiefIntro,labOut,chiefRun,muDmg,muStart,muTarget,MUC,ruinOut,parkOut,a3Tick,hanBuild,pcSpawn,ubBlast,bigHit,bioSet,bioSay,bioEnter,bioTick,bioWave,bioA,bioF,bioG,monSpawn,MST,MLK,BIOW,pcEnd,pcList,csTick,bioLeft,virAdd,bioOutro,warnDisc,warnLine,hanSlam,hanSweep,hitEnemy,hurtPlayer,eggThrow,capeTick,robotBuild,KIT,FX,RF,fxRender,PPL,MO,poseOf,applyPose,makeRig,enterConcourse,enterStair,enterSeoul,stunPlayer,copWind,beamMark,pcStart,pcBest,camPos,bossIntro,bossIntroEnd,LOOKS,setChar,get PCH(){return PCH},dropBuff,duelStart,duelMsg,DU,duelKO,get O(){return O},spawnMid,mkEnemy,get seoul(){return seoul},bags,eStart,gearCount,loginUI,get RB(){return RB},robotStart,infStart,ICON,heroSpec,gearMesh,recalc,rollGear,gainGear,doUp,tryPick,drawStats,hazs,spawnWave,get ally(){return allies[0]},allies,allyJoin,gdStart,rollG,dropHtml,G,P,get enemies(){return enemies},npcs,newGame,galOpen,galShow,goZone,setZone,addXp,rOpen:()=>rOpen(),mkBoss:(i,x,z)=>mkEnemy('brawler',x,z,LOOKS[i]),props,items,projs,eprojs,down,up,pressed,K,joy,tick,T,scene,cam,renderer,env,cols,get camYaw(){return camYaw},set camYaw(v){camYaw=v}};
 requestAnimationFrame(frame);
 })();
 </script>
