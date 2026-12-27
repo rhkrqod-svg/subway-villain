@@ -1209,10 +1209,18 @@ async def t_portrait(pg):
 
 @test('skill_line')
 async def t_skill_line(pg):
-    # 스킬 노선도: 환승역은 하나만 고르고 공짜로 바꾸며, 모두 되돌리면 포인트가 그대로 돌아온다
-    r = await ev(pg, """start();P.lv=20;P.spt=4;P.sk={};G.tab='sk';g.openStats?0:0;G.pause=true;g.drawStats();const b=document.getElementById('stw'),C=q=>b.querySelector(q).click(),o=[b.querySelectorAll('[data-ss]').length,b.querySelectorAll('table').length];
-      C('[data-ss=ax1]');C('[data-sk=ax1]');o.push(P.spt,P.sk.ax1);C('[data-ss=ax2]');C('[data-sk=ax2]');o.push(P.spt,!!P.sk.ax1,P.sk.ax2);C('[data-ss=s1]');C('[data-sk=s1]');C('[data-sk=s1]');o.push(P.spt,P.sk.s1);C('[data-sr]');o.push(P.sk.s1);C('[data-sr]');o.push(P.spt,Object.keys(P.sk).length);P.lv=1;g.drawStats();C('[data-ss=ay1]');o.push(b.querySelector('[data-sk=ay1]').disabled);G.pause=false;return o""")
-    return r == [27, 0, 3, 1, 3, False, 1, 1, 2, 2, 4, 0, True], r
+    # 스킬 노선도: 환승역은 하나만 고르고 토큰 2개로 바꾸며, 모두 되돌리면 토큰을 내고 포인트가 돌아온다
+    r = await ev(pg, """start();P.mat.tok=6;P.lv=20;P.spt=4;P.sk={};G.tab='sk';g.openStats?0:0;G.pause=true;g.drawStats();const b=document.getElementById('stw'),C=q=>b.querySelector(q).click(),o=[b.querySelectorAll('[data-ss]').length,b.querySelectorAll('table').length];
+      C('[data-ss=ax1]');C('[data-sk=ax1]');o.push(P.spt,P.sk.ax1);C('[data-ss=ax2]');C('[data-sk=ax2]');o.push(P.spt,!!P.sk.ax1,P.sk.ax2);C('[data-ss=s1]');C('[data-sk=s1]');C('[data-sk=s1]');o.push(P.spt,P.sk.s1);C('[data-sr]');o.push(P.sk.s1);C('[data-sr]');o.push(P.spt,Object.keys(P.sk).length);P.lv=1;g.drawStats();C('[data-ss=ay1]');o.push(b.querySelector('[data-sk=ay1]').disabled,P.mat.tok);G.pause=false;return o""")
+    return r == [27, 0, 3, 1, 3, False, 1, 1, 2, 2, 4, 0, True, 0], r
+
+@test('skill_respec_cost')
+async def t_respec(pg):
+    # 스킬 바꾸기와 되돌리기는 토큰이 모자라거나 싸우는 중이면 안 되고, 새로 배우기는 언제나 된다
+    r = await ev(pg, """start();P.lv=20;P.spt=1;P.sk={ax1:1,a1:5};P.mat.tok=1;G.tab='sk';G.skS='ax2';G.pause=true;g.drawStats();const b=document.getElementById('stw'),q=s=>b.querySelector(s),two=()=>{for(let i=0;i<2;i++)q('[data-sr]').click()};
+      const o=[q('[data-sk=ax2]').disabled,q('[data-sr]').disabled];g.skUp('ax2');o.push(!!P.sk.ax2,P.mat.tok);P.mat.tok=30;const e=boss('umb');e.x=P.x+3;g.drawStats();o.push(q('[data-sk=ax2]').disabled,q('[data-sr]').disabled);g.skUp('ax2');two();o.push(!!P.sk.ax2,P.sk.a1,P.mat.tok);
+      g.skUp('s1');o.push(P.sk.s1,P.spt,P.mat.tok);e.hp=0;e.st='dead';g.drawStats();g.skUp('ax2');o.push(!!P.sk.ax1,P.sk.ax2,P.mat.tok);two();o.push(P.spt,P.mat.tok);G.pause=false;return o""")
+    return r == [True, True, False, 1, True, True, False, 5, 30, 1, 0, 30, False, 1, 28, 7, 23], r
 
 @test('new_actives')
 async def t_new_actives(pg):
