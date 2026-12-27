@@ -953,12 +953,12 @@ async def t_act1_clue(pg):
 @test('opening')
 async def t_opening(pg, reload):
     # 새로 시작하면 달리는 열차 안: 쩍벌남, 통화남, 밀치기 아줌마들이 대사 뒤에 차례로 덤비고, 다 이기면 건대입구역에 내려 첫 웨이브가 나온다. 끝내기 전에는 저장되지 않는다
-    r = await ev(pg, """const w=n=>new Promise(r=>setTimeout(r,n)),o={who:[],say:[],n0:0},live=()=>g.enemies.filter(e=>e.st!=='dead'),D=document.getElementById('dlg');G.pick='d';G.resume=1;g.newGame();G.resume=0;o.a=[G.zone,G.op,G.phase,!!G.cs,g.npcs.length,!!g.PR.locD];
+    r = await ev(pg, """const w=n=>new Promise(r=>setTimeout(r,n)),o={who:[],say:[],n0:0},live=()=>g.enemies.filter(e=>e.st!=='dead'),D=document.getElementById('dlg');g.PR.seen=['cs:ruinOut','plat:3'];G.pick='d';G.resume=1;g.newGame();G.resume=0;o.a=[G.zone,G.op,G.phase,!!G.cs,g.npcs.length,!!g.PR.locD];
       for(let k=1;k<4;k++){let l='';for(let i=0;i<1500&&G.cs;i++){run(1);const t=D.lastElementChild.textContent;if(t!==l){l=t;o.say.push(t)}}o.who.push(live().map(e=>e.look.name).sort().join());run(5);o.who.push(G.phase);live().forEach(e=>{e.hp=0;e.st='dead';e.stT=.05});run(8);G.pause=false;G.note=0;run(4);if(k<3){o.who.push(G.phase,G.op);const x=P.x;run(30);o.stay=G.phase==='opWalk';P.x=k===1?9.3:21.8;run(2)}}
-      o.b=[G.phase,G.station,!!g.PR.locD];P.x=21;P.z=1.2;run(2);await w(600);run(5);o.c=[G.zone,G.wave,G.op|0,live().length>2,g.npcs.length>0,g.bioA.length,g.PR.locD&&g.PR.locD.w,!!G.quiet,D.classList.contains('on')];return o""")
+      o.b=[G.phase,G.station,!!g.PR.locD];P.x=21;P.z=1.2;run(2);await w(600);run(5);o.c=[G.zone,G.wave,G.op|0,live().length>2,g.npcs.length>0,g.bioA.length,g.PR.locD&&g.PR.locD.w,!!G.quiet,D.classList.contains('on')];o.seen=g.PR.seen.join();return o""")
     pg2 = await reload()
     z = await ev(pg2, """G.pick='d';G.resume=1;g.newGame();G.resume=0;return [G.zone,G.op|0]""")
-    ok = (r['a'] == ['train', 1, 'opCine', True, 0, False] and r['who'] == ['쩍벌남', 'fight', 'opWalk', 2, '스피커폰 아저씨', 'fight', 'opWalk', 3, '밀치기 아줌마,밀치기 아줌마,자리 맡기 아줌마', 'fight']
+    ok = (r['seen'] == 'plat:1' and r['a'] == ['train', 1, 'opCine', True, 0, False] and r['who'] == ['쩍벌남', 'fight', 'opWalk', 2, '스피커폰 아저씨', 'fight', 'opWalk', 3, '밀치기 아줌마,밀치기 아줌마,자리 맡기 아줌마', 'fight']
           and r['stay'] and any('양심이 좁은' in x for x in r['say']) and any('가방도 요금' in x for x in r['say']) and r['b'] == ['open', '건대입구', False] and r['c'] == ['plat', 1, 0, True, True, 0, 1, False, True] and z == ['plat', 0])
     return ok, [r, z]
 
