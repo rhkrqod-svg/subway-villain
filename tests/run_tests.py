@@ -235,7 +235,7 @@ async def t_bub(pg):
 @test('boss_report')
 async def t_report(pg):
     # 보스 성적표: 가장 좋은 평가만 남고, 낮은 평가로 덮어쓰지 않는다. 표의 보스 이름이 모두 있다
-    r = await ev(pg, """start();const k='danso3d-rk-';for(const q of Object.keys(localStorage))if(q.startsWith(k))localStorage.removeItem(q);const a=g.rkSave('jb',{g:'B'}),b=g.rkSave('jb',{g:'S'}),c=g.rkSave('jb',{g:'C'}),h=g.rkHtml();return [a,b,c,g.rkBest().jb,h.includes('무협고수'),h.includes('S 1/11'),g.RKB.every(q=>q==='rival'||idx(l=>l.bk===q)>=0)]""")
+    r = await ev(pg, """start();const k='danso3d-rk-';for(const q of Object.keys(localStorage))if(q.startsWith(k))localStorage.removeItem(q);const a=g.rkSave('jb',{g:'B'}),b=g.rkSave('jb',{g:'S'}),c=g.rkSave('jb',{g:'C'}),h=g.rkHtml();return [a,b,c,g.rkBest().jb,h.includes('무협고수'),h.includes('S 1/12'),g.RKB.every(q=>q==='rival'||idx(l=>l.bk===q)>=0)]""")
     return r == [False, True, False, 'S', True, True, True], r
 
 @test('pal_aid')
@@ -531,13 +531,13 @@ BIO = """start();P.hp=P.max=1e7;G.wave=5;G.sv={route:2,w:5,bn:3,mx:5,rd:1,hall:1
 
 @test('ending_kept')
 async def t_ending(pg, reload):
-    # 끝판: 연타로는 결말이 넘어가지 않고, 보스를 잡은 순간 저장돼 도중에 꺼도 결말부터 잇고, 깬 횟수가 남는다
+    # 끝판: 연타로는 결말이 넘어가지 않고, 보스를 잡은 순간 저장돼 도중에 꺼도 결말부터 잇고, 깬 횟수가 남고, 이어서 4막 첫차로 들어간다
     r = await ev(pg, BIO + """const o=[],w=n=>new Promise(r=>setTimeout(r,n));G.pick='d';g.bioSet(6);G.cs=null;G.quiet=1;const e=g.monSpawn('chief',20,0,{still:1});G.hallBoss=e;G.phase='bioBoss';e.bip=0;kill(e);run(3);o.push(G.phase,g.PR.locD.end,g.PR.locD.bio);
       run(300);o.push(!!G.cs);for(let i=0;i<60;i++){tap('KeyJ');run(5)}o.push(!!G.cs&&G.cs.t>4);return o""")
     pg2 = await reload()
     z = await ev(pg2, """const w=n=>new Promise(r=>setTimeout(r,n));G.pick='d';G.resume=1;g.newGame();G.resume=0;await w(200);const o=[G.bio,G.phase,!!G.cs,G.cs&&G.cs.dur];run(30);kd('KeyJ');run(60);ku('KeyJ');await w(600);o.push(G.fin3);run(30);kd('KeyJ');run(60);ku('KeyJ');o.push(G.state,g.PR.clr.locD,g.PR.locD.bio,g.PR.locD.fin,!!g.PR.locD.end,document.getElementById('ovs').textContent.includes('결말 완료 1번'));return o""")
     pg3 = await reload(); y = await pg3.evaluate("()=>document.getElementById('ovs').textContent")
-    return r == ['bioClear', 1, 6, True, True] and z == [6, 'bioCine', True, 45, 1, 'over', 1, 1, 2, False, True] and '결말 완료 1번' in y, [r, z, y]
+    return r == ['bioClear', 1, 6, True, True] and z == [6, 'bioCine', True, 45, 1, 'play', 1, 7, 2, False, False] and '결말 완료 1번' in y, [r, z, y]
 
 @test('bio_story')
 async def t_bio_story(pg, reload):
@@ -548,11 +548,34 @@ async def t_bio_story(pg, reload):
       await wait(50);o.end=[G.state,document.getElementById('ovt').textContent,G.sv.bio,G.sv.fin];o.n=Object.keys(o.kinds).sort().join();return o""")
     pg2 = await reload()
     z = await ev(pg2, """const out=[];
-      for(const [b,f] of [[undefined],[2],[3],[9],[4],[5],[6],[1,1],[1,2],[1,0]]){Object.assign(g.PR.locD,{bio:b,fin:f});G.pick='d';G.mode='e';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,120));out.push(G.zone);G.resume=false}g.newGame();out.push(G.zone,G.bio);return out""")
-    ok = (r['cs'] and r['seat'] == 11 and r['held'] and r['turned'] == 4 and r['phase'] == 'bioFight' and r['zones'] == ['bus', 'bridge', 'lab', 'ruin', 'park', 'tower', 'train'] and r['boss'] == ['driver', 'han', 'zero', 'amb', 'clown', 'chief'] and r['save'] == [1, 2, 3, 4, 5, 6] and r['ex'] == '12345'
-          and r['waves'] == [c * 10 + i for c in range(1, 7) for i in range(3)] and r['alive'] <= 10 and r['n'] == 'amb,boom,brute,chief,clown,cop,crawl,croc,driver,eleph,elite,fly,han,lump,monkey,parrot,run,scream,spider,spit,tiger,walk,wall,zebra,zero' and r['end'] == ['over', '서울 첫차 출발', 1, 2]
-          and z == ['seoul', 'bridge', 'lab', 'seoul', 'ruin', 'park', 'tower', 'ruin', 'bus', 'bus', 'plat', 0])
+      for(const [b,f] of [[undefined],[2],[3],[9],[4],[5],[6],[1,1],[1,2],[1,0],[7,2],[1,3]]){Object.assign(g.PR.locD,{bio:b,fin:f});G.pick='d';G.mode='e';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,120));out.push(G.zone);G.resume=false}g.newGame();out.push(G.zone,G.bio);return out""")
+    ok = (r['cs'] and r['seat'] == 11 and r['held'] and r['turned'] == 4 and r['phase'] == 'bioFight' and r['zones'] == ['bus', 'bridge', 'lab', 'ruin', 'park', 'tower', 'train'] and r['boss'] == ['driver', 'han', 'zero', 'amb', 'clown', 'chief', 'splay'] and r['save'] == [1, 2, 3, 4, 5, 6, 7] and r['ex'] == '12345'
+          and r['waves'] == [c * 10 + i for c in range(1, 8) for i in range(3)] and r['alive'] <= 10 and r['n'] == 'alien,amb,boom,brute,chief,clown,cop,crawl,croc,driver,eleph,elite,fly,han,host,lump,monkey,para,parrot,run,scream,spider,spit,splay,tiger,walk,wall,zebra,zero' and r['end'] == ['over', '떠오른 첫차', 1, 3]
+          and z == ['seoul', 'bridge', 'lab', 'seoul', 'ruin', 'park', 'tower', 'ruin', 'train', 'bus', 'train', 'bus', 'plat', 0])
     return ok, [r, z]
+
+@test('alien_train')
+async def t_alien_train(pg):
+    # 4막 1스테이지: 첫차 안에서 정체가 드러나는 대사, 감염 게이지 없음, 위장한 외계인의 쓸기는 뛰면 안 맞음, 붙잡힌 승객은 쓰러뜨리면 기생체만 떨어지고 사람은 달아남, 손잡이 촉수에 묶이면 대시로 풀림
+    r = await ev(pg, BIO + """const o=[],D=document.getElementById('dlg'),T=[];G.sv.bio=7;G.sv.fin=2;g.bioSet(7);G.quiet=0;
+      for(let i=0;i<1500&&G.cs;i++){run(1);const t=D.textContent;if(D.classList.contains('on')&&T[T.length-1]!==t)T.push(t)}
+      o.push(G.zone,T.join('/'),G.phase,G.vioT);P.virT=0;g.enemies.splice(0);G.phase='x';G.bq=[];run(30);o.push(P.vir|0);
+      const hit=j=>{g.enemies.splice(0);P.hp=P.max=1e6;P.inv=0;P.x=26;P.z=0;P.y=0;P.vx=P.vz=0;const e=g.monSpawn('alien',27.9,0,{still:1});e.cd=0;let n=0,sn=0;for(let i=0;i<600;i++){P.x=26;P.z=0;e.x=27.9;e.z=0;G.pause=false;if(j&&(e.st==='strike'||e.st==='wind'&&e.stT<.1)){P.y=1;P.vy=0}run(1);if(P.hp<P.max){n=1;break}if(e.st==='strike')sn=1;else if(sn)break}return [sn,n]};
+      o.push(hit(0),hit(1));
+      g.enemies.splice(0);P.inv=99;const n0=g.bioA.length,h=g.monSpawn('host',28,0,{still:1});kill(h);run(4);o.push(g.bioA.length-n0);run(700);o.push(g.bioA.length-n0);
+      G.phase='bioFight';G.bs=2;G.bq=[];g.monSpawn('para',35,0,{still:1});run(90);const q=G.strap[0];o.push(G.strap.length);G.rtI=0;for(let i=0;i<200&&!(G.rootT>0);i++){P.x=q.x;P.z=q.z;P.inv=99;run(1)}o.push(G.rootT>0);P.dashT=.2;run(2);o.push(G.rootT>0);return o""")
+    return r[0] == 'train' and 0 <= r[1].find('다리 좀 오므리시오.') < r[1].find('이게 오므린 건데.') < r[1].find('왜 안 싸워? 바이러스까지 뿌려 줬는데!') < r[1].find('어쩐지. 댁들 짓이었소?') < r[1].find('뒤 칸은 내가 맡겠소.') and r[2:] == ['bioFight', 1, 0, [0, 1], [1, 0], 1, 0, 6, True, False], r
+
+@test('splay_boss')
+async def t_splay(pg):
+    # 쩍벌 외계인: 쓸기는 뛰면 피하고, 세 자리 찍기는 세 번 떨어지며, 천장에서 떨어질 때 피하면 다리가 낀다. 체력 절반에서 열차 폭을 막고, 앞다리를 때리면 넘어진다. 이기면 열차가 떠오른다
+    r = await ev(pg, BIO + """G.sv.bio=7;g.bioSet(7);skip();g.enemies.splice(0);G.phase='bioBoss';G.bmin=18.8;G.bmax=35.3;P.max=P.hp=1e6;P.x=26;P.z=0;const e=g.monSpawn('splay',30,0,{still:1}),h=()=>e.han;e.bip=0;G.hallBoss=e;const o=[],S=()=>{G.pause=false;G.note=0;G.aid=null;run(1)};S();S();
+      const sw=j=>{e.st='walk';e.atkKind='';h().m='deck';h().first=1;h().cd=0;h().na=0;h().la='lstab';P.hp=P.max;P.inv=0;let n=0,seen=0;for(let i=0;i<500;i++){P.x=e.x-1.5;P.z=0;if(!seen){h().na=0;h().la='lstab'}if(e.atkKind==='lsweep')seen=1;P.y=j&&seen?1.2:0;if(j)P.vy=0;if(e.atkKind==='lstab'){e.st='walk';e.atkKind='';h().sb=null;h().cd=0}S();if(P.hp<P.max)n=1;if(seen&&e.st==='walk')break}return [seen,n]};
+      o.push(sw(0),sw(1));
+      e.st='walk';e.atkKind='';h().first=0;h().m='drop';h().mt=0;h().k=0;P.inv=0;P.hp=P.max;let st=0;for(let i=0;i<400;i++){P.x=e.x>27?20:34;P.y=0;S();if(e.st==='stun'){st=1;break}}o.push(st,P.hp===P.max);
+      e.st='walk';h().m='deck';h().wn=0;e.hp=e.max*.49;P.inv=99;S();o.push(h().m,h().leg.join());let k=0;for(;k<60&&h().m==='wide';k++){P.x=e.x-1.2;e.hp-=5;for(let i=0;i<12;i++)S()}o.push(e.st,k>=8&&k<20);
+      P.x=26;kill(e);for(let i=0;i<60*20&&G.state==='play';i++)S();await wait(40);o.push(G.state,document.getElementById('ovt').textContent,G.sv.fin,G.sv.bio);return o""")
+    return r == [[1, 1], [1, 0], 1, True, 'wide', '4,4', 'stun', True, 'over', '떠오른 첫차', 3, 1], r
 
 @test('han_origin')
 async def t_han_origin(pg):
