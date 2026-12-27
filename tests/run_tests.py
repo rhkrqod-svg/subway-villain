@@ -257,6 +257,21 @@ async def t_stat_window(pg):
     q = await ev(pg, """const R=document.getElementById('rkm'),b=document.getElementById('rkx');R.hidden=false;const o=document.getElementById('rkl');o.innerHTML='<li>가</li>'.repeat(40);const c=R.firstElementChild;c.scrollTop=9999;const x=b.getBoundingClientRect(),y=c.getBoundingClientRect(),r=[c.scrollTop>0,x.top>=y.top&&x.bottom<=y.top+80];b.click();return [...r,R.hidden,g.rkPlace({station:'청담',wave:3}),g.rkPlace({station:'한강 다리',wave:7})]""")
     return r == [5, True, False, True, True, True, 100, True, True, True] and q == [True, True, True, '청담역 · 3번째 역', '한강 다리'], [r, q]
 
+@test('result_phone')
+async def t_result_phone(pg):
+    # 폰 크기에서 완주 화면의 버튼이 아래로 잘리지 않고, 감염 글씨가 콤보 숫자와 겹치지 않는다
+    v = pg.viewport_size
+    o = []
+    try:
+        for w, h in ((844, 390), (667, 375)):
+            await pg.set_viewport_size({'width': w, 'height': h})
+            o.append(await ev(pg, """start();P.lv=45;G.bio=10;g.bioWin();await new Promise(r=>setTimeout(r,2200));const v=document.getElementById('ov'),b=document.getElementById('duelb').getBoundingClientRect(),q=[v.hidden,v.scrollHeight-v.clientHeight,b.height>0&&b.bottom<=innerHeight];
+              v.hidden=true;const m=document.getElementById('itm'),h=m.innerHTML,c=m.className;m.className='vir';m.innerHTML='<span>감염 82%</span><small>곧 증상이 나타납니다</small>';m.hidden=false;const x=m.getBoundingClientRect(),y=document.getElementById('combo').getBoundingClientRect();q.push(x.bottom<=y.top+1);m.hidden=true;m.innerHTML=h;m.className=c;return q"""))
+    finally:
+        if v:
+            await pg.set_viewport_size(v)
+    return all(not q[0] and q[1] <= 1 and q[2] and q[3] for q in o), o
+
 @test('outfit_cache')
 async def t_outfit_cache(pg):
     # 옷 그림은 정해진 장수까지만 두고, 화면에 있는 사람의 옷은 지우지 않으며, 지운 옷은 다시 그린다 (시험용 three.js에는 진짜 그림이 없어 보관함만 본다)

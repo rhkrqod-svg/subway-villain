@@ -463,6 +463,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | phone_text | 폰에서 안내 글과 콤보 글씨 자리, 옛 기술 이름이 남지 않았는지 |
   | stat_phone | 폰 크기에서 능력치 다섯 줄이 스크롤 없이 보이고, 창 제목이 닫기와 같은 줄인지 |
   | outfit_cache | 옷 그림(`ovTex`)을 `OVMAX`장 안팎으로만 두어 오래 해도 폰 메모리가 쌓이지 않는지 |
+  | result_phone | 폰 크기에서 완주 화면 버튼이 잘리지 않고, 감염 글씨와 콤보 숫자가 겹치지 않는지 |
   | note_waits | 레벨업 안내 창이 이야기 장면과 구역 이동이 끝날 때까지 기다리는지 |
   | item_pull | 가까운 아이템이 끌려와 주워지고, 이야기 장면 중에는 숨는지 |
   | load_cover | 새 그래픽을 받는 동안 옛 모습 대신 받는 중 막대가 보이고, 끝나면 풀리는지 |
