@@ -574,7 +574,7 @@ async def t_story_thread(pg):
       o.ruin=rec(4,g.ruinOut);o.park=rec(5,g.parkOut);o.tower=rec(6,g.finale);o.top=rec(6,()=>{g.PR.seen=(g.PR.seen||[]).filter(k=>k!=='cs:chiefIn');g.chiefIntro()});return o""")
     t = r['tower']
     ok = (r['cine'][:7] == [True, False] * 3 + [True] and 0 <= r['top'].find('나도 걸렸는데') < r['top'].find('한 병만') < r['top'].find('남 주느니') and '원장은 약 가방만' in r['ruin'] and '더 흉해졌어요' in r['ruin'] and 'CCTV' in r['park'] and '먼저 덤빈 건' in r['park']
-          and 0 <= t.find('아까운 내 약') < t.find('체포합니다') < t.find('한 상자 숨겨') < t.find('마셔도 왜 안') < t.find('먼저… 드세요') < t.find('밀쳐서 미안') < t.find('돌아왔어요') < t.find('이제야 듣는구먼') < t.find('당신만 안 변한') and '뿌' not in t)
+          and 0 <= t.find('아까운 내 약') < t.find('체포합니다') < t.find('한 상자 숨겨') < t.find('마셔도 왜 안') < t.find('먼저… 드세요') < t.find('밀쳐서 미안') < t.find('돌아왔어요') < t.find('이제야 듣는구먼') < t.find('만 안 변하셨') and '뿌' not in t and '무협고수' not in t)
     return ok, r
 
 @test('bio_monsters')
