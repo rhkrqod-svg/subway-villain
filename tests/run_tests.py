@@ -600,6 +600,12 @@ async def t_duel(pg):
       o.push(G.state,document.getElementById('ovs').textContent.includes('이어하기'),document.getElementById('hudL').classList.contains('low'),G.duelMode);G.resume=1;g.newGame();G.resume=0;await new Promise(r=>setTimeout(r,900));o.push(G.bio);return o""")
     return r == [True, True, 'plat', 0, '3:1', False, True, 'title', True, False, False, 4], r
 
+@test('smoke_clear')
+async def t_smoke(pg):
+    # 싸우는 동안 연기는 주인공 앞과 곁에서 옅어지고, 멀리 있거나 이야기 장면이면 그대로다
+    r = await ev(pg, """start();g.enemies.length=0;run(5);G.cs=null;G.cineOn=false;G.state="play";const c=g.camPos,p=k=>({x:c.x+(P.x-c.x)*k,z:c.z+(P.z-c.z)*k}),o=[g.smkA(p(1),1.5),g.smkA(p(.6),1.5),g.smkA({x:P.x+30,z:P.z},1.5)];G.cs={t:0,i:0,dur:9,ev:[],end(){}};o.push(g.smkA(p(1),1.5));G.cs=null;return o.concat([c.x,c.z,P.x,P.z,G.state,G.cineOn])""")
+    return r[0] < .3 and r[1] < .3 and r[2] == 1 and r[3] == 1, r
+
 @test('slide_props')
 async def t_slide(pg):
     # 물건에 정면으로 부딪혀도 옆으로 미끄러져 돌아간다. 원 여러 개가 붙은 홈에서도 끼지 않는다

@@ -355,6 +355,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | bus_door | 심야버스 문 앞에 가로수·가로등·자전거가 없는지 |
   | m1_note_once | 무음난무 배우기 안내가 영웅마다 한 번만 뜨는지 |
   | duel_round | 1:1 대결이 5판 3선승으로 끝나고, 나오면 하던 이야기가 이어하기로 남는지 |
+  | smoke_clear | 싸울 때 연기가 주인공 앞과 곁에서 옅어지는지(`smkA`) |
   | slide_props | 주인공이 물건에 정면으로 부딪혀도 옆으로 미끄러져 돌아가는지(`collide`의 `P.slS`) |
   | cs_door | 첫차 타는 장면에서 승객이 문 앞을 비우고 영웅이 자리에 앉는지. 장면에서 자리를 옮기는 순간 몸도 바로 옮기는 것은 `csSnap`(가짜 three.js에서는 못 재서 실제 크롬으로 확인) |
   | train_retry | 역을 깬 뒤 열차에서 쓰러지면 깬 역을 다시 싸우지 않는지 |
