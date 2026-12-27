@@ -688,9 +688,37 @@ async def t_corner_free(pg):
 
 @test('act1_clue')
 async def t_act1_clue(pg):
-    # 1막 승강장에 마스크를 쓴 0번 환자가 멀리 서 있고, 2막에서는 사라진다
-    r = await ev(pg, BIO + """start();G.quiet=0;const o=[];for(let i=0;i<900&&!G.mm;i++){P.hp=P.max;G.pause=false;G.note=0;run(1)}o.push(!!G.mm,G.mm&&Math.abs(G.mm.x-P.x)>4);g.bioSet(1);for(let i=0;i<5;i++)step();o.push(!!G.mm);return o""")
-    return r == [True, True, False], r
+    # 1막에는 마스크 쓴 남자가 나오지 않는다(2막 버스에서 처음 만난다). 기침 단서는 남는다
+    src = open(FILE, encoding='utf-8').read()
+    r = await ev(pg, """start();G.quiet=0;const e=g.mkEnemy('zombie',P.x+3,P.z);e.awake=false;e.cd=99;let n=0;for(let i=0;i<1500&&!n;i++){P.hp=P.max;P.inv=9;G.pause=false;G.note=0;run(1);if(e.bub)n=1}return [n,G.mm===undefined]""")
+    return r == [1, True] and '마스크 쓴 남자' not in src and '약 살 돈이 모자라서요' in src, r
+
+@test('opening')
+async def t_opening(pg, reload):
+    # 새로 시작하면 달리는 열차 안: 쩍벌남, 통화남, 밀치기 아줌마들이 대사 뒤에 차례로 덤비고, 다 이기면 건대입구역에 내려 첫 웨이브가 나온다. 끝내기 전에는 저장되지 않는다
+    r = await ev(pg, """const w=n=>new Promise(r=>setTimeout(r,n)),o={who:[],say:[],n0:0},live=()=>g.enemies.filter(e=>e.st!=='dead'),D=document.getElementById('dlg');G.pick='d';G.resume=1;g.newGame();G.resume=0;o.a=[G.zone,G.op,G.phase,!!G.cs,g.npcs.length,!!g.PR.locD];
+      for(let k=1;k<4;k++){let l='';for(let i=0;i<1500&&G.cs;i++){run(1);const t=D.lastElementChild.textContent;if(t!==l){l=t;o.say.push(t)}}o.who.push(live().map(e=>e.look.name).sort().join());run(5);o.who.push(G.phase);live().forEach(e=>{e.hp=0;e.st='dead';e.stT=.05});run(8);G.pause=false;G.note=0;run(4);if(k<3){o.who.push(G.phase,G.op);const x=P.x;run(30);o.stay=G.phase==='opWalk';P.x=k===1?9.3:21.8;run(2)}}
+      o.b=[G.phase,G.station,!!g.PR.locD];P.x=21;P.z=1.2;run(2);await w(600);run(5);o.c=[G.zone,G.wave,G.op|0,live().length>2,g.npcs.length>0,g.bioA.length,g.PR.locD&&g.PR.locD.w];return o""")
+    pg2 = await reload()
+    z = await ev(pg2, """G.pick='d';G.resume=1;g.newGame();G.resume=0;return [G.zone,G.op|0]""")
+    ok = (r['a'] == ['train', 1, 'opCine', True, 0, False] and r['who'] == ['쩍벌남', 'fight', 'opWalk', 2, '스피커폰 아저씨', 'fight', 'opWalk', 3, '밀치기 아줌마,밀치기 아줌마,자리 맡기 아줌마', 'fight']
+          and r['stay'] and any('양심이 좁은' in x for x in r['say']) and any('가방도 요금' in x for x in r['say']) and r['b'] == ['open', '건대입구', False] and r['c'] == ['plat', 1, 0, True, True, 0, 1] and z == ['plat', 0])
+    return ok, [r, z]
+
+@test('opening_retry')
+async def t_opening_retry(pg):
+    # 열차 안에서 쓰러지면 그 빌런부터 다시, 꾹 누르면 장면이 넘어간다
+    r = await ev(pg, """const o=[];G.pick='d';G.opS=2;G.resume=1;g.newGame();G.resume=0;o.push(G.op,G.phase,G.cs&&G.cs.dur);run(20);kd('KeyJ');run(60);ku('KeyJ');o.push(!!G.cs,g.enemies.map(e=>e.look.name).join(),G.phase);return o""")
+    return r == [2, 'opCine', 12.8, False, '스피커폰 아저씨', 'fight'], r
+
+@test('rival_talk')
+async def t_rival_talk(pg):
+    # 라이벌전 대사: 등장, 분노, 패배와 답. 자르반으로 할 때 상대 단소히어로의 이름과 "단소는"이 바뀌지 않는다
+    r = await ev(pg, """const out=[];for(const c of['d','j']){start();g.setChar(c);G.quiet=0;g.DQ.length=0;const L=g.STL('rival'),e=g.mkEnemy('brawler',P.x+6,P.z,L);e.awake=true;e.intro=0;e.cd=99;e.ubT=99;e.bip=1;const o=[],D=document.getElementById('dlg'),see=n=>{for(let i=0;i<n;i++){P.hp=P.max;P.inv=9;G.pause=false;G.note=0;e.cd=99;run(1);const t=D.firstElementChild.textContent+': '+D.lastElementChild.textContent;if(D.classList.contains('on')&&o[o.length-1]!==t)o.push(t)}};see(560);e.hp=e.max*.2;see(260);e.hp=1;g.hitEnemy(e,{dmg:99999,sb:0},1);see(420);out.push(o.filter(t=>!/무전|방송/.test(t)))}return out""")
+    d, j = r
+    W = [['자르반: 멈추시오! 이 노선의 영웅은 나 하나로 족하오.', '단소히어로: 갑옷 입고 지하철 타는 양반이 누구더러 영웅이래.', '자르반: 어르신 대접은 여기까지요!', '자르반: 크윽… 허리만… 멀쩡했어도…', '단소히어로: 허리 펴고 천천히 일어나시오. 급할 것 없소.'],
+         ['단소히어로: 멈추시오! 이 노선의 영웅은 나 하나로 족하오.', '자르반: 단소 하나 들고 영웅이라? 내 검이 웃겠소.', '단소히어로: 이제 후렴이오. 꽉 잡으시오!', '단소히어로: 허허… 음 이탈이구먼.', '자르반: 좋은 승부였소. 다음엔 같은 편으로 봅시다.']]
+    return all(w in x for x, ws in zip((d, j), W) for w in ws), r
 
 @test('act3_monsters')
 async def t_act3_mon(pg):
