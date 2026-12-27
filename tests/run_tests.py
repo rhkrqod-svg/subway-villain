@@ -248,6 +248,15 @@ async def t_bub(pg):
     r = await ev(pg, """start();run(5);const e=boss('umb');g.shout(e,'시험');const c=g.camPos,o=[];for(const d of[1,2,6]){e.x=c.x+d;e.z=c.z;e.y=c.y-2.45;e.bubT=2;g.bubMove(e,0);o.push(+(e.bub.scale.y/d).toFixed(3))}return o""")
     return max(r) < .1 and abs(r[0] - r[2]) < .01, r
 
+@test('stat_window')
+async def t_stat_window(pg):
+    # 능력치 창: 스크롤 없이 다 보이고, +를 누르고 있으면 계속 오르며, 보스 기록은 따로 있다. 역이 아닌 곳에는 '역'을 붙이지 않는다
+    r = await ev(pg, """start();P.pts=40;P.st={str:0,def:0,agi:0,vit:98,ki:0};g.recalc();G.tab='st';g.openStats();const w=document.getElementById('stw'),q=s=>w.querySelector(s),o=[w.querySelectorAll('.stp').length,w.scrollHeight<=w.clientHeight+1,!!q('.rks')];
+      const dn=k=>q('[data-k='+k+']').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})),wait=t=>new Promise(r=>setTimeout(r,t));dn('str');await wait(900);window.dispatchEvent(new PointerEvent('pointerup'));const n=P.st.str;await wait(250);o.push(n>2,P.st.str===n,P.pts===40-n);
+      dn('vit');await wait(900);window.dispatchEvent(new PointerEvent('pointerup'));o.push(P.st.vit,q('[data-k=vit]').disabled);q('[data-t=rc]').click();o.push(!!q('.rks'));q('#stx').click();o.push(w.hidden);return o""")
+    q = await ev(pg, """const R=document.getElementById('rkm'),b=document.getElementById('rkx');R.hidden=false;const o=document.getElementById('rkl');o.innerHTML='<li>가</li>'.repeat(40);const c=R.firstElementChild;c.scrollTop=9999;const x=b.getBoundingClientRect(),y=c.getBoundingClientRect(),r=[c.scrollTop>0,x.top>=y.top&&x.bottom<=y.top+80];b.click();return [...r,R.hidden,g.rkPlace({station:'청담',wave:3}),g.rkPlace({station:'한강 다리',wave:7})]""")
+    return r == [5, True, False, True, True, True, 100, True, True, True] and q == [True, True, True, '청담역 · 3번째 역', '한강 다리'], [r, q]
+
 @test('boss_report')
 async def t_report(pg):
     # 보스 성적표: 가장 좋은 평가만 남고, 낮은 평가로 덮어쓰지 않는다. 표의 보스 이름이 모두 있다
@@ -553,8 +562,8 @@ async def t_eq(pg):
 async def t_train(pg):
     # 1번째 역 정리 후 열차 선택창: '이전 역' 버튼은 숨김
     r = await ev(pg, """G.pick='d';g.newGame();G.state='play';run(30);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});G.rally=0;run(300);await new Promise(r=>setTimeout(r,1200));
-      return [document.getElementById('trc').hidden,document.querySelector('[data-tr=back]').hidden]""")
-    return r == [False, True], r
+      return [document.getElementById('trc').hidden,document.querySelector('[data-tr=back]').hidden,document.querySelectorAll('[data-tr=stay]').length]""")
+    return r == [False, True, 0], r
 
 @test('reset')
 async def t_reset(pg, reload):
@@ -1064,7 +1073,7 @@ async def t_train_dir(pg):
     # 이전 역 쪽 문 앞에 서서 "다음 역으로"를 골라도 다음 역으로 간다. 고르지 않고 문으로 걸어가면 이전 역으로 간다
     r = await ev(pg, """const o=[];for(const pick of['go','back']){start();G.wave=3;G.mxW=3;G.sv={w:3,c:0};g.setZone('plat');g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=0});G.phase='fight';P.x=12;P.z=4.4;
       for(let i=0;i<3000&&!G.trc;i++){P.x=12;P.z=4.4;P.hp=P.max;G.note=0;if(!G.trc)G.pause=false;run(1);if(i%30===0)await new Promise(r=>setTimeout(r,25))}
-      const a=!!G.trc,z=G.zone;await new Promise(r=>setTimeout(r,450));window.dispatchEvent(new KeyboardEvent('keydown',{code:pick==='go'?'Enter':'Digit3'}));for(let i=0;i<900&&!G.trans;i++)run(1);o.push([a,z,G.dir]);await new Promise(r=>setTimeout(r,600))}return o""")
+      const a=!!G.trc,z=G.zone;await new Promise(r=>setTimeout(r,450));window.dispatchEvent(new KeyboardEvent('keydown',{code:pick==='go'?'Enter':'Digit2'}));for(let i=0;i<900&&!G.trans;i++)run(1);o.push([a,z,G.dir]);await new Promise(r=>setTimeout(r,600))}return o""")
     return r == [[True, 'plat', 1], [True, 'plat', -1]], r
 
 
