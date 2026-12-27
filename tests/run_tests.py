@@ -217,6 +217,12 @@ async def t_caryaw(pg):
     r = await ev(pg, """start();const H=Math.PI/2,o=[];for(const c of [H,-H,1,-2])for(let a=-3.1;a<3.2;a+=.1)o.push(Math.abs(Math.sin(g.carYaw(a,c))));return [Math.min(...o),g.carYaw(H,-H),g.carYaw(-H,H),g.carYaw(0,H)>0,g.carYaw(0,-H)<0]""")
     return r[0] > .6 and abs(r[1] - 1.5708) < .01 and abs(r[2] + 1.5708) < .01 and r[3] and r[4], r
 
+@test('gear_repair')
+async def t_gearrep(pg):
+    # 깨진 장비 저장도 바로잡아 읽는다: 강화는 0~10, 번호가 없으면 새로 매기고, 장비가 아닌 것은 버린다
+    r = await ev(pg, """start();const D=(id,lv)=>({id,s:'vest',b:1,g:1,lv});const ok=g.gearApply({eq:{danso:{id:1,s:'danso',b:0,g:0,lv:7},vest:D(2,{})},gear:[D(3,1e9),D([],-4),D(5,'x'),D(6,9),null,'x',5],mat:{}});return [ok,P.eq.danso.lv,P.eq.vest.lv,P.gear.map(q=>q.lv),P.gear.every(q=>Number.isFinite(q.id)),new Set(P.gear.map(q=>q.id)).size]""")
+    return r == [True, 7, 0, [10, 0, 0, 9], True, 4], r
+
 @test('hall_camera')
 async def t_hallcam(pg):
     # 대합실 카메라가 편의점 벽 뒤로 들어가지 않는다
