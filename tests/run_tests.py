@@ -195,6 +195,15 @@ async def t_speed(pg):
     r = await ev(pg, """start();G.cs=null;G.mu=null;G.duelMode=false;const o=[];for(const v of[0,1,2]){g.spdSet(v,1);o.push(g.playRate())}G.duelMode=true;o.push(g.playRate());G.duelMode=false;G.cs={};o.push(g.playRate());G.cs=null;o.push(localStorage.getItem('danso3d-spd'),g.drawCfgTab().includes('data-cf="spd:1"'));document.getElementById('spdb').click();o.push(g.playRate());return o""")
     return r == [.88, .78, 1, .88, 1, '2', True, .88], r
 
+@test('stat_cap')
+async def t_statcap(pg, reload):
+    # 능력치 하나에 100포인트까지 넣을 수 있고, 저장했다가 불러와도 깎이지 않는다
+    await ev(pg, "localStorage.setItem('danso3d-prog',JSON.stringify({d:{lv:50,xp:0,pts:9,st:{str:99,def:100,agi:100,vit:0,ki:100},sk:{}},j:null,seen:[],al:[0,0]}));localStorage.setItem('danso3d-char','d');return 1")
+    pg2 = await reload()
+    r = await ev(pg2, """start();const a={...P.st};P.lv=50;P.st={str:99,def:100,agi:100,vit:0,ki:100};P.pts=9;g.recalc();document.getElementById('stb').click();
+      const B=k=>document.querySelector('#stw [data-k='+k+']');const o=[B('str').disabled,B('agi').disabled];B('str').click();o.push(P.st.str,P.pts,B('str').disabled);B('str').click();o.push(P.st.str,P.pts);return [a,o]""")
+    return r == [{'str': 99, 'def': 100, 'agi': 100, 'vit': 0, 'ki': 100}, [False, True, 100, 8, True, 100, 8]], r
+
 @test('hero_speed_ki')
 async def t_hsk(pg):
     # 단소 히어로는 자르반보다 빠르되 차이는 30% 안쪽, 기강 통은 1포인트마다 5씩 똑같이 커진다
