@@ -230,6 +230,12 @@ async def t_resume_scale(pg):
       for(const [m,k,w,lv] of[['h','locHD',1,2],['e','locD',3,30],['h','locHD',3,30]]){const q=[];for(const re of[1,0]){G.mode=m;G.pick='d';g.setChar('d');g.PR.d={lv,xp:0,pts:0,st:{str:lv*2,vit:lv*2,def:lv,agi:0,ki:0},sk:{k1:1},spt:0};for(const x in g.PR)if(/^loc/.test(x))g.PR[x]=null;g.PR[k]={route:2,w,bn:w-1,mx:w,rd:0,fd:0,rb:0,hall:0,cp:0,pw:1,bio:0,c:0,k:0,t:Date.now(),sc:10};G.resume=true;G.state='title';g.newGame();if(!re){g.enemies.splice(0);g.spawnWave()}q.push(JSON.stringify(F()))}o.push(q[0]===q[1],G.state)}return o""")
     return r == [True, 'play'] * 3, r
 
+@test('cs_hold')
+async def t_cs_hold(pg):
+    # 장면이 끝나고 어두워지는 동안 마지막 화면을 붙잡아 둔다: 전투 버튼이 잠깐 뜨거나 카메라가 튀지 않는다. 맵이 바뀌면 풀린다
+    r = await ev(pg, BIO + """g.bioSet(2);run(5);const st=document.getElementById('stage'),o=[!!G.cs,st.classList.contains('cine')];const c={...g.camPos};G.cs=null;G.trans=true;run(6);o.push(st.classList.contains('cine'),!!G.cineOn,Math.hypot(g.camPos.x-c.x,g.camPos.z-c.z)<1.5);G.trans=false;run(3);o.push(st.classList.contains('cine'),!!G.cineOn);return o""")
+    return r == [True, True, True, True, True, False, False], r
+
 @test('hall_camera')
 async def t_hallcam(pg):
     # 대합실 카메라가 편의점 벽 뒤로 들어가지 않는다
@@ -924,7 +930,7 @@ async def t_story_thread(pg):
       const rec=(b,f)=>{g.bioSet(b);skip();const L=[];let last='';f();run(6);o.cine.push(st.classList.contains('cine'));for(let i=0;i<60*50&&G.cs;i++){run(1);const t=D.textContent;if(t!==last){last=t;L.push(t)}}run(6);o.cine.push(st.classList.contains('cine'));return L.join('/')};
       o.ruin=rec(4,g.ruinOut);o.park=rec(5,g.parkOut);o.tower=rec(6,g.finale);o.top=rec(6,()=>{g.PR.seen=(g.PR.seen||[]).filter(k=>k!=='cs:chiefIn');g.chiefIntro()});return o""")
     t = r['tower']
-    ok = (r['cine'][:7] == [True, False] * 3 + [True] and 0 <= r['top'].find('나도 걸렸는데') < r['top'].find('한 병만') < r['top'].find('남 주느니') and '원장은 약 가방만' in r['ruin'] and '더 흉해졌어요' in r['ruin'] and 'CCTV' in r['park'] and '먼저 덤빈 건' in r['park']
+    ok = (r['cine'][:7] == [True, False] * 2 + [True, True, True] and 0 <= r['top'].find('나도 걸렸는데') < r['top'].find('한 병만') < r['top'].find('남 주느니') and '원장은 약 가방만' in r['ruin'] and '더 흉해졌어요' in r['ruin'] and 'CCTV' in r['park'] and '먼저 덤빈 건' in r['park']
           and 0 <= t.find('아까운 내 약') < t.find('체포합니다') < t.find('한 상자 숨겨') < t.find('마셔도 왜 안') < t.find('먼저… 드세요') < t.find('밀쳐서 미안') < t.find('돌아왔어요') < t.find('이제야 듣는구먼') < t.find('만 안 변하셨') and '뿌' not in t and '무협고수' not in t)
     return ok, r
 

@@ -357,6 +357,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | duel_round | 1:1 대결이 5판 3선승으로 끝나고, 나오면 하던 이야기가 이어하기로 남는지 |
   | gear_repair | 깨진 장비 저장을 바로잡아 읽는지(`gearApply`: 강화 0~10, 번호 새로) |
   | resume_scale | 이어 할 때 처음 깔리는 적과 역 보스에도 레벨 보정이 걸리는지(`newGame`에서 상태를 먼저 바꿈) |
+  | cs_hold | 장면이 끝나고 어두워지는 동안 마지막 화면을 붙잡아 두는지(`G.csL`) |
   | car_yaw | 객차에서 시점이 옆을 보고 멈추지 않는지(`carYaw`) |
   | smoke_clear | 싸울 때 연기가 주인공 앞과 곁에서 옅어지는지(`smkA`) |
   | slide_props | 주인공이 물건에 정면으로 부딪혀도 옆으로 미끄러져 돌아가는지(`collide`의 `P.slS`) |
