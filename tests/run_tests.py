@@ -293,6 +293,16 @@ async def t_title_fit(pg):
         out.append(await pg.evaluate("()=>{const q=i=>document.getElementById(i);for(const i of['klog','nwb','inst'])q(i).hidden=false;q('klt').textContent='카카오 로그인하면 랭킹 등록과 장비 유지가 돼요';const o=q('ov'),b=o.getBoundingClientRect(),R=i=>q(i).getBoundingClientRect(),w=R('who');return o.scrollHeight<=o.clientHeight+1&&b.bottom<=innerHeight+1&&['ovt','ovb','mds','rkb','duelb','nwb','klb','inst','who','cft'].every(i=>{const r=R(i);return r.width>0&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1})&&['nwb','klb'].every(i=>{const r=R(i);return r.right<=w.left||r.bottom<=w.top})}"))
     return all(out), out
 
+@test('title_brush')
+async def t_title_brush(pg):
+    # 시작 화면: 노선도 장식과 역 이름 안내가 없다. 붓글씨 그림은 파일로 있고, 그림을 못 받으면(시험 환경) 글자 제목과 네모 단추가 보인다
+    z = await pg.evaluate("""()=>{const o=document.getElementById('ov'),t=document.getElementById('ovt'),F=()=>getComputedStyle(t);
+      const a=[!document.querySelector('#ov .rl,#ov .rb,.badge'),!/건대입구|7호선|승강장/.test(o.innerText),t.textContent==='단소히어로'];
+      o.classList.add('nb');a.push(parseFloat(F().fontSize)>30);o.classList.remove('nb');const r=t.getBoundingClientRect();a.push(F().backgroundImage.includes('title.webp'),r.width>200&&Math.abs(r.width/r.height-3.66)<.1);o.classList.add('nb');return a}""")
+    m = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'models')
+    z += [os.path.getsize(os.path.join(m, f)) > 1000 for f in ('title.webp', 'stroke.webp')]
+    return all(z), z
+
 @test('level_persist')
 async def t_level(pg, reload):
     lv = await ev(pg, "start();g.addXp(700);run(10);return P.lv")

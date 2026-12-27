@@ -31,6 +31,7 @@
   - 다시 만들기: `tools/blender/`의 `build_station_kit.py`(승강장), `build_zone_kits.py`(대합실·계단·거리·열차 안), `build_char_kit.py`(옛 캐릭터), `build_people.py`(새 사람 몸과 옷), `build_motion.py`(동작), `build_car_kit.py`(자동차 `car-kit.glb`, 끝에 `van`을 붙이면 구급차 `van-kit.glb`), `make_floor.py`(바닥 질감). 최종본은 샘플 320 이상. 파일을 바꾸면 코드의 `?v=` 숫자를 올릴 것.
   - 사람 자료 출처: Blender Human Base Meshes(CC0), Quaternius Universal Animation Library 1·2(CC0). 원본은 저장소에 넣지 않음.
 - **화면 마감** (`fxRender`, `wet`): 바닥 반사, 빛 번짐, 명암과 색 보정. 품질 `FX.q`는 2(전부) → 1(반사 끔) → 0(전부 끔). 터치 기기는 1에서 시작하고, 느리면 저절로 한 단계씩 내려감. 구역별 값은 `FX.look`.
+- **시작 화면 (2026-12-27 사용자 요청)**: 노선도 선, 7 동그라미, 역 이름 안내를 모두 없앰. 제목은 홍보 영상 마지막 화면과 같은 붓글씨 `models/title.webp`, 시작 단추는 붓자국 `models/stroke.webp`. 색은 상아색(`#f3ede1`). 그림을 못 받으면 `#ov.nb`로 글자 제목이 나온다. 배경의 나가는 곳 안내판은 시작 화면에서만 숨긴다(`WAYS`). 아래 디자인 기준의 노선도 모양은 게임 안 창에만 해당
 - **디자인 기준 (2026-12-22 새로 정함)**: 서울 7호선 노선도. 짙은 녹흑색 바탕(`--bg`)에 7호선 올리브(`--line7`, 밝은 글씨용 `--line7hi`) 하나만 포인트, 경고·게임 오버만 주황빨강(`--red`). 각진 판과 왼쪽·위쪽 굵은 올리브 선. 글꼴은 시작 제목 Gasoek One(`--big`), 창 제목 Black Han Sans(`--ttl`), 나머지 IBM Plex Sans KR. 스타일은 `/* look: Seoul line 7 */` 묶음에 모여 있음. 버튼과 알림에 이모지를 쓰지 않음(`noEmo`가 알림에서 지움).
 - **갑옷·장갑차·로봇**: `models/gear-kit.glb`, `tools/blender/build_gear_kit.py`로 만듦(`people-m.glb`의 몸 표면을 재서 갑옷을 맞춤). 색은 게임의 `gearMat`, 단계별 부위는 `armorOn`. 3단계부터 망토(`capeOn`,`capeTick`), 치마·코트는 `skirtOn`.
 - **움직임**: 녹화 동작 고르기는 `clipFor`, 그 위에 덧붙이는 회전은 `p.add`(맞을 때 휘청임, 시선 `lookAdd`), 기울기는 `p.bank`. 주인공 기술 자세는 `P.skA`(`gb`,`es`)와 `P.throwT`.
