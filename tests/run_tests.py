@@ -436,7 +436,7 @@ async def t_police_bench_civ(pg):
 async def t_seoul(pg, reload):
     # 공항도둑 격파 -> 1번 출구 계단 -> 서울 밤거리 -> 중간 보스 3명 -> 무협고수 -> 피해자인 척하는 장면 -> 경찰 포위망, 저장은 서울부터
     r = await ev(pg, """start();const wait=ms=>new Promise(r=>setTimeout(r,ms)),o=[],kill=()=>g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1}),live=()=>g.enemies.filter(e=>e.st!=='dead');
-      G.wave=5;G.bn=3;G.sv={route:2,w:5,bn:3,mx:5,rd:1};g.enterConcourse(false);kill();P.x=22;P.hp=P.max=9999;run(90);if(G.bint)g.bossIntroEnd();kill();run(30);o.push(G.phase);
+      G.wave=5;G.bn=3;G.sv={route:2,w:5,bn:3,mx:5,rd:1};g.enterConcourse(false);kill();P.x=22;P.hp=P.max=9999;run(3);if(G.cs)G.cs.t=99;run(90);if(G.bint)g.bossIntroEnd();kill();run(30);o.push(G.phase);
       P.x=58;P.z=-.6;run(2);await wait(600);o.push(G.zone);P.x=23;run(2);await wait(600);o.push(G.zone,G.phase);
       const mids=[];for(let n=0;n<3;n++){let th=0;for(let i=0;i<900&&!live().some(e=>e.mid);i++){run(1);const L=live();if(L.length&&!L.some(e=>e.mid)){th=Math.max(th,L.length);kill()}}if(th<3)o.push('no thugs');mids.push(live().find(e=>e.mid).look.atk);kill();run(10)}o.push(mids.join());
       for(let i=0;i<900&&G.phase!=='seoulBoss';i++)run(1);const b=live().find(e=>e.boss);o.push(b&&b.look.bk,G.phase);kill();run(260);o.push(G.phase);run(900);o.push(G.inf&&!!G.pc);return o""")
@@ -554,15 +554,21 @@ async def t_bio_story(pg, reload):
           and z == ['seoul', 'bridge', 'lab', 'seoul', 'ruin', 'park', 'tower', 'ruin', 'bus', 'bus', 'plat', 0])
     return ok, [r, z]
 
+@test('han_origin')
+async def t_han_origin(pg):
+    # 한강 괴물이 나올 때 정체(버린 폐수와 쓰레기)를 말해 준다
+    r = await ev(pg, BIO + """G.wave=5;g.bioSet(2);skip();live().forEach(kill);run(20);G.phase='x';G.quiet=0;G.bmin=46;G.bmax=73.6;g.DQ.length=0;const h=g.monSpawn('han',58,0,{still:1}),D=document.getElementById('dlg'),o=[];h.bip=0;h.cd=99;for(let i=0;i<700;i++){P.hp=P.max;P.inv=9;G.pause=false;run(1);const t=D.textContent;if(D.classList.contains('on')&&o[o.length-1]!==t)o.push(t)}return o.join('/')""")
+    return 0 <= r.find('그워어') < r.find('폐수와 쓰레기') < r.find('버린 사람을'), r
+
 @test('story_thread')
 async def t_story_thread(pg):
     # 이야기 앞뒤: 병원장이 어디로 갔는지, 경찰이 왜 마음을 바꿨는지, 약이 어디서 났는지 결말 전에 나오고, 장면 중에는 공격 버튼만 보인다
     r = await ev(pg, BIO + """const o={cine:[]},D=document.getElementById('dlg'),st=document.getElementById('stage');
       const rec=(b,f)=>{g.bioSet(b);skip();const L=[];let last='';f();run(6);o.cine.push(st.classList.contains('cine'));for(let i=0;i<60*45&&G.cs;i++){run(1);const t=D.textContent;if(t!==last){last=t;L.push(t)}}run(6);o.cine.push(st.classList.contains('cine'));return L.join('/')};
-      o.ruin=rec(4,g.ruinOut);o.park=rec(5,g.parkOut);o.tower=rec(6,g.finale);return o""")
+      o.ruin=rec(4,g.ruinOut);o.park=rec(5,g.parkOut);o.tower=rec(6,g.finale);o.top=rec(6,()=>{g.PR.seen=(g.PR.seen||[]).filter(k=>k!=='cs:chiefIn');g.chiefIntro()});return o""")
     t = r['tower']
-    ok = (r['cine'] == [True, False] * 3 and '원장은 약 가방만' in r['ruin'] and '많이 먹으면 독' in r['ruin'] and 'CCTV' in r['park'] and '먼저 덤빈 건' in r['park']
-          and 0 <= t.find('한 상자 숨겨') < t.find('자수하러') < t.find('돌아왔어요') < t.find('당신만 안 변한'))
+    ok = (r['cine'][:7] == [True, False] * 3 + [True] and 0 <= r['top'].find('나도 걸렸는데') < r['top'].find('한 병만') < r['top'].find('남 주느니') and '원장은 약 가방만' in r['ruin'] and '더 흉해졌어요' in r['ruin'] and 'CCTV' in r['park'] and '먼저 덤빈 건' in r['park']
+          and 0 <= t.find('아까운 내 약') < t.find('체포합니다') < t.find('한 상자 숨겨') < t.find('자수하러') < t.find('돌아왔어요') < t.find('당신만 안 변한'))
     return ok, r
 
 @test('bio_monsters')
@@ -717,15 +723,15 @@ async def t_opening(pg, reload):
 async def t_opening_retry(pg):
     # 열차 안에서 쓰러지면 그 빌런부터 다시, 꾹 누르면 장면이 넘어간다
     r = await ev(pg, """const o=[];G.pick='d';G.opS=2;G.resume=1;g.newGame();G.resume=0;o.push(G.op,G.phase,G.cs&&G.cs.dur);run(20);kd('KeyJ');run(60);ku('KeyJ');o.push(!!G.cs,g.enemies.map(e=>e.look.name).join(),G.phase);return o""")
-    return r == [2, 'opCine', 12.8, False, '스피커폰 아저씨', 'fight'], r
+    return r == [2, 'opCine', 7.8, False, '스피커폰 아저씨', 'fight'], r
 
 @test('rival_talk')
 async def t_rival_talk(pg):
     # 라이벌전 대사: 등장, 분노, 패배와 답. 자르반으로 할 때 상대 단소히어로의 이름과 "단소는"이 바뀌지 않는다
     r = await ev(pg, """const out=[];for(const c of['d','j']){start();g.setChar(c);G.quiet=0;g.DQ.length=0;const L=g.STL('rival'),e=g.mkEnemy('brawler',P.x+6,P.z,L);e.awake=true;e.intro=0;e.cd=99;e.ubT=99;e.bip=1;const o=[],D=document.getElementById('dlg'),see=n=>{for(let i=0;i<n;i++){P.hp=P.max;P.inv=9;G.pause=false;G.note=0;e.cd=99;run(1);const t=D.firstElementChild.textContent+': '+D.lastElementChild.textContent;if(D.classList.contains('on')&&o[o.length-1]!==t)o.push(t)}};see(560);e.hp=e.max*.2;see(260);e.hp=1;g.hitEnemy(e,{dmg:99999,sb:0},1);see(420);out.push(o.filter(t=>!/무전|방송/.test(t)))}return out""")
     d, j = r
-    W = [['자르반: 멈추시오! 이 노선의 영웅은 나 하나로 족하오.', '단소히어로: 갑옷 입고 지하철 타는 양반이 누구더러 영웅이래.', '자르반: 어르신 대접은 여기까지요!', '자르반: 크윽… 허리만… 멀쩡했어도…', '단소히어로: 허리 펴고 천천히 일어나시오. 급할 것 없소.'],
-         ['단소히어로: 멈추시오! 이 노선의 영웅은 나 하나로 족하오.', '자르반: 단소 하나 들고 영웅이라? 내 검이 웃겠소.', '단소히어로: 이제 후렴이오. 꽉 잡으시오!', '단소히어로: 허허… 음 이탈이구먼.', '자르반: 좋은 승부였소. 다음엔 같은 편으로 봅시다.']]
+    W = [['자르반: 멈추시오! 이 노선의 영웅은 나 하나로 족하오.', '단소히어로: 갑옷 입고 지하철 타는 양반이 누구더러 영웅이래.', '자르반: 어르신 대접은 여기까지요!', '자르반: 크윽… 허리만… 멀쩡했어도…', '단소히어로: 천천히 일어나시오. 급할 것 없소.'],
+         ['단소히어로: 멈추시오! 이 노선의 영웅은 나 하나로 족하오.', '자르반: 단소 하나 들고 영웅이라? 내 검이 웃겠소.', '단소히어로: 이제 후렴이오. 꽉 잡으시오!', '단소히어로: 허허… 음 이탈이구먼.', '자르반: 다음엔 같은 편으로 봅시다.']]
     return all(w in x for x, ws in zip((d, j), W) for w in ws), r
 
 @test('act3_monsters')
@@ -914,13 +920,22 @@ async def t_lady_down(pg):
       const n=g.enemies.filter(q=>q.npc||q.sheriff).length,a=G.phase,b=G.sv.w;P.x=57;P.z=2.5;run(3);return [a,n,b,G.zone,G.phase,o]""")
     return r[:5] == ['upStairs', 0, 5, 'hall', 'hallApproach'] and any('낯가리는데' in x for x in r[5]) and any('딴사람' in x for x in r[5]), r
 
+@test('thief_scene')
+async def t_thief_scene(pg):
+    # 공항도둑이 나오기 전에 상황이 있다: 캐리어를 잃어버린 승객 → 편의점 장면 → 싸움. 져서 다시 오면 장면 없이 바로 싸우고, 대합실을 떠나면 배우가 남지 않는다
+    r = await ev(pg, """const D=document.getElementById('dlg'),go=()=>{const o=[];let cs=0;g.DQ.length=0;D.classList.remove('on');for(let i=0;i<300;i++)run(1);g.enterConcourse(false);G.trans=null;const see=()=>{const t=D.classList.contains('on')?D.lastElementChild.textContent:'';if(t&&!o.includes(t))o.push(t);if(G.cs)cs++};for(let i=0;i<420;i++){G.pause=false;G.note=0;P.inv=9;run(1);see()}g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=0});P.x=21;for(let i=0;i<60*22&&G.phase!=='hallBoss';i++){G.pause=false;G.note=0;P.inv=9;run(1);see()}return {o,cs,ph:G.phase,boss:g.enemies.filter(e=>e.boss).length,act:g.bioA.length}};
+      start();g.PR.seen=[];G.wave=5;const a=go();G.cs=null;const b=go();const e=G.hallBoss;e.hp=0;e.st='dead';for(let i=0;i<700;i++){G.pause=false;G.note=0;run(1)}const ex=G.phase,H=G.hc,near=Math.hypot(H.own.x-H.bag.position.x,H.own.z-H.bag.position.z)<1||[H.own.x,H.own.z,H.own.anim];g.setZone('plat');return {a,b,ex,near,left:g.bioA.length,hc:!!G.hc}""")
+    t = '|'.join(r['a']['o'])
+    return (all(k in t for k in ('노란 캐리어', '계산하셔야죠', '기내용', '제 캐리어예요', '매입했냐')) and r['a']['cs'] > 600 and r['b']['cs'] == 0 and all(r[k]['ph'] == 'hallBoss' and r[k]['boss'] == 1 and r[k]['act'] == 2 for k in 'ab')
+            and r['ex'] == 'hallExit' and r['near'] and r['left'] == 0 and not r['hc']), [r['ex'], r['near'], r['left'], r['hc'], [[r[k][x] for x in ('cs', 'ph', 'boss', 'act')] for k in 'ab'], t[-90:], r['b']['o']]
+
 @test('talk_rule')
 async def t_talk_rule(pg):
     # 방송은 안내만 하고 주인공을 부르지 않는다. 부탁은 눈앞에 서서 주인공을 보는 승객이 한다. 첫차에는 마스크 쓴 청년이 없다
     import re
     src = open(FILE, encoding='utf-8').read(); pa = re.findall(r"\bPA,'([^']*)'", src); tr = src[src.index('function firstTrain'):src.index('function firstTrain') + 5000]
     r = await ev(pg, """start();G.quiet=0;const w=n=>new Promise(r=>setTimeout(r,n)),o=[];for(const z of['train','plat','train']){G.pause=false;G.note=0;g.DQ.length=0;g.goZone(z);await w(600);run(2);const n=g.npcs.map(q=>[Math.hypot(q.x-P.x,q.z-P.z),Math.cos(q.ang-Math.atan2(P.x-q.x,P.z-q.z))]).filter(q=>q[0]<2.6&&q[1]>.9).length;o.push([G.zone,n>0,(G.ms[0]||{}).giver||''])}return o""")
-    return ('무전)' not in src and '(방송)' not in src and len(pa) >= 4 and not any(k in x for x in pa for k in ('단소히어로', '어르신', '부탁')) and '마스크' not in tr
+    return ('무전)' not in src and '(방송)' not in src and len(pa) >= 3 and not any(k in x for x in pa for k in ('단소히어로', '어르신', '부탁')) and '마스크' not in tr
             and [q[0] for q in r] == ['train', 'plat', 'train'] and all(q[1] for q in r if q[2] == '승객')), [pa, r]
 
 @test('heavy_skills')
