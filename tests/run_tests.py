@@ -236,6 +236,12 @@ async def t_cs_hold(pg):
     r = await ev(pg, BIO + """g.bioSet(2);run(5);const st=document.getElementById('stage'),o=[!!G.cs,st.classList.contains('cine')];const c={...g.camPos};G.cs=null;G.trans=true;run(12);o.push(st.classList.contains('cine'),!!G.cineOn,Math.hypot(g.camPos.x-c.x,g.camPos.z-c.z)<1.5);G.trans=false;run(12);o.push(st.classList.contains('cine'),!!G.cineOn);/* 싸우다가 화면이 바뀔 때는 숨기지 않는다 */G.trans=true;run(12);o.push(st.classList.contains('cine'));return o""")
     return r == [True, True, True, True, True, False, False, False], r
 
+@test('cs_cut')
+async def t_cs_cut(pg):
+    # 장면이 끝나면 카메라가 반대로 홱 돌거나 멀리서 날아오지 않고 주인공 뒤로 바로 온다. 비슷한 자리면 부드럽게 잇는다
+    r = await ev(pg, BIO + """g.bioSet(3);run(5);const m=(dx,tx)=>{G.cs={t:0,i:0,dur:9,ev:[],end(){},cam:()=>[P.x+dx,2,P.z,P.x+tx,1.3,P.z]};run(20);G.cs=null;run(1);const d=Math.hypot(g.camPos.x-P.x,g.camPos.z-P.z);run(80);return [d,Math.hypot(g.camPos.x-P.x,g.camPos.z-P.z),+P.x.toFixed(2)]};P.x=20;g.setYaw(0);m(3,-1);const a=m(3,-1),b=m(12,20),c=m(-5.6,1);return [a,b,c].map(q=>+Math.abs(q[0]-q[1]).toFixed(2))""")
+    return r[0] < .3 and r[1] < .3 and r[2] > .3, r
+
 @test('hall_camera')
 async def t_hallcam(pg):
     # 대합실 카메라가 편의점 벽 뒤로 들어가지 않는다
