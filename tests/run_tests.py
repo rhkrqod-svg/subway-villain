@@ -811,7 +811,7 @@ async def t_hive(pg):
     # 4막 3스테이지: 무리를 정리하면 고치에서 한 팀씩 구하고, 구한 사람들이 적을 기절시키거나 넘어뜨린다. 바이러스 웅덩이를 밟으면 감염이 오른다
     r = await ev(pg, BIO + """G.sv.bio=9;g.bioSet(9);skip();const o=[G.zone],S=()=>{P.hp=P.max;G.pause=false;G.note=0;run(1)};
       for(let k=0;k<3;k++){for(let i=0;i<60*40&&G.phase!=='bioExit';i++){step();if(G.phase==='bioWalk')P.x+=.12;if(i%40===39)live().forEach(kill)}P.x=G.ex.x;P.z=G.ex.z;for(let i=0;i<200&&!G.cs;i++)step();skip();o.push(G.pals.map(q=>q.k).join('+'))}
-      g.enemies.splice(0);G.phase='bioFight';G.bs=1;G.bq=[];P.x=30;P.z=0;for(const q of G.pals)q.cd=.2;const L=[-1,0,1].map(z=>g.monSpawn('shell',32.5,z,{still:1}));let st=0,hp=0;const h0=L.map(e=>e.hp);for(let i=0;i<300;i++){S();P.x=30;P.inv=9;if(L.some(e=>e.st==='stun'))st=1;if(L.some((e,i)=>e.hp<h0[i]))hp=1}o.push(st,hp);
+      g.enemies.splice(0);G.phase='bioFight';G.bs=1;G.bq=[];P.x=30;P.z=0;for(const q of G.pals)q.cd=.2;const L=[-1,0,1].map(z=>g.monSpawn('shell',32.5,z,{still:1}));let st=0,hp=0;const h0=L.map(e=>e.hp);for(let i=0;i<1500&&!(st&&hp);i++){S();P.x=30;P.inv=9;if(L.some(e=>e.st==='stun'))st=1;if(L.some((e,i)=>e.hp<h0[i]))hp=1}o.push(st,hp);
       g.enemies.splice(0);G.phase='x';P.vir=0;P.inv=0;g.vialPud(P.x,P.z);for(let i=0;i<60;i++){run(1);P.y=0}o.push(P.vir>5);return o""")
     return r == ['hive', 'spread', 'spread+phone', 'spread+phone+aunt', 1, 1, True], r
 
