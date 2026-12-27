@@ -576,6 +576,13 @@ async def t_ki_capacity(pg):
       P.st.ki=2;return [d0,d2,j0,cap()]""")
     return r == [100, 110, 100, 110], r
 
+@test('bus_door')
+async def t_bus_door(pg):
+    # 심야버스는 가로수, 가로등, 자전거가 문 앞을 막지 않는 자리에 선다
+    r = await ev(pg, """start();P.lv=40;G.wave=5;G.bn=5;g.enemies.length=0;G.hallCleared=true;g.enterSeoul();const o=[];for(const x of [4,8,12,16,20,27,31,34,40,46,52]){g.enemies.length=0;P.x=x;P.z=4;g.pcEnd();run(3);const d=G.busG.userData.tx+4;
+      o.push(Math.min(...g.seoul.userData.cols.filter(c=>c.z<-4&&c.z>-8).map(c=>Math.abs(c.x-d)-c.r)));g.scene.remove(G.busG);for(const c of G.busG.userData.c||[]){const L=g.seoul.userData.cols,i=L.indexOf(c);if(i>=0)L.splice(i,1)}G.busG=null}return Math.min(...o)""")
+    return r > 1.2, r
+
 @test('cs_door')
 async def t_cs_door(pg):
     # 첫차 타는 장면: 뒤따라온 승객은 다 타고, 남은 넷은 문 앞을 비켜 선다. 다음 장면에서 영웅은 자리에 앉는다
