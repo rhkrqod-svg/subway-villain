@@ -257,6 +257,21 @@ async def t_stat_window(pg):
     q = await ev(pg, """const R=document.getElementById('rkm'),b=document.getElementById('rkx');R.hidden=false;const o=document.getElementById('rkl');o.innerHTML='<li>가</li>'.repeat(40);const c=R.firstElementChild;c.scrollTop=9999;const x=b.getBoundingClientRect(),y=c.getBoundingClientRect(),r=[c.scrollTop>0,x.top>=y.top&&x.bottom<=y.top+80];b.click();return [...r,R.hidden,g.rkPlace({station:'청담',wave:3}),g.rkPlace({station:'한강 다리',wave:7})]""")
     return r == [5, True, False, True, True, True, 100, True, True, True] and q == [True, True, True, '청담역 · 3번째 역', '한강 다리'], [r, q]
 
+@test('stat_phone')
+async def t_stat_phone(pg):
+    # 폰 크기에서도 능력치 다섯 줄이 스크롤 없이 다 보이고, 제목 하나뿐인 창은 제목이 닫기 버튼과 같은 줄에 있다
+    v = pg.viewport_size
+    o = []
+    try:
+        for w, h in ((844, 390), (667, 375)):
+            await pg.set_viewport_size({'width': w, 'height': h})
+            o.append(await ev(pg, """start();P.pts=12;P.lv=40;G.tab='st';await new Promise(r=>setTimeout(r,250));g.openStats();const w=document.getElementById('stw'),a=[w.scrollHeight-w.clientHeight];w.querySelector('#stx').click();
+              for(const t of['eq','it','dx','cf']){G.tab=t;g.openStats();const h=[...w.querySelectorAll('h3')],x=w.querySelector('#stx').getBoundingClientRect(),y=h[0].getBoundingClientRect();a.push(h.length===1&&!!h[0].closest('.tabs')&&Math.abs(x.top+x.height/2-y.top-y.height/2)<12);w.querySelector('#stx').click()}return a"""))
+    finally:
+        if v:
+            await pg.set_viewport_size(v)
+    return all(q[0] <= 1 and all(q[1:]) for q in o), o
+
 @test('rank_window')
 async def t_rank_window(pg):
     # 랭킹 창: 10위 밖인 내 기록은 맨 아래 덧붙고 내 줄이 표시된다. 1:1 대결 탭도 창 안에서 바뀐다
