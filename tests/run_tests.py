@@ -269,7 +269,7 @@ async def t_down_talk(pg):
 async def t_touch_labels(pg):
     # 폰 버튼: 두 주인공 모두 '공격'이고 아이콘이 실제로 있다
     r = await ev(pg, """const o=[];for(const c of['d','j']){g.setChar(c);G.pick=c;g.newGame();run(5);const b=[...document.querySelectorAll('svg.bi use')].map(u=>u.getAttribute('href')||u.getAttribute('xlink:href'));o.push([document.querySelector('#tA .lb')?.textContent,b.length,b.every(h=>document.querySelector(h))])}return o""")
-    return all(x[0] == '공격' and x[1] == 9 and x[2] for x in r), r
+    return all(x[0] == '공격' and x[1] == 11 and x[2] for x in r), r
 
 @test('title_pick')
 async def t_title_pick(pg):
@@ -333,12 +333,12 @@ async def t_guard_break_interrupt(pg):
 async def t_skill_tree_unlock(pg, reload):
     r = await ev(pg, """start();P.lv=10;P.spt=3;G.tab='sk';g.drawStats();
       const box=document.getElementById('stw'),result=[box.querySelectorAll('[data-sk^=uk]').length];
-      for(const key of ['k1','k2','s3']){const sel='[data-sk='+key+']';box.querySelector(sel).click();result.push(box.querySelector(sel).textContent.includes('1/5'))}
+      for(const key of ['k1','k2','s3']){box.querySelector('[data-ss='+key+']').click();box.querySelector('[data-sk='+key+']').click();result.push(box.querySelector('[data-ss='+key+']').textContent.includes('1/5'))}
       return [...result,P.spt]""")
-    await ev(pg, """const key='danso3d-prog',save=JSON.parse(localStorage.getItem(key));save.d.sk={uk1:1,uk2:1,k2:5,uk3:1};save.d.spt=0;localStorage.setItem(key,JSON.stringify(save));return true""")
+    await ev(pg, """const key='danso3d-prog',save=JSON.parse(localStorage.getItem(key));save.d.sk={uk1:1,uk2:1,k2:5,uk3:1,k3:2,o2:1};save.d.spt=0;localStorage.setItem(key,JSON.stringify(save));return true""")
     pg2 = await reload()
     migrated = await ev(pg2, "G.pick='d';g.newGame();return [P.sk.k1,P.sk.k2,P.sk.s3,P.spt,Object.keys(P.sk).some(k=>k.startsWith('uk'))]")
-    return r == [0, True, True, True, 0] and migrated == [1, 5, 1, 1, False], [r, migrated]
+    return r == [0, True, True, True, 0] and migrated == [1, 5, 1, 4, False], [r, migrated]
 
 @test('difficulty')
 async def t_diff(pg):
@@ -1180,6 +1180,35 @@ async def t_portrait(pg):
     await q.set_viewport_size({'width': 760, 'height': 390}); await q.wait_for_timeout(500); d = await q.evaluate(J); await c.close()
     # 세로 화면에서 아래로 밀면 눕힌 화면에서는 오른쪽, 오른쪽으로 밀면 위(앞)
     return a == [True, True, 0, 0, 390, 760] and b == [True, 1, 0, 0, 1] and d == [False, True, 0, 0, 760, 390], [a, b, d]
+
+@test('skill_line')
+async def t_skill_line(pg):
+    # 스킬 노선도: 환승역은 하나만 고르고 공짜로 바꾸며, 모두 되돌리면 포인트가 그대로 돌아온다
+    r = await ev(pg, """start();P.lv=20;P.spt=4;P.sk={};G.tab='sk';g.openStats?0:0;G.pause=true;g.drawStats();const b=document.getElementById('stw'),C=q=>b.querySelector(q).click(),o=[b.querySelectorAll('[data-ss]').length,b.querySelectorAll('table').length];
+      C('[data-ss=ax1]');C('[data-sk=ax1]');o.push(P.spt,P.sk.ax1);C('[data-ss=ax2]');C('[data-sk=ax2]');o.push(P.spt,!!P.sk.ax1,P.sk.ax2);C('[data-ss=s1]');C('[data-sk=s1]');C('[data-sk=s1]');o.push(P.spt,P.sk.s1);C('[data-sr]');o.push(P.sk.s1);C('[data-sr]');o.push(P.spt,Object.keys(P.sk).length);P.lv=1;g.drawStats();C('[data-ss=ay1]');o.push(b.querySelector('[data-sk=ay1]').disabled);G.pause=false;return o""")
+    return r == [27, 0, 3, 1, 3, False, 1, 1, 2, 2, 4, 0, True], r
+
+@test('new_actives')
+async def t_new_actives(pg):
+    # 새 기술: 소리 화살과 검기는 줄 선 적을 모두 꿰뚫고, 신명과 기사의 맹세는 한동안 피해와 속도를 올렸다가 끝난다
+    out = []
+    for c in 'dj':
+        out.append(await ev(pg, "const c='" + c + "';" + """start();if(c==='j'){G.pick='j';g.newGame();G.state='play';run(20);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(100);G.phase='fight';G.arrFn=null}G.cs=null;P.lv=12;P.sk={e1:1,b1:1};P.x=20;P.z=0;P.ang=Math.PI/2;for(const q of g.props)q.x=999;
+          const E=[4,7,10].map(d=>{const e=boss('umb');e.boss=false;e.x=20+d;e.z=0;e.st='stun';e.stT=9;return e}),o=[];P.inv=9;P.ki=200;const h=E.map(e=>e.hp);tap('KeyE');o.push(Math.round(P.ki)<=165);run(90);o.push(E.every((e,i)=>e.hp<h[i]),g.waves.length);
+          Math.random=()=>.99;const hit=()=>{const e=E[0];e.st='stun';e.stT=9;e.hp=1500;g.hitEnemy(e,{dmg:100,aoe:1,nb:1},1);return 1500-e.hp};P.ki=100;const a=hit(),s=g.aspd();tap('KeyC');run(40);const d=hit();o.push(Math.round(d/a*10)/10,g.aspd()>s);run(60*9);o.push(Math.round(hit()/a*10)/10,Math.abs(g.aspd()-s)<1e-6);return o"""))
+    ok = [True, True, 0, 1.2, True, 1, True]
+    return out == [ok, ok], out
+
+@test('skill_effects')
+async def t_skill_effects(pg):
+    # 패시브: 오뚝이, 배수진, 반격 파동, 끝장내기와 기선 제압, 연속 대시, 숨 고르기, 만충
+    r = await ev(pg, """start();G.cs=null;Math.random=()=>.99;P.lv=20;const o={},e=boss('umb');face(e);P.max=1000;const hurt=(h,d)=>{P.hp=h;P.inv=0;P.guard=false;P.dashT=0;P.dead=false;const a=P.hp;g.hurtPlayer(e,d);return a-P.hp};
+      P.sk={};const base=hurt(300,100);P.sk={py2:1};o.back=Math.round(hurt(300,100)/base*100)/100;P.sk={py1:1};hurt(50,900);o.up=[P.hp,P.dead];
+      const hit=k=>{e.st='walk';e.gdCd=1e9;e.max=2000;e.hp=k*2000;const h=e.hp;g.hitEnemy(e,{dmg:120,aoe:1,nb:1},1);return h-e.hp};P.sk={};const n=hit(.5),n2=hit(.2),n3=hit(.95);P.sk={ay1:1};o.fin=[hit(.5)===n,Math.round(hit(.2)/n2*20)/20];P.sk={ay2:1};o.first=[hit(.5)===n,Math.round(hit(.95)/n3*20)/20];
+      P.sk={px1:1};const q=boss('flora');q.boss=false;q.hp=q.max=2000;q.x=P.x-1.5;q.z=0;P.guard=true;P.guardT=0;P.inv=0;P.dead=false;P.hurtT=0;P.ang=Math.PI/2;const qh=q.hp;g.hurtPlayer(e,10);o.wave=q.hp<qh;
+      P.guard=false;P.hurtT=0;P.sk={};P.dashCd=0;P.dashT=0;P.inv=9;tap('ShiftLeft');run(16);const t=P.sinceDash;tap('ShiftLeft');o.one=P.sinceDash>t;run(60);P.sk={sy1:1};tap('ShiftLeft');run(16);tap('ShiftLeft');o.two=P.sinceDash<.05;run(90);
+      P.sk={sx1:1};P.ki=0;q.hp=1;q.st='walk';g.hitEnemy(q,{dmg:50,aoe:1,nb:1,kiSkill:true},1);o.kill=Math.round(P.ki);return o""")
+    return r == dict(back=.8, up=[1, False], fin=[True, 1.25], first=[True, 1.2], wave=True, one=True, two=True, kill=4), r
 
 async def main():
     html = open(FILE, encoding='utf-8').read()
