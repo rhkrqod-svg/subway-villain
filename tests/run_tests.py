@@ -1350,6 +1350,18 @@ async def t_skill_effects(pg):
       P.sk={sx1:1};P.ki=0;q.hp=1;q.st='walk';g.hitEnemy(q,{dmg:50,aoe:1,nb:1,kiSkill:true},1);o.kill=Math.round(P.ki);return o""")
     return r == dict(back=.8, up=[1, False], fin=[True, 1.25], first=[True, 1.2], wave=True, one=True, two=True, kill=4), r
 
+@test('note_waits')
+async def t_note_waits(pg):
+    # 안내 창(레벨업 등)은 이야기 장면을 가리지 않는다: 장면이 끝난 뒤에 뜬다
+    r = await ev(pg, BIO + """const w=n=>new Promise(r=>setTimeout(r,n)),N=document.getElementById('note'),o=[];g.bioSet(2);G.note=0;G.pause=false;N.hidden=true;o.push(!!G.cs);g.notice('시험','장면 중',0,1);await w(900);run(5);o.push(!!G.cs,N.hidden,G.pause);skip();g.enemies.splice(0);await w(1600);o.push(!!G.cs,N.hidden,G.pause);return o""")
+    return r == [True, True, True, False, False, False, True], r
+
+@test('item_pull')
+async def t_item_pull(pg):
+    # 떨어진 것은 1.7m 안에 오면 끌려와 주워지고, 멀면 그대로 있고, 이야기 장면 중에는 보이지 않는다
+    r = await ev(pg, """start();G.cs=null;for(const e of g.enemies)e.st='dead';g.items.splice(0);P.bag.length=0;P.inv=99;P.x=20;P.z=0;P.vx=P.vz=0;g.dropItem('drink',21.4,0);g.dropItem('drink',24,0);const o=[g.items.length];run(100);o.push(P.bag.length,g.items.length,Math.abs(g.items[0].x-24)<.01,g.items[0].g.visible);return o""")
+    return r == [2, 1, 1, True, True], r
+
 @test('names')
 async def t_names(pg):
     # 코드 검사: 선언하기 전에 쓰는 이름, 어디에도 없는 이름이 없어야 한다 (차를 반쯤 부술 때 나던 오류 같은 것)
