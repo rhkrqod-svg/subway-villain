@@ -576,6 +576,16 @@ async def t_ki_capacity(pg):
       P.st.ki=2;return [d0,d2,j0,cap()]""")
     return r == [100, 110, 100, 110], r
 
+@test('train_retry')
+async def t_train_retry(pg):
+    # 역을 깨고 열차에서 쓰러지면 깬 역을 다시 싸우지 않고 열차가 들어오는 데서 잇는다. 다음 역에 가면 그 역 빌런은 그대로 나온다
+    r = await ev(pg, """const L=()=>g.enemies.filter(e=>e.st!=='dead'&&!e.sheriff).length,o=[];for(const k in g.PR)if(/^loc/.test(k))g.PR[k]=null;
+      G.pick='d';G.mode='e';g.PR.locD={route:2,w:2,bn:1,mx:2,rd:0,fd:0,c:0,t:Date.now(),sc:100};G.resume=1;g.newGame();o.push(G.wave,L()>0);
+      for(const e of g.enemies){e.hp=0;e.st='dead'}run(30);o.push(G.phase,g.PR.locD.k);G.ptr=null;G.arrFn=null;g.goZone('train');for(let i=0;i<40&&G.trans;i++){await new Promise(r=>setTimeout(r,100));run(1)}o.push(G.zone);
+      G.state='over';g.newGame();o.push(G.zone,G.wave,L());run(400);o.push(G.phase==='open'||G.phase==='arrive');G.askW=0;G.trc=0;G.pause=false;
+      g.PR.locD={...g.PR.locD,w:3,k:0,c:0};g.newGame();o.push(G.wave,L()>0,G.sv.k);G.resume=0;return o""")
+    return r == [2, True, 'arrive', 1, 'train', 'plat', 2, 0, True, 3, True, 0], r
+
 @test('save_resume')
 async def t_save(pg, reload):
     await ev(pg, "localStorage.setItem('danso3d-prog',JSON.stringify({d:null,j:null,seen:[],al:[0,0],locD:{route:2,w:3,bn:2,mx:3,rd:0,fd:0,c:1,t:Date.now(),sc:100},locDJ:{w:2,bn:1,mx:2,t:Date.now()}}));localStorage.setItem('danso3d-mode','e');localStorage.setItem('danso3d-char','d');return 1")
