@@ -1394,7 +1394,7 @@ function xpNeed(level){
   return 60+40*completed+4*completed*completed+12*scaling+4*scaling*scaling;
 }
 const KI_MAX=100,KI_CAP_PER_POINT=10,KI_GAIN_PER_POINT=.03,KI_SKILLS=[["tGB","guardBreak",30],["tES","escape",50],["tS","sp",120],["tMU","mu",200],["tWV","wave",40],["tRG","rage",90]];
-function kiSkillName(key){return ({guardBreak:PCH==="j"?"발도술":"헛점찌르기",escape:PCH==="j"?"일도양단":"음파밀치기",sp:PCH==="j"?"휠윈드":"단소 불기",mu:PCH==="j"?"일섬천검":"무음난무",wave:PCH==="j"?"검기":"소리 화살",rage:PCH==="j"?"기사의 맹세":"신명"})[key]}
+function kiSkillName(key){return ({guardBreak:PCH==="j"?"발도술":"헛점찌르기",escape:PCH==="j"?"대지강타":"음파밀치기",sp:PCH==="j"?"휠윈드":"단소 불기",mu:PCH==="j"?"일섬천검":"무음난무",wave:PCH==="j"?"검기":"소리 화살",rage:PCH==="j"?"기사의 맹세":"신명"})[key]}
 function areaBase(fin){return PCH==="j"?(fin?26:9):(fin?54:22)}
 function kiMax(){return KI_MAX+KI_CAP_PER_POINT*(P.st?.ki|0)}
 /* 기강 얻는 양 배율 (1:1 대결은 따로) */
@@ -1418,8 +1418,8 @@ function lvUnlock(l){const u=UNL[l];setTimeout(()=>{if(G.state==='play')notice(u
    배열로 묶은 두 개는 환승역: 하나만 고를 수 있고 언제든 공짜로 바꾼다. v(r)은 r포인트일 때의 [이름, 값] */
 const pc=(n,k)=>r=>[[n,'+'+Math.round(k*r*100)+'%']];
 const SKN={
-  k1:{ki:'guardBreak',m:5,lv:2,d:()=>PCH==='j'?'길목의 적을 베며 지나가고 막기를 깬다':'떨어진 적에게 파고들어 막기를 깬다',v:r=>[['피해','+'+r*10+'%'],['기절','+'+(r*.15).toFixed(2)+'초']]},
-  k2:{ki:'escape',m:5,lv:5,d:()=>PCH==='j'?'뛰어올라 둘레를 내려찍는다':'둘레를 밀친다. 적이 공격할 때 쓰면 시간이 느려진다',v:r=>[['피해','+'+r*12+'%'],['기절','+'+(r*.2).toFixed(1)+'초']]},
+  k1:{ki:'guardBreak',m:5,lv:2,d:()=>PCH==='j'?'제자리에서 앞의 적을 한 번에 베고 막기를 깬다':'떨어진 적에게 파고들어 막기를 깬다',v:r=>[['피해','+'+r*10+'%'],['기절','+'+(r*.15).toFixed(2)+'초']]},
+  k2:{ki:'escape',m:5,lv:5,d:()=>PCH==='j'?'뛰어올라 땅을 내리쳐 둘레를 날린다':'둘레를 밀친다. 적이 공격할 때 쓰면 시간이 느려진다',v:r=>[['피해','+'+r*12+'%'],['기절','+'+(r*.2).toFixed(1)+'초']]},
   e1:{ki:'wave',m:5,lv:7,d:()=>(PCH==='j'?'칼바람을':'소리를')+' 날려 멀리 있는 적까지 꿰뚫는다',v:r=>[['피해','+'+r*10+'%']]},
   s3:{ki:'sp',m:5,lv:10,d:()=>PCH==='j'?'돌면서 적을 빨아들여 벤다':'적을 끌어모은 뒤 날려 버린다',v:r=>[['피해','+'+r*12+'%'],['지속','+'+(r*.3).toFixed(1)+'초']]},
   b1:{ki:'rage',m:5,lv:12,d:()=>'한동안 더 세게, 더 빠르게 싸운다',v:r=>[['지속',7+r+'초'],['피해','+20%'],['공격 속도','+12%']]},
@@ -3268,11 +3268,11 @@ function hurtPlayer(e,d,ub){
 }
 const TIPS={bin:['🗑 쓰레기통','집기(F)로 집으면 버튼이 [던지기]로 바뀌어요. 던지기나 공격 버튼으로 던져 보세요'],bench:['🪑 의자','집기(F)로 집으면 버튼이 [던지기]로 바뀌어요. 빌런에게 던져 보세요'],vend:['🥤 자판기','부수면 가끔 체력 또는 기 회복 아이템 한 개가 나와요'],fire:['🚨 화재경보기','때려서 부숴보세요. 경보가 울려 주변 빌런이 기절해요']};let tipSeen=null,tipT=0;
 function tipTick(dt){if(G.mode!=='e'||G.zone!=='plat'||P.dead||DU.on)return;tipT-=dt;if(tipT>0)return;tipT=.3;if(!tipSeen){try{tipSeen=JSON.parse(localStorage.getItem('danso3d-tips')||'{}')}catch(e){tipSeen={}}}for(const p of props){const t=TIPS[p.type];if(!t||p.dead||tipSeen[p.type]||!inZone(p))continue;if(Math.hypot(P.x-p.x,P.z-p.z)<2.3){tipSeen[p.type]=1;try{localStorage.setItem('danso3d-tips',JSON.stringify(tipSeen))}catch(e){}/* 싸우는 도중 게임을 멈추지 않게 위쪽 안내 글로만 보여 준다 */banner(t[0],t[1],4.2);ringFx(p.x,1,p.z,0xffd23a,1.4);break}}}
-/* 헛점찌르기와 발도술이 파고드는 거리 */
-const GBR=6.5;
+/* 헛점찌르기가 파고드는 거리, 발도술이 닿는 거리(제자리) */
+const GBR=6.5,IAIR=3.2;
 function targetGuardBreak(){
   const [fx,fz]=fwd(P.ang);
-  let target=null,closest=GBR;
+  let target=null,closest=PCH==='j'?IAIR:GBR;
   for(const e of enemies){
     const dx=e.x-P.x,dz=e.z-P.z,dist=Math.hypot(dx,dz);
     if(e.core||e.robo||e.st==='dead'||e.atkKind==='ub'||e.hideT>0||dist>=closest||dx*fx+dz*fz<dist*(dist>3?.7:.35)||Math.abs(e.y-P.y)>1.5)continue;
@@ -3317,11 +3317,11 @@ function starRain(e,n){const a=n*2.4,r=.4+(n%5)*.5,x=e.x+sin(a)*r,z=e.z+cos(a)*r
 const cutTex=()=>kitOff()?null:FXT.cut||(FXT.cut=ctex(512,64,(c,w,h)=>{c.clearRect(0,0,w,h);for(const[t,o]of[[30,.10],[17,.2],[8,.55],[3,1]]){c.fillStyle='rgba(255,255,255,'+o+')';c.beginPath();c.moveTo(0,h/2);c.quadraticCurveTo(w*.55,h/2-t,w,h/2);c.quadraticCurveTo(w*.55,h/2+t,0,h/2);c.fill()}}));
 function muSlash(x,y,z,n){const K=kitOff(),m=new T.Mesh(K?geo('mus',()=>new T.BoxGeometry(2.8,.03,.05)):geo('mus2',()=>{const a=new T.PlaneGeometry(3.6,.3),b=new T.PlaneGeometry(3.6,.3);b.rotateX(PI/2);const g=new T.BufferGeometry();for(const k of['position','normal','uv']){const p=a.attributes[k].array,q=b.attributes[k].array,A=new Float32Array(p.length+q.length);A.set(p);A.set(q,p.length);g.setAttribute(k,new T.BufferAttribute(A,k==='uv'?2:3))}const i=[...a.index.array];g.setIndex(i.concat(i.map(v=>v+4)));return g}),new T.MeshBasicMaterial({map:cutTex(),side:T.DoubleSide,color:n%3?0xffe08a:0xffffff,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.9}));m.position.set(x+(K?0:(Math.random()-.5)*1.3),y,z+(K?0:(Math.random()-.5)*1.3));m.rotation.set(0,Math.random()*PI,(Math.random()-.5)*1.6);scene.add(m);let age=0;
   fxs.push({m,slash:1,life:.7,max:.7,up:f=>{if(!f.go){f.life=f.max;if(!K){age++;m.material.opacity=.32+.68*Math.exp(-age/7)}return}const k=f.life/f.max;m.material.opacity=k;m.scale.set(1+(1-k)*.8,1+(1-k)*2.2,1+(1-k)*2.2)}})}
-/* 헛점찌르기: 떨어진 적에게 파고들어 찌른다. 발도술: 길목의 적을 모두 베며 뒤로 빠져나간다 */
+/* 헛점찌르기: 떨어진 적에게 파고들어 찌른다. 발도술: 제자리에서 앞의 적을 한 번에 벤다 */
 function gbStart(e){const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||.01,rch=1.5+(e.bw||0)+(e.tank?.6:0);P.ang=Math.atan2(dx,dz);
-  if(PCH==='j'){const x=P.x,z=P.z,fx=dx/d,fz=dz/d,L=d+(e.boss||e.tank||e.bw>.3?1.2:1.9)+(e.bw||0);gbHit(e);
-    for(const q of enemies){if(q===e||q.st==='dead'||q.npc||q.hideT>0||q.robo||q.core)continue;const ax=q.x-x,az=q.z-z,al=ax*fx+az*fz;if(al>-.3&&al<L+.4&&abs(ax*fz-az*fx)<1.15&&abs(q.y-P.y)<1.5)hitEnemy(q,{dmg:20*(1+.1*SKL('k1')),aoe:1,kiSkill:true,nb:1},1)}
-    beamFx(x,z,x+fx*L,z+fz*L,0xffe08a);P.lg={k:'thru',a:P.ang,t:.16,v:L/.16};P.inv=Math.max(P.inv,.36);sfx.dash();return}
+  if(PCH==='j'){const f=fwd(P.ang);gbHit(e);
+    for(const q of enemies){if(q===e||q.st==='dead'||q.npc||q.hideT>0||q.robo||q.core)continue;const ax=q.x-P.x,az=q.z-P.z,l=Math.hypot(ax,az)||.01;if(l<IAIR+(q.bw||0)&&(ax*f[0]+az*f[1])/l>.35&&abs(q.y-P.y)<1.5)hitEnemy(q,{dmg:20*(1+.1*SKL('k1')),aoe:1,kiSkill:true,nb:1},1)}
+    crescentFx(P.x+f[0]*.2,1.05,P.z+f[1]*.2,P.ang,-.12,0xffe2a0,2.2,.3);crescentFx(P.x+f[0]*.2,1.2,P.z+f[1]*.2,P.ang,.1,0xff7a18,1.9,.4);P.inv=Math.max(P.inv,.2);noise(.14,.3,3200);return}
   if(d<=rch){gbHit(e);return}
   P.lg={k:'thrust',e,t:.32,rch};P.throwT=P.skD=.5;P.skA='gb';P.inv=Math.max(P.inv,.4);dust(P.x,P.z,6);sfx.dash();noise(.12,.15,1800)}
 function gbHit(target){
@@ -3346,7 +3346,7 @@ function gbHit(target){
 }
 /* 음파밀치기: 적이 공격하려는 순간에 쓰면 1.8초 동안 적의 시간이 느려진다 */
 function witch(){if(!enemies.some(e=>(e.st==='wind'||e.st==='strike')&&!e.npc&&Math.hypot(e.x-P.x,e.z-P.z)<6))return;P.wt=1.8;ftext(P.x,2.7,P.z,'완벽한 순간! 시간이 느려진다','crit');tone(1200,.9,'sine',.16,300);shellFx(P.x,1.1,P.z,0xb9a0ff,8,.8)}
-/* 일도양단: 가까운 적 쪽으로 뛰어올라 내려찍는다 */
+/* 대지강타: 가까운 적 쪽으로 뛰어올라 내려찍는다 */
 function leapStart(){let b=null,bd=5.5;const f=fwd(P.ang);for(const e of enemies){if(e.st==='dead'||e.npc||e.hideT>0)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);if(d<bd&&(d<1.6||(dx*f[0]+dz*f[1])/d>.3)){bd=d;b=e}}
   if(b)P.ang=Math.atan2(b.x-P.x,b.z-P.z);const L=b?Math.max(0,bd-1.1-(b.bw||0)):1.6;P.lg={k:'leap',a:P.ang,t:.36,v:L/.36};P.skA='es';P.throwT=P.skD=.5;P.inv=Math.max(P.inv,.6);dust(P.x,P.z,8);sfx.jump();noise(.15,.15,500)}
 function escHit(){
@@ -3383,6 +3383,19 @@ const RGC=()=>PCH==='j'?0xffa030:0x7fe0ff;
 function rgStart(){const c=RGC();P.rgT=G.t+7+SKL('b1');P.throwT=P.skD=.5;P.skA='es';P.inv=Math.max(P.inv,.5);skillCast(kiSkillName('rage'),0,PCH==='j');pillarFx(P.x,P.z);ringFx(P.x,.4,P.z,c,3.6);ringFx(P.x,1.2,P.z,0xffffff,2);shockFx(P.x,P.z,c,3.4,.45);spark(P.x,1.1,P.z,26,c,7);G.shake=Math.max(G.shake,.16);G.hitstop=Math.max(G.hitstop,.12);
   if(PCH==='j'){tone(110,.7,'sawtooth',.14,220);noise(.4,.25,600)}else{tone(784,.18,'triangle',.14);setTimeout(()=>tone(988,.18,'triangle',.14),110);setTimeout(()=>tone(1318,.5,'triangle',.15),220)}}
 function rgTick(dt){if(!(G.t<(P.rgT||0))||P.dead)return;const c=RGC(),v=Math.hypot(P.vx,P.vz)>1||P.atk>0;if((P.rgF=(P.rgF||0)-dt)<=0){P.rgF=v?.07:.16;if(v)ghostFx(c,.28);spark(P.x+rnd(-.35,.35),P.y+rnd(.1,1.5),P.z+rnd(-.35,.35),1,c,1.6)}if(P.rgT-G.t<dt*1.5)ringFx(P.x,1,P.z,c,1.6)}
+/* 휠윈드: 도는 동안 몸을 감싸는 불바람 기둥, 세 겹 칼날, 말려 오르는 불티. 끝나면 밖으로 터진다 */
+function tornFx(){if(kitOff())return;const g=new T.Group(),mat=(c,o,m)=>new T.MeshBasicMaterial({color:c,map:m,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+  const tx=FXT.torn||(FXT.torn=(()=>{const t=ctex(512,256,(c,w,h)=>{c.clearRect(0,0,w,h);c.lineCap='round';for(let i=0;i<70;i++){const x=(i*97)%w,y=h*(.06+.88*((i*61)%100)/100),l=90+(i*37)%190,o=.35+((i*29)%60)/100;for(const k of[-w,0,w]){const q=c.createLinearGradient(x+k,0,x+k+l,0);q.addColorStop(0,'rgba(255,255,255,0)');q.addColorStop(.8,'rgba(255,255,255,'+o+')');q.addColorStop(1,'rgba(255,255,255,0)');c.strokeStyle=q;c.lineWidth=2+(i%5)*3;c.beginPath();c.moveTo(x+k,y);c.lineTo(x+k+l,y-34);c.stroke()}}const v=c.createLinearGradient(0,0,0,h);v.addColorStop(0,'rgba(0,0,0,1)');v.addColorStop(.25,'rgba(0,0,0,0)');v.addColorStop(.85,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.8)');c.globalCompositeOperation='destination-out';c.fillStyle=v;c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over'});t.wrapS=T.RepeatWrapping;return t})());
+  const cone=(a,b,h)=>{const q=new T.CylinderGeometry(a,b,h,36,1,true);q.translate(0,h/2,0);return q},c1=new T.Mesh(geo('tor1',()=>cone(1.75,.75,2.7)),mat(0xff6a10,1,tx)),c2=new T.Mesh(geo('tor2',()=>cone(1.35,.6,2.3)),mat(0xffa53a,.8,tx));c1.material.blending=T.NormalBlending;g.add(c1,c2);
+  const bl=[[.5,1.35,0xff5a10,.06],[1.05,1.75,0xff8a1e,-.1],[1.1,1.3,0xffc060,-.16],[1.65,1.45,0xff6a10,.14]].map(([y,r,c,t],i)=>{const h=new T.Group(),m=new T.Mesh(arcGeo(),mat(c,.62,slTex()));m.material.vertexColors=true;m.rotation.set(-PI/2+t,0,0);m.scale.setScalar(r);h.position.y=y;h.add(m);h.rotation.y=i*2.1;g.add(h);return h});
+  const st=new T.Points(geo('torP',()=>{const p=[];for(let i=0;i<150;i++){const k=Math.random(),a=k*9+(i%3)*2.1,r=.8+k*1.1+rnd(-.2,.2);p.push(sin(a)*r,.1+k*3.1,cos(a)*r)}const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));return q}),new T.PointsMaterial({size:.11,map:glowTex,color:0xff8a2a,transparent:true,blending:T.AdditiveBlending,depthWrite:false}));g.add(st);
+  scene.add(g);let o=0,l=performance.now(),r=0;const M=[c1,c2,st,...bl.map(h=>h.children[0])],O=M.map(m=>m.material.opacity);
+  fxs.push({m:g,life:.35,max:.35,up:f=>{const n=performance.now(),dt=Math.min(.05,(n-l)/1000);l=n;r+=dt;if(P.cast>0&&PCH==='j'&&!P.dead){f.life=f.max;o=Math.min(1,o+dt*5);g.position.set(P.x,P.y+gy(P.x),P.z)}else{o=Math.min(o,f.life/f.max);g.scale.set(1+(1-o)*.9,1-(1-o)*.3,1+(1-o)*.9)}
+    c1.rotation.y=r*9;c2.rotation.y=r*14;st.rotation.y=r*8;const w=1+.05*sin(r*17);c1.scale.set(w,1,w);bl.forEach((h,i)=>{h.rotation.y=r*(17+i*2.5)+i*2.1});M.forEach((m,i)=>{m.material.opacity=O[i]*o})}})}
+/* 휠윈드의 한 박자. 번갈아 기운 칼바람이 퍼지고, 마지막에는 사방으로 터진다 */
+function tornBeat(fin){const n=P.castN,c=n%2?0xffb03a:0xff7a18;shockFx(P.x,P.z,c,fin?4.2:2.6,fin?.5:.3);
+  if(fin)for(let i=0;i<3;i++)crescentFx(P.x,.8+i*.3,P.z,n+i*PI*2/3,(i-1)*.2,0xff6a10,1.5,.36,2.5);
+  if(!fin)return;for(let i=0;i<6;i++)crackFx(P.x,P.z,i*PI/3+.3,i%2?2:3,i%2?0xff5a10:0xffa53a);debris(P.x,.2,P.z,12,0x8d938f);spark(P.x,1.1,P.z,40,0xff8a2a,10);for(let i=0;i<4;i++)dust(P.x+rnd(-2,2),P.z+rnd(-2,2),5);ringFx(P.x,.5,P.z,0xffc070,3.6);G.shake=Math.max(G.shake,.3);G.hitstop=Math.max(G.hitstop,.1);noise(.5,.4,380);tone(120,.6,'sawtooth',.18,40)}
 function useKiSkill(){
   const skill=KI_SKILLS.find(([,key])=>pressed[key]);
   if(!skill||P.kiCd>0||P.lg||P.cast>0||!P.onG||P.dead||P.hurtT>0||P.carry)return;
@@ -3397,7 +3410,7 @@ function useKiSkill(){
   P.atk=0;P.dashT=0;P.guard=false;P.buf=0;
   if(target)gbStart(target);
   else if(key==='wave')wvStart();else if(key==='rage')rgStart();
-  else if(key==='escape'){if(PCH==='j')leapStart();else{witch();escHit()}  }else {P.castStep=.3*(1+.3*SKL('s3')/(PCH==='j'?2.6:1.25));P.castTotal=(PCH==='j'?2.6:1.25)+.3*SKL('s3');P.cast=P.castTotal;P.castN=0;P.atk=0;P.dashT=0;P.guard=false;P.buf=0;skillCast(kiSkillName(key),0,1);shockFx(P.x,P.z,0xffd23a,4.8,.5);if(PCH==='j'){noise(.3,.25,300)}else{fluteSfx();pillarFx(P.x,P.z);staffFx(P.x,P.z,P.castTotal+.25);noteFx(P.x,P.z)}ringFx(P.x,1.2,P.z,0xffd23a,3);G.hitstop=Math.max(G.hitstop,.22);G.shake=Math.max(G.shake,.12);tone(220,.5,'triangle',.12,440)}
+  else if(key==='escape'){if(PCH==='j')leapStart();else{witch();escHit()}  }else {P.castStep=.3*(1+.3*SKL('s3')/(PCH==='j'?2.6:1.25));P.castTotal=(PCH==='j'?2.6:1.25)+.3*SKL('s3');P.cast=P.castTotal;P.castN=0;P.atk=0;P.dashT=0;P.guard=false;P.buf=0;skillCast(kiSkillName(key),0,1);shockFx(P.x,P.z,0xffd23a,4.8,.5);if(PCH==='j'){noise(.3,.25,300);tornFx()}else{fluteSfx();pillarFx(P.x,P.z);staffFx(P.x,P.z,P.castTotal+.25);noteFx(P.x,P.z)}ringFx(P.x,1.2,P.z,0xffd23a,3);G.hitstop=Math.max(G.hitstop,.22);G.shake=Math.max(G.shake,.12);tone(220,.5,'triangle',.12,440)}
 }
 function updPlayer(dt){tipTick(dt);if(P.stunT>0&&!P.dead){stunTick(dt);return}P.stImm=(P.stImm||0)-dt;
   const moving=Math.hypot((K.right?1:0)-(K.left?1:0)+joy.x,(K.up?1:0)-(K.down?1:0)+joy.y)>.12;
@@ -3412,7 +3425,7 @@ function updPlayer(dt){tipTick(dt);if(P.stunT>0&&!P.dead){stunTick(dt);return}P.
   if(held.atk&&!P.carry&&!P.dead&&!G.cs){P.hdT=(P.hdT||0)+dt;if(P.hdT>.3&&P.buf<=.03&&P.dashT<=0&&!K.guard){P.buf=.06;P.bufT='d'}}else P.hdT=0;
   P.kiCd=Math.max(0,(P.kiCd||0)-dt);
   rgTick(dt);useKiSkill();if(P.lg){if(P.dead||P.hurtT>0){P.lg=null;P.y=0}else{lungeTick(dt);return}}
-  if(P.cast>0){P.cast-=dt;if(PCH==='j')P.ang+=dt*24;P.vx=P.vz=0;const JW=PCH==='j',PL=(JW?5.6:8)*(P.lv>=20?1.15:1);if(P.castN<areaPulseCount()-1)for(const e of enemies){/* 단소 불기와 휠윈드: 둘레의 적을 끌어모은다 */if(e.st==='dead'||e.st==='guard'||e.npc||e.boss||e.robo||e.core||e.tank||e.robocop||e.hideT>0)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);if(d>1.5&&d<PL){const m=Math.min(d-1.5,(e.mid?2.4:JW?4.2:7)*dt);e.x-=dx/d*m;e.z-=dz/d*m}}if(P.castTotal-P.cast<(JW?2.6:1.25))P.inv=Math.max(P.inv,.25);if(JW){let ix=(K.right?1:0)-(K.left?1:0)+joy.x,iy=(K.up?1:0)-(K.down?1:0)+joy.y;const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}const cf=fwd(moveYaw),sv=5*(1+(P.S.spd||0))*(P.slowT>0?.5:1);P.vx=(cf[0]*iy-cf[1]*ix)*sv;P.vz=(cf[1]*iy+cf[0]*ix)*sv;P.x+=P.vx*dt;P.z+=P.vz*dt;collide(P,.3);if(Math.random()<dt*28){const a=P.ang;spark(P.x+Math.sin(a)*1.3,1,P.z+Math.cos(a)*1.3,2,0xffe08a,3)}if((P.wfT=(P.wfT||0)-dt)<=0){P.wfT=.06;windFx(P.x,P.z,Math.random()<.3?0xffe2a0:0xff9d2a);if(Math.random()<.3)dust(P.x+rnd(-1.4,1.4),P.z+rnd(-1.4,1.4),1)}}const k=Math.floor((P.castTotal-P.cast)/P.castStep);if(k>P.castN&&P.castN<areaPulseCount()){P.castN++;if(P.castN===1)mSet('special',enemies.filter(e=>e.st!=='dead'&&Math.hypot(e.x-P.x,e.z-P.z)<7.5).length);const fin=P.castN===areaPulseCount();if(G.duelMode)duelSp(fin);if(JW){ringFx(P.x,.6,P.z,0xffd23a,3.6);spark(P.x,1.1,P.z,10,0xffd23a,5);G.shake=Math.max(G.shake,.12);noise(.15,.2,700)}else if(fin){shellFx(P.x,1.1,P.z,0xffe08a,7,.7);bigBoom(P.x,P.z)}else{shellFx(P.x,1.1,P.z,0x9fe8ff,6,.55);waveFx(P.x,P.z);ringFx(P.x,.4,P.z,0x9fe8ff,4.5);noteFx(P.x,P.z);G.shake=Math.max(G.shake,.18);noise(.25,.2,500)}
+  if(P.cast>0){P.cast-=dt;if(PCH==='j')P.ang+=dt*24;P.vx=P.vz=0;const JW=PCH==='j',PL=(JW?5.6:8)*(P.lv>=20?1.15:1);if(P.castN<areaPulseCount()-1)for(const e of enemies){/* 단소 불기와 휠윈드: 둘레의 적을 끌어모은다 */if(e.st==='dead'||e.st==='guard'||e.npc||e.boss||e.robo||e.core||e.tank||e.robocop||e.hideT>0)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);if(d>1.5&&d<PL){const m=Math.min(d-1.5,(e.mid?2.4:JW?4.2:7)*dt);e.x-=dx/d*m;e.z-=dz/d*m}}if(P.castTotal-P.cast<(JW?2.6:1.25))P.inv=Math.max(P.inv,.25);if(JW){let ix=(K.right?1:0)-(K.left?1:0)+joy.x,iy=(K.up?1:0)-(K.down?1:0)+joy.y;const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il}const cf=fwd(moveYaw),sv=5*(1+(P.S.spd||0))*(P.slowT>0?.5:1);P.vx=(cf[0]*iy-cf[1]*ix)*sv;P.vz=(cf[1]*iy+cf[0]*ix)*sv;P.x+=P.vx*dt;P.z+=P.vz*dt;collide(P,.3);if(Math.random()<dt*28){const a=P.ang;spark(P.x+Math.sin(a)*1.9,1,P.z+Math.cos(a)*1.9,2,0xffa24a,4)}if((P.wfT=(P.wfT||0)-dt)<=0){P.wfT=.09;windFx(P.x,P.z,Math.random()<.3?0xffe2a0:0xff9d2a);if(Math.random()<.3)dust(P.x+rnd(-1.4,1.4),P.z+rnd(-1.4,1.4),1)}}const k=Math.floor((P.castTotal-P.cast)/P.castStep);if(k>P.castN&&P.castN<areaPulseCount()){P.castN++;if(P.castN===1)mSet('special',enemies.filter(e=>e.st!=='dead'&&Math.hypot(e.x-P.x,e.z-P.z)<7.5).length);const fin=P.castN===areaPulseCount();if(G.duelMode)duelSp(fin);if(JW){tornBeat(fin);spark(P.x,1.1,P.z,10,0xffd23a,5);G.shake=Math.max(G.shake,.12);noise(.15,.2,700)}else if(fin){shellFx(P.x,1.1,P.z,0xffe08a,7,.7);bigBoom(P.x,P.z)}else{shellFx(P.x,1.1,P.z,0x9fe8ff,6,.55);waveFx(P.x,P.z);ringFx(P.x,.4,P.z,0x9fe8ff,4.5);noteFx(P.x,P.z);G.shake=Math.max(G.shake,.18);noise(.25,.2,500)}
       carsHit(P.x,P.z,JW?3.2:5,JW?1:3);
       for(const e of enemies){if(e.st==='dead'||e.core&&!fin&&0)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1e-3;if(d<(JW?3.8:6.5)*(P.lv>=20?1.15:1)){hitEnemy(e,{dmg:Math.round(areaBase(fin)*(1+LVG.sp*P.st.ki)*(P.S.sp||1)*(e.boss?.7:1)),aoe:1,areaSkill:true,nb:1},1);if(e.st==='dead'||e.st==='guard'||e.core)continue;
         if(e.boss){if(fin){e.st='stun';e.stT=1.2;e.bang.visible=false}}else if(fin){e.st='down';e.stT=1.9;e.vy=5.2;e.kx=dx/d*7.5;e.kz=dz/d*7.5;e.bang.visible=false;spark(e.x,1.2,e.z,8,0xfff3b0,5)}else{const kb=0;e.kx=dx/d*kb;e.kz=dz/d*kb;e.vy=Math.max(e.vy,JW?1.2:2.2)}}}}setAnim(P,JW?'atk3':'flute');return}

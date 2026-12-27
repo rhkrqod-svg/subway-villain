@@ -82,11 +82,11 @@ async def t_skill_pose(pg):
 
 @test('skill_moves')
 async def t_skill_moves(pg):
-    # 헛점찌르기는 멀리서 파고들고, 발도술은 길목을 베며 지나가고, 일도양단은 뛰어내려 찍고, 음파밀치기는 적 공격 순간에 시간을 늦추고, 광역기는 적을 끌어모은다
+    # 헛점찌르기는 멀리서 파고들고, 발도술은 제자리에서 앞의 적만 베고, 대지강타는 뛰어내려 찍고, 음파밀치기는 적 공격 순간에 시간을 늦추고, 광역기는 적을 끌어모은다
     r = await ev(pg, """const o={};const reset=c=>{start();if(c==='j'){G.pick='j';g.newGame();G.state='play';run(20);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(100);G.phase='fight';G.arrFn=null}P.lv=12;P.sk={k1:1,k2:1,s3:1};P.ki=300;P.x=20;P.z=0;P.ang=Math.PI/2;for(const q of g.props)q.x=999};
       const mob=(x,z=0)=>{const e=boss('umb');e.boss=false;e.x=x;e.z=z;e.hp=e.max=5000;e.awake=true;e.st='stun';e.stT=9;return e};
       reset('d');let e=mob(25.5);tap('KeyT');const early=e.hp;run(40);o.thrust=[early===5000,e.hp<5000,+(e.x-P.x).toFixed(1)<2.2,!P.lg];
-      reset('j');e=mob(22.4);const m=mob(21.2,.4),far=mob(21.2,3);tap('KeyT');run(30);o.thru=[e.hp<5000,m.hp<5000,far.hp===5000,P.x>23.2,!P.lg];
+      reset('j');e=mob(22.4);const m=mob(21.2,.4),far=mob(21.2,3),bk=mob(18.6);tap('KeyT');run(30);o.iai=[e.hp<5000,m.hp<5000,far.hp===5000,bk.hp===5000,Math.abs(P.x-20)<.3,!P.lg];reset('j');e=mob(24.5);tap('KeyT');run(20);o.iaiFar=[e.hp===5000,P.ki===300];
       reset('j');e=mob(24.5);tap('KeyG');const mid=e.hp;run(12);const up=P.y;run(30);o.leap=[mid===5000,up>.8,e.hp<5000,P.y===0,!P.lg];
       reset('d');e=mob(22);tap('KeyG');o.nowitch=!(P.wt>0);reset('d');e=mob(22);e.st='wind';e.stT=3;tap('KeyG');o.witch=P.wt>1.5;run(120);o.back=!(P.wt>0);
       for(const c of['d','j']){reset(c);e=mob(24.5);const x0=e.x;tap('KeyR');run(c==='j'?90:50);o['pull'+c]=e.x<x0-1.2}
