@@ -186,13 +186,13 @@ async def t_brank(pg):
 @test('ko_tip')
 async def t_ko(pg):
     # 쓰러지면 상대 이름과 피하는 법이 나오고, 다시 시작하면 사라진다. 게임 도중 설정 단추가 있다
-    r = await ev(pg, """start();G.cs=null;const o=document.getElementById('ovk'),e=boss('umb');P.inv=0;P.guard=false;P.dashT=0;P.hp=P.max;g.hurtPlayer(e,5);const n=!!P.koL&&P.koL.name;g.koTip();const a=!o.hidden&&o.textContent.startsWith(n);P.koL=null;g.koTip();const b=o.hidden,h=g.setHtml();return [!!n,a,b,h.includes('data-set="snd2"')&&h.includes('data-set="gfx"')]""")
+    r = await ev(pg, """start();G.cs=null;const o=document.getElementById('ovk'),e=boss('umb');P.inv=0;P.guard=false;P.dashT=0;P.hp=P.max;g.hurtPlayer(e,5);const n=!!P.koL&&P.koL.name;g.koTip();const a=!o.hidden&&o.textContent.startsWith(n);P.koL=null;g.koTip();const b=o.hidden,h=g.drawCfgTab();return [!!n,a,b,h.includes('data-cf="snd:0"')&&h.includes('data-cf="gfx:2"')]""")
     return r == [True, True, True, True], r
 
 @test('play_speed')
 async def t_speed(pg):
     # 싸울 때만 기본 0.88배, 단추로 0.78배와 1배. 대결은 늘 0.88배, 대사 장면은 1배. 고른 값은 저장된다
-    r = await ev(pg, """start();G.cs=null;G.mu=null;G.duelMode=false;const o=[];for(const v of[0,1,2]){g.spdSet(v,1);o.push(g.playRate())}G.duelMode=true;o.push(g.playRate());G.duelMode=false;G.cs={};o.push(g.playRate());G.cs=null;o.push(localStorage.getItem('danso3d-spd'),g.setHtml().includes('data-set="spdb"'));document.getElementById('spdb').click();o.push(g.playRate());return o""")
+    r = await ev(pg, """start();G.cs=null;G.mu=null;G.duelMode=false;const o=[];for(const v of[0,1,2]){g.spdSet(v,1);o.push(g.playRate())}G.duelMode=true;o.push(g.playRate());G.duelMode=false;G.cs={};o.push(g.playRate());G.cs=null;o.push(localStorage.getItem('danso3d-spd'),g.drawCfgTab().includes('data-cf="spd:1"'));document.getElementById('spdb').click();o.push(g.playRate());return o""")
     return r == [.88, .78, 1, .88, 1, '2', True, .88], r
 
 @test('hall_camera')
@@ -283,7 +283,7 @@ async def t_title_fit(pg):
     out = []
     for w, h in [(640, 300), (740, 320), (844, 390), (915, 412), (800, 500), (1024, 600), (1280, 640), (1920, 1000)]:
         await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(80)
-        out.append(await pg.evaluate("()=>{const q=i=>document.getElementById(i);for(const i of['klog','nwb','inst'])q(i).hidden=false;q('klt').textContent='카카오 로그인하면 랭킹 등록과 장비 유지가 돼요';const o=q('ov'),b=o.getBoundingClientRect(),R=i=>q(i).getBoundingClientRect(),w=R('who');return o.scrollHeight<=o.clientHeight+1&&b.bottom<=innerHeight+1&&['ovt','ovb','mds','rkb','duelb','nwb','klb','inst','who','rsb'].every(i=>{const r=R(i);return r.width>0&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1})&&['nwb','klb'].every(i=>{const r=R(i);return r.right<=w.left||r.bottom<=w.top})}"))
+        out.append(await pg.evaluate("()=>{const q=i=>document.getElementById(i);for(const i of['klog','nwb','inst'])q(i).hidden=false;q('klt').textContent='카카오 로그인하면 랭킹 등록과 장비 유지가 돼요';const o=q('ov'),b=o.getBoundingClientRect(),R=i=>q(i).getBoundingClientRect(),w=R('who');return o.scrollHeight<=o.clientHeight+1&&b.bottom<=innerHeight+1&&['ovt','ovb','mds','rkb','duelb','nwb','klb','inst','who','cft'].every(i=>{const r=R(i);return r.width>0&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1})&&['nwb','klb'].every(i=>{const r=R(i);return r.right<=w.left||r.bottom<=w.top})}"))
     return all(out), out
 
 @test('level_persist')
@@ -1139,6 +1139,47 @@ async def t_load_cover(pg):
     off = await pg.evaluate("()=>[document.getElementById('stage').classList.contains('ld'),getComputedStyle(document.getElementById('ovb')).display!=='none',getComputedStyle(document.getElementById('ldb')).display]")
     on = await pg.evaluate("()=>{const s=document.getElementById('stage');s.classList.add('ld');const r=[getComputedStyle(document.getElementById('ovb')).display,getComputedStyle(document.getElementById('ldb')).display];s.classList.remove('ld');return r}")
     return off == [False, True, 'none'] and on == ['none', 'flex'] and '<div id="stage" class="ld">' in src and 'if(LD.on||' in src and 's.onerror=ldEnd' in src, [off, on]
+
+@test('settings')
+async def t_settings(pg):
+    # 설정: 저장 옆 단추로 열면 게임이 멈추고, 고른 값이 바로 바뀌며 저장된다. 시작 화면에서도 같은 창이 열린다
+    a = await pg.evaluate("""()=>{const q=i=>document.getElementById(i),C=k=>q('stw').querySelector('[data-cf="'+k+'"]').click(),g=__g,o=[];
+      q('cft').click();o.push(g.G.state,q('stw').hidden,!!q('stw').querySelector('[data-cf="reset:1"]'));dispatchEvent(new KeyboardEvent('keydown',{code:'KeyJ'}));o.push(g.G.state);dispatchEvent(new KeyboardEvent('keydown',{code:'Escape'}));o.push(q('stw').hidden);return o}""")
+    b = await ev(pg, """start();G.cs=null;const q=i=>document.getElementById(i),C=k=>q('stw').querySelector('[data-cf="'+k+'"]').click(),o=[];q('cfb').click();o.push(G.pause,q('stw').hidden,!!q('stw').querySelector('[data-cf="reset:1"]'));
+      C('spd:1');C('gfx:2');C('snd:0');C('snd:0');o.push(G.spdo,G.gfx,q('snd2').textContent,localStorage.getItem('danso3d-mute'),q('stw').querySelectorAll('.cfr button.on').length>=3);C('snd:1');q('cfb').click();o.push(G.pause,q('stw').hidden,G.tab);
+      const s=q('svb').getBoundingClientRect(),c=q('cfb').getBoundingClientRect();o.push(c.left>=s.right-1&&c.left<s.right+3);return o""")
+    return a == ['title', False, True, 'title', True] and b == [True, False, False, 1, 2, '소리 끔', '1', True, False, True, 'st', True], [a, b]
+
+@test('inapp')
+async def t_inapp(pg):
+    # 인스타 같은 앱 안에서 열면 원래 브라우저로 여는 단추가 나오고, 보통 브라우저에서는 나오지 않는다
+    off = await pg.evaluate("[__g.INAPP,document.getElementById('xb1').hidden,document.querySelector('#stage').classList.contains('turn')]")
+    src = open(FILE, encoding='utf-8').read(); on = []
+    for ua in ('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 350.0', 'Mozilla/5.0 (Linux; Android 14; SM-S918N; wv) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36 Instagram 350.0'):
+        c = await pg.context.browser.new_context(user_agent=ua, viewport={'width': 390, 'height': 700}, has_touch=True, is_mobile=True)
+        await c.route('**/three.min.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=STUB))
+        await c.route('**/fonts.googleapis.com/**', lambda r: r.fulfill(status=200, content_type='text/css', body=''))
+        await c.route('http://t.local/**', lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=src.replace('location.href="intent://"', 'window._i="intent://"')))
+        q = await c.new_page(); await q.goto('http://t.local/a'); await q.wait_for_timeout(300)
+        on.append(await q.evaluate("[__g.INAPP,document.getElementById('xb1').textContent,document.getElementById('xb1').getBoundingClientRect().width>=36,document.getElementById('iost').hidden,document.getElementById('stage').classList.contains('turn')]")); await c.close()
+    return off == [False, True, False] and on == [[True, '사파리로 크게 보기', True, True, True], [True, '크롬으로 크게 보기', True, True, True]], [off, on]
+
+@test('portrait_turn')
+async def t_portrait(pg):
+    # 폰을 세로로 들고 있어도 화면을 눕혀 그려 그대로 플레이된다: 크기, 멈추지 않기, 조이스틱 방향, 가로로 돌리면 원래대로
+    src = open(FILE, encoding='utf-8').read()
+    c = await pg.context.browser.new_context(viewport={'width': 390, 'height': 760}, has_touch=True, is_mobile=True)
+    await c.route('**/three.min.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=STUB))
+    await c.route('**/fonts.googleapis.com/**', lambda r: r.fulfill(status=200, content_type='text/css', body=''))
+    await c.route('http://t.local/**', lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=src))
+    await c.add_init_script('delete Element.prototype.requestFullscreen'); q = await c.new_page(); await q.goto('http://t.local/a'); await q.wait_for_timeout(300)
+    J = """()=>{const s=document.getElementById('stage'),b=s.getBoundingClientRect();return [s.classList.contains('turn'),s.clientWidth>s.clientHeight,Math.round(b.left),Math.round(b.top),Math.round(b.width),Math.round(b.height)]}"""
+    a = await q.evaluate(J)
+    b = await q.evaluate("""async()=>{const g=__g,z=document.getElementById('joyz'),e=(t,x,y)=>z.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:7,pointerType:'touch',clientX:x,clientY:y}));g.G.pick='d';g.newGame();const t0=g.G.t;await new Promise(r=>setTimeout(r,500));const r=document.getElementById('joy').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,o=[g.G.t>t0];
+      for(const d of[[0,60],[60,0]]){e('pointerdown',x,y);e('pointermove',x+d[0],y+d[1]);o.push(Math.round(g.joy.x),Math.round(g.joy.y));e('pointerup',x,y)}return o}""")
+    await q.set_viewport_size({'width': 760, 'height': 390}); await q.wait_for_timeout(500); d = await q.evaluate(J); await c.close()
+    # 세로 화면에서 아래로 밀면 눕힌 화면에서는 오른쪽, 오른쪽으로 밀면 위(앞)
+    return a == [True, True, 0, 0, 390, 760] and b == [True, 1, 0, 0, 1] and d == [False, True, 0, 0, 760, 390], [a, b, d]
 
 async def main():
     html = open(FILE, encoding='utf-8').read()

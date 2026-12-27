@@ -423,6 +423,9 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | perk_pick | 보스 보상 강화 셋 중 하나 고르기, 저장, 3단계 한도, 처음부터 시작하면 비우기 |
   | boss_rank | 보스전 평가(S, A, B, C), S면 강화를 넷 중에서 고르기 |
   | ko_tip | 쓰러지면 상대와 피하는 법 알려 주기, 능력치 창의 소리·진동·그래픽 설정 |
+  | settings | 저장 옆 설정 단추와 시작 화면 설정이 같은 창을 열고, 고른 값이 바뀌며 저장된다. 새 설정은 `cfgRows`에 한 줄 더한다 |
+  | inapp | 인스타 같은 앱 안에서 열면 원래 브라우저로 여는 단추(`xb1`)가 나온다 |
+  | portrait_turn | 폰을 세로로 들면 `#stage.turn`으로 화면을 눕혀 그린다(`fitVV`). 터치 좌표는 `TPT`, 위치는 `TRC`로 바꿔 쓴다. CSS에서는 `vw`와 `env(safe-…)` 대신 `--vw`, `--sal`, `--sar`, `--sab`를 쓴다 |
   | occluder_fade | 승강장 자판기와 간판이 주인공을 가리면 비치고, 비키면 되돌아오기 |
   | hall_camera | 대합실 카메라가 편의점 벽 뒤로 들어가지 않기 |
   | play_speed | 기본 빠르기 0.88배, 빠르기 단추와 저장, 대결과 대사 장면의 빠르기 |
