@@ -436,7 +436,7 @@ async def t_police_bench_civ(pg):
 async def t_seoul(pg, reload):
     # 공항도둑 격파 -> 1번 출구 계단 -> 서울 밤거리 -> 중간 보스 3명 -> 무협고수 -> 피해자인 척하는 장면 -> 경찰 포위망, 저장은 서울부터
     r = await ev(pg, """start();const wait=ms=>new Promise(r=>setTimeout(r,ms)),o=[],kill=()=>g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=.1}),live=()=>g.enemies.filter(e=>e.st!=='dead');
-      G.wave=5;G.bn=3;G.sv={route:2,w:5,bn:3,mx:5,rd:1};g.enterConcourse(false);kill();P.x=22;P.hp=P.max=9999;run(90);if(G.bint)g.bossIntroEnd();kill();run(30);o.push(G.phase);
+      G.wave=5;G.bn=3;G.sv={route:2,w:5,bn:3,mx:5,rd:1};g.enterConcourse(false);kill();P.x=22;P.hp=P.max=9999;run(3);if(G.cs)G.cs.t=99;run(90);if(G.bint)g.bossIntroEnd();kill();run(30);o.push(G.phase);
       P.x=58;P.z=-.6;run(2);await wait(600);o.push(G.zone);P.x=23;run(2);await wait(600);o.push(G.zone,G.phase);
       const mids=[];for(let n=0;n<3;n++){let th=0;for(let i=0;i<900&&!live().some(e=>e.mid);i++){run(1);const L=live();if(L.length&&!L.some(e=>e.mid)){th=Math.max(th,L.length);kill()}}if(th<3)o.push('no thugs');mids.push(live().find(e=>e.mid).look.atk);kill();run(10)}o.push(mids.join());
       for(let i=0;i<900&&G.phase!=='seoulBoss';i++)run(1);const b=live().find(e=>e.boss);o.push(b&&b.look.bk,G.phase);kill();run(260);o.push(G.phase);run(900);o.push(G.inf&&!!G.pc);return o""")
@@ -913,6 +913,15 @@ async def t_lady_down(pg):
     r = await ev(pg, """start();G.quiet=0;G.wave=4;P.hp=P.max=1e6;const e=g.mkEnemy('brawler',P.x+1,P.z,g.STL('lady'));e.awake=true;e.intro=0;e.bip=1;e.said=1;e.hp=1;const D=document.getElementById('dlg'),o=[];g.hitEnemy(e,{dmg:999,sb:0},1);let i=0;const see=()=>{const t=D.lastElementChild.textContent;if(D.classList.contains('on')&&!o.includes(t))o.push(t)};while(G.phase!=='upStairs'&&i++<1500){G.pause=false;G.note=0;run(1);see()}for(i=0;i<500;i++){G.pause=false;G.note=0;run(1);see()}
       const n=g.enemies.filter(q=>q.npc||q.sheriff).length,a=G.phase,b=G.sv.w;P.x=57;P.z=2.5;run(3);return [a,n,b,G.zone,G.phase,o]""")
     return r[:5] == ['upStairs', 0, 5, 'hall', 'hallApproach'] and any('낯가리는데' in x for x in r[5]) and any('딴사람' in x for x in r[5]), r
+
+@test('thief_scene')
+async def t_thief_scene(pg):
+    # 공항도둑이 나오기 전에 상황이 있다: 캐리어를 잃어버린 승객 → 편의점 장면 → 싸움. 져서 다시 오면 장면 없이 바로 싸우고, 대합실을 떠나면 배우가 남지 않는다
+    r = await ev(pg, """const D=document.getElementById('dlg'),go=()=>{const o=[];let cs=0;g.DQ.length=0;D.classList.remove('on');for(let i=0;i<300;i++)run(1);g.enterConcourse(false);G.trans=null;const see=()=>{const t=D.classList.contains('on')?D.lastElementChild.textContent:'';if(t&&!o.includes(t))o.push(t);if(G.cs)cs++};for(let i=0;i<420;i++){G.pause=false;G.note=0;P.inv=9;run(1);see()}g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=0});P.x=21;for(let i=0;i<60*22&&G.phase!=='hallBoss';i++){G.pause=false;G.note=0;P.inv=9;run(1);see()}return {o,cs,ph:G.phase,boss:g.enemies.filter(e=>e.boss).length,act:g.bioA.length}};
+      start();g.PR.seen=[];G.wave=5;const a=go();G.cs=null;const b=go();const e=G.hallBoss;e.hp=0;e.st='dead';for(let i=0;i<700;i++){G.pause=false;G.note=0;run(1)}const ex=G.phase,H=G.hc,near=Math.hypot(H.own.x-H.bag.position.x,H.own.z-H.bag.position.z)<1||[H.own.x,H.own.z,H.own.anim];g.setZone('plat');return {a,b,ex,near,left:g.bioA.length,hc:!!G.hc}""")
+    t = '|'.join(r['a']['o'])
+    return (all(k in t for k in ('노란 캐리어', '계산하셔야죠', '기내용', '제 캐리어예요', '매입했냐')) and r['a']['cs'] > 900 and r['b']['cs'] == 0 and all(r[k]['ph'] == 'hallBoss' and r[k]['boss'] == 1 and r[k]['act'] == 2 for k in 'ab')
+            and r['ex'] == 'hallExit' and r['near'] and r['left'] == 0 and not r['hc']), [r['ex'], r['near'], r['left'], r['hc'], [[r[k][x] for x in ('cs', 'ph', 'boss', 'act')] for k in 'ab'], t[-90:], r['b']['o']]
 
 @test('talk_rule')
 async def t_talk_rule(pg):

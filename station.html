@@ -1946,7 +1946,7 @@ function jbPose(c,p,a){const k=c.atkKind;
   else if(a==='idle'){p.lArm=[.45,0,.12];p.rArm=[.45,0,-.12];p.lFore=[-.5];p.rFore=[-.5];p.lThigh=p.rThigh=p.lShin=p.rShin=[0];p.spine=[-.05];p.chest=[0,0];p.head=[.05];p.y=0}}
 function setZone(z){for(const m of tls)m.visible=true;mBlack.color.setHex(0x05080a);mGlassT.opacity=.8;
   if(G.state!=='gallery')stageMark(z);
-  G.zone=z;const t=z==='train',h=z==='hall';if(h&&!concourse)concourse=buildConcourse();if(concourse)concourse.visible=h;const s=z==='seoul',w=z==='stair';const b=BZ[z];env.visible=!t&&!h&&!s&&!w&&!b;tenv.visible=t;ZX=b?b.zx:t?TL:w?24:60;ZZ=b?b.zz:t?1.45:s?7:w?2.2:5;ZB=s?-22.6:-ZZ;ZC=b?b.zc:t?TC:s?9:3.3;exitL.visible=!t&&!h;P.stunT=0;zoneLook(z);kitFree(z);cols=b?bioG[z].userData.cols:t?TCOLS:h?concourse.userData.cols:s?seoul.userData.cols:w?[]:PCOLS;if(concourse)concourse.userData.exit.visible=false;G.tier=0;G.reT=8;
+  if(G.hc){G.hc=null;bioClear()}G.zone=z;const t=z==='train',h=z==='hall';if(h&&!concourse)concourse=buildConcourse();if(concourse)concourse.visible=h;const s=z==='seoul',w=z==='stair';const b=BZ[z];env.visible=!t&&!h&&!s&&!w&&!b;tenv.visible=t;ZX=b?b.zx:t?TL:w?24:60;ZZ=b?b.zz:t?1.45:s?7:w?2.2:5;ZB=s?-22.6:-ZZ;ZC=b?b.zc:t?TC:s?9:3.3;exitL.visible=!t&&!h;P.stunT=0;zoneLook(z);kitFree(z);cols=b?bioG[z].userData.cols:t?TCOLS:h?concourse.userData.cols:s?seoul.userData.cols:w?[]:PCOLS;if(concourse)concourse.userData.exit.visible=false;G.tier=0;G.reT=8;
   clearEnemies();clearItems();mExit.emissive.setHex(0);marks.visible=false;marks2.visible=false;tmarks.visible=false;
   if(b){G.npcPark=(G.npcPark||[]).concat(npcs.splice(0));for(const n of G.npcPark)scene.remove(n.rig.root);return}
   if(G.npcPark){for(const n of G.npcPark){scene.add(n.rig.root);npcs.push(n)}G.npcPark=null}
@@ -2491,6 +2491,7 @@ function enterConcourse(cleared=false){
   if(!cleared){
     for(const [x,z] of [[9,-1.4],[15,1.3],[19,.1]]){const e=mkEnemy('brawler',x,z);e.awake=true}
     startMis([mkMis('clear',{text:'대합실 빌런을 지나 편의점 확인'})]);
+    hallCast();if(first('hallLost'))say([['캐리어 주인','혹시 노란 캐리어 못 보셨어요? 잠깐 조는 사이에 없어졌어요!'],[HN,'공항도 아닌데 캐리어를 도둑맞다니.']]);
     banner('지하철 대합실','개찰구 옆 편의점에서 소란이 들립니다',3.2);
   }else infQueue();
   hud();
@@ -2503,7 +2504,22 @@ function upStart(){G.wave=STORY_END;G.mxW=Math.max(G.mxW|0,G.wave);G.bn=STORY_BO
 function upTick(dt){if(G.phase!=='upStairs'||G.zone!=='plat'||P.dead)return;
   if((G.upT-=dt)<=0){G.upT=1.3;ringFx(ZX-2.6,.25,2.6,0x3dff7a,2.6);const dx=ZX-2.6-P.x,dz=2.6-P.z,d=Math.hypot(dx,dz)||1;if(d>5)ringFx(P.x+dx/d*3,.2,P.z+dz/d*3,0x3dff7a,1.1);if(++G.upN%12===0)banner('계단으로 올라가세요','승강장 끝 계단 → 대합실',3)}
   if(P.x>ZX-3.8&&P.z>1.6){sayClear();enterConcourse(false)}}
+/* 공항도둑이 나오기 전 상황: 캐리어를 잃어버린 승객이 먼저 묻고, 편의점에서 그 캐리어에 물건을 쓸어 담는 도둑을 만난다.
+   G.hc = {own 캐리어 주인, clk 편의점 직원, bag 캐리어, rob 장면 속 도둑}. 다른 곳으로 가면 setZone이 치운다 */
+function suitcase(){const g=new T.Group(),m=toon(0xf2b632),d=toon(0x2a2d31),p=(w,h,l,q,x,y,z)=>{const o=new T.Mesh(gBox(w,h,l),q);o.position.set(x,y,z);o.castShadow=true;g.add(o)};p(.5,.66,.28,m,0,.41,0);for(const x of[-.15,0,.15])p(.03,.6,.3,toon(0xd89a1c),x,.41,0);for(const x of[-.12,.12])p(.025,.34,.025,d,x,.9,-.08);p(.27,.03,.03,d,0,1.07,-.08);for(const x of[-.19,.19])p(.06,.08,.2,d,x,.04,0);return g}
+function hallCast(){const own=actor(Object.assign(npcSpec(),{fem:true,top:0x4a8fc4,sleeve:0x4a8fc4,pants:0xe6dfd0,hair:0x3a2418,ponytail:true,perm:false,pack:undefined}),5.2,.5,-PI/2),clk=actor(Object.assign(npcSpec(),{fem:false,top:0x2f8a4a,sleeve:0xf0f0ea,pants:0x24282c,pack:undefined}),31.5,-3.92,0),bag=suitcase();bag.position.set(26.75,0,-3.35);bag.rotation.y=.5;const hc=G.hc={own,clk,bag};bioAdd(bag,()=>G.hc!==hc)}
+function hallScene(){const H=G.hc,look=LOOKS.find(l=>l.bk==='mask'),st=concourse.userData.stock,rb=H.rob=actor(Object.assign({},look.spec(),{weapon:undefined}),26,-3.72,PI);G.phase='hallCine';startMis([]);clearItems();Object.assign(P,{x:22.7,z:-.5,y:0,vx:0,vz:0,vy:0,ang:1.9});H.own.x=16.5;H.own.z=.9;H.own.ears=0;
+  const grab=i=>()=>{for(const o of st.slice(12+i*3,15+i*3))o.visible=false;rb.atkKind='push';rb.anim='';setAnim(rb,i%2?'wind':'strike');noise(.09,.12,1500);tone(240+i*30,.06,'square',.04,120)};
+  csPlay(18.4,[[.2,grab(0)],[.5,()=>bioSay('편의점 직원','손님! 그거 다 계산하셔야죠!')],[1.1,grab(1)],[2,grab(2)],[3.2,()=>{setAnim(rb,'idle');rb.ang=.7;bioSay('공항도둑','콜록! 캐리어에 들어가면 다 기내용이야. 공짜!')}],[6,()=>walkTo(H.own,22.1,.55,5)],[6.5,()=>bioSay('캐리어 주인','찾았다! 저 노란 거, 제 캐리어예요!')],[9.2,()=>{rb.ang=-.9;bioSay('공항도둑','먼저 끌고 간 사람이 임자지!')}],[11.8,()=>bioSay(HN,'남의 물건엔 손대는 게 아니오.')],[13.2,()=>walkTo(rb,28,-1.2,3.4)],[14.4,()=>bioSay('공항도둑','너가 이 지하철 매입했냐? 왜 나한테만 지랄이야~')],[15.2,()=>{rb.ang=-PI/2}]],
+    ()=>{actorOff(rb);H.rob=null;hallBossIn(1)},
+    ()=>{const t=G.cs.t;return t<3.1?[27.9,1.75,-.9,26.9,1.2,-4]:t<6?[28.4,1.6,-1.75,26.2,1.5,-3.7]:t<9.1?[24.6,1.6,-.5,H.own.x,1.3,H.own.z]:t<11.7?[28.2,1.55,-1.7,26.2,1.5,-3.7]:t<14.2?[P.x+1.5,1.6,-.75,P.x,1.42,P.z]:[25.1,1.6,-.45,28,1.5,-1.25]})}
+function hallBossIn(cine){if(G.hc){const o=G.hc.own;o.x=16.5;o.z=1.2;o.ang=PI/2;setAnim(o,'idle');o.ears=G.hc.clk.ears=1}const look=LOOKS.find(l=>l.bk==='mask'),e=mkEnemy('brawler',28,-1.2,look);
+  e.awake=false;e.intro=Infinity;e.said=1;e.cd=1;e.ang=-PI/2;e.ubT=12;
+  G.hallBoss=e;bossAid(e);if(G.mode!=='h'){P.hp=Math.min(P.max,P.hp+Math.round(P.max*.3));ftext(P.x,2.4,P.z,'숨 고르기 +30% 체력','sys')}G.phase='hallIntro';G.hallT=0;G.hallBroken=false;G.bossName=look.name;
+  sayClear();DQ.push(['공항도둑',cine?'콜록! 에이, 다 엎어!':'콜록! 왜 나한테만 지랄인데~!!']);dNext();
+  startMis([mkMis('boss',{g:1,text:'편의점 앞 공항도둑 격파'})])}
 function concourseTick(dt){
+  if(G.hc&&G.zone==='hall'){for(const a of bioA){a.animT+=dt;syncRig(a,dt)}bioFx(dt);if(G.cs){csTick(dt);return}}
   if(P.dead)return;
   if(G.phase==='hallStairs'){
     if(DQ.length||dT>0)return;
@@ -2513,12 +2529,8 @@ function concourseTick(dt){
   }
   if(G.zone!=='hall')return;
   if(G.phase==='hallApproach'&&P.x>=20&&!enemies.some(e=>e.st!=='dead'&&!e.sheriff)){
-    const look=LOOKS.find(l=>l.bk==='mask'),e=mkEnemy('brawler',28,-1.2,look);
-    e.awake=false;e.intro=Infinity;e.said=1;e.cd=1;e.ang=-PI/2;e.ubT=12;
-    G.hallBoss=e;bossAid(e);if(G.mode!=='h'){P.hp=Math.min(P.max,P.hp+Math.round(P.max*.3));ftext(P.x,2.4,P.z,'숨 고르기 +30% 체력','sys')}G.phase='hallIntro';G.hallT=0;G.hallBroken=false;G.bossName=look.name;
-    {sayClear();DQ.push(['공항도둑','콜록! 왜 나한테만 지랄인데~!!']);dNext()}
-    startMis([mkMis('boss',{g:1,text:'편의점 앞 공항도둑 격파'})]);
-  }
+    /* 장면은 한 번만. 져서 다시 오면 바로 싸운다 */if(G.hc&&first('hallCine')){hallScene();return}
+    hallBossIn(0)}
   if(G.phase==='hallIntro'){
     G.hallT+=dt;
     if(!G.hallBroken&&G.hallT>=.28){G.hallBroken=true;for(const o of concourse.userData.stock.slice(12,24))o.visible=false;debris(26,.85,-3.8,17,0xcf4339);debris(27,.6,-2.15,11,0x4a976c)}
@@ -2528,7 +2540,7 @@ function concourseTick(dt){
     G.phase='hallClear';G.hallCleared=true;thSet(1);delete BAID[LK(PCH)+'mask'];
     if(G.sv){G.sv.hall=1;locSave()}
     G.phase='hallExit';startMis([mkMis('clear',{text:'대합실 끝 1번 출구로 올라가기'})]);
-    banner('대합실 정리 완료','초록 화살표를 따라 1번 출구 계단으로 올라가세요',4);if(first('hallExit')){/* 공항도둑의 마지막 말이 끝난 뒤에 */DQ.push([HN,'이제 집에 좀 갑시다. 바깥 공기가 그립구먼.']);if(dT<=0)dNext()}
+    banner('대합실 정리 완료','초록 화살표를 따라 1번 출구 계단으로 올라가세요',4);{const H=G.hc;if(H){H.own.ears=H.clk.ears=0;walkTo(H.own,26.4,-2.75,3.4)}}if(first('hallExit')){/* 공항도둑의 마지막 말이 끝난 뒤에 */if(G.hc)DQ.push(['캐리어 주인','제 거예요! 고맙습니다. 양말까지 다 있네요!']);DQ.push([HN,'이제 집에 좀 갑시다. 바깥 공기가 그립구먼.']);if(dT<=0)dNext()}
   }
   if(G.phase==='hallClear'&&!G.infWait){G.hallT-=dt;if(G.hallT<=0)infQueue()}
 }
@@ -4855,7 +4867,7 @@ function firstTrain(){bioClear();G.bio=0;G.bioGo=0;G.fin3=1;setZone('train');cle
   csPlay(26,[[.4,()=>bioSay('안내방송','첫차 출발합니다. 서로 양보해 주셔서 감사합니다.')],[2,()=>walkTo(gm,X+.6,.1,1.3)],[4.4,()=>{S[1].sit=2;S[1].z=Z-.45;bioSay('승객','할머니, 여기 앉으세요!')}],[6.4,()=>{S[2].sit=2;S[2].z=Z-.45;bioSay('승객','아니에요, 제 자리가 더 따뜻해요!')}],[8.4,()=>{S[3].sit=2;S[3].z=Z-.45;bioSay('승객','제 자리는 끝자리예요! 명당이에요!')}],[10.6,()=>bioSay('할머니','아이고, 하나만 앉을게. 엉덩이가 하나라서.')],[12.4,()=>{S[1].x=X-1.75;S[1].z=Z-.6;S[2].x=X+1.35;S[3].x=X+2.2;gm.x=X-.2;gm.z=Z;gm.ang=PI;gm.sit=1;setAnim(gm,'idle')}],[14,()=>bioSay(HN,'허허. 이제야 지하철답구먼.')],[17.4,()=>{man.wide=1;{/* 다리를 크게 벌리면 바지 가운데 천이 뒤집혀 보여서 덮는다 */const m=new T.Mesh(geo('lap',()=>new T.SphereGeometry(1,16,12)),toon(man.spec.pants));m.position.set(Y,.485,Z-.2);m.scale.set(.18,.068,.12);bioAdd(m,()=>false)}nb[0].x-=.35;nb[1].x+=.35;for(const n of nb)n.twitch=0;noise(.12,.2,300);tone(180,.18,'triangle',.12,90)}],[18.6,()=>{bioSay('구석 자리 승객','어우, 편하다.')}],[21,()=>{P.ang=-PI/2;bioSay(HN,'…허허, 또 시작이구먼.')}]],bioWin,
     ()=>{const t=G.cs.t;return t<4?[X-.2,1.75,-.75,X+4,1.15,.35]:t<13.6?[X+1.2,1.6,-1.25,X-.1,1.05,Z]:t<17?[P.x+1.15,1.55,.35,P.x,1.45,P.z]:t<20.8?[Y,1.25,-1.15,Y,.8,Z]:[P.x-1.5,1.6,-.95,P.x,1.45,P.z]})}
 if(FX.q0===undefined)FX.q0=FX.q;try{gfxSet(+localStorage.getItem('danso3d-gfx')||0)}catch(e){}
-window.__g={blkFx,gdHit,heroPose,fxs,sparks,poseOf,canGd,opStart,opTick,DQ,STL:storyLook,playRate,spdSet,rkSave,rkBest,rkHtml,RKB,bubMove,shout,held,propSlam,hallCam,koTip,setHtml,rkOf,pkHtml,hud,buzz,thrList,camTgt,OCC,occTick,camPos,PK,pkAsk,pkOpen,pkPick,pkReset,gfxSet,flare,FLR,SND,sp,grog,pDodge,foeTick,debris,maskPuff,syncRig,inertia,bakeList,glowTex,notice,bigGhost,collide,bioBack,get PR(){return PR},giantTick,gWind,chiefBuild,finale,firstTrain,chiefAid,chiefIntro,labOut,chiefRun,muDmg,muStart,muTarget,MUC,ruinOut,parkOut,a3Tick,hanBuild,pcSpawn,ubBlast,bigHit,bioSet,bioSay,bioEnter,bioTick,bioWave,bioA,bioF,bioG,monSpawn,MST,MLK,BIOW,pcEnd,pcList,csTick,bioLeft,virAdd,bioOutro,warnDisc,warnLine,hanSlam,hanSweep,hitEnemy,hurtPlayer,eggThrow,capeTick,robotBuild,KIT,FX,RF,fxRender,PPL,MO,poseOf,applyPose,makeRig,enterConcourse,enterStair,enterSeoul,stunPlayer,copWind,beamMark,pcStart,pcBest,camPos,bossIntro,bossIntroEnd,LOOKS,setChar,get PCH(){return PCH},dropBuff,duelStart,duelMsg,DU,duelKO,get O(){return O},spawnMid,mkEnemy,get seoul(){return seoul},bags,eStart,gearCount,loginUI,get RB(){return RB},robotStart,infStart,ICON,heroSpec,gearMesh,recalc,rollGear,gainGear,doUp,tryPick,drawStats,hazs,spawnWave,get ally(){return allies[0]},allies,allyJoin,gdStart,rollG,dropHtml,G,P,get enemies(){return enemies},npcs,newGame,galOpen,galShow,goZone,setZone,addXp,rOpen:()=>rOpen(),mkBoss:(i,x,z)=>mkEnemy('brawler',x,z,LOOKS[i]),props,items,projs,eprojs,down,up,pressed,K,joy,tick,T,scene,cam,renderer,env,cols,get camYaw(){return camYaw},set camYaw(v){camYaw=v}};
+window.__g={hallScene,blkFx,gdHit,heroPose,fxs,sparks,poseOf,canGd,opStart,opTick,DQ,STL:storyLook,playRate,spdSet,rkSave,rkBest,rkHtml,RKB,bubMove,shout,held,propSlam,hallCam,koTip,setHtml,rkOf,pkHtml,hud,buzz,thrList,camTgt,OCC,occTick,camPos,PK,pkAsk,pkOpen,pkPick,pkReset,gfxSet,flare,FLR,SND,sp,grog,pDodge,foeTick,debris,maskPuff,syncRig,inertia,bakeList,glowTex,notice,bigGhost,collide,bioBack,get PR(){return PR},giantTick,gWind,chiefBuild,finale,firstTrain,chiefAid,chiefIntro,labOut,chiefRun,muDmg,muStart,muTarget,MUC,ruinOut,parkOut,a3Tick,hanBuild,pcSpawn,ubBlast,bigHit,bioSet,bioSay,bioEnter,bioTick,bioWave,bioA,bioF,bioG,monSpawn,MST,MLK,BIOW,pcEnd,pcList,csTick,bioLeft,virAdd,bioOutro,warnDisc,warnLine,hanSlam,hanSweep,hitEnemy,hurtPlayer,eggThrow,capeTick,robotBuild,KIT,FX,RF,fxRender,PPL,MO,poseOf,applyPose,makeRig,enterConcourse,enterStair,enterSeoul,stunPlayer,copWind,beamMark,pcStart,pcBest,camPos,bossIntro,bossIntroEnd,LOOKS,setChar,get PCH(){return PCH},dropBuff,duelStart,duelMsg,DU,duelKO,get O(){return O},spawnMid,mkEnemy,get seoul(){return seoul},bags,eStart,gearCount,loginUI,get RB(){return RB},robotStart,infStart,ICON,heroSpec,gearMesh,recalc,rollGear,gainGear,doUp,tryPick,drawStats,hazs,spawnWave,get ally(){return allies[0]},allies,allyJoin,gdStart,rollG,dropHtml,G,P,get enemies(){return enemies},npcs,newGame,galOpen,galShow,goZone,setZone,addXp,rOpen:()=>rOpen(),mkBoss:(i,x,z)=>mkEnemy('brawler',x,z,LOOKS[i]),props,items,projs,eprojs,down,up,pressed,K,joy,tick,T,scene,cam,renderer,env,cols,get camYaw(){return camYaw},set camYaw(v){camYaw=v}};
 requestAnimationFrame(frame);
 })();
 </script>
