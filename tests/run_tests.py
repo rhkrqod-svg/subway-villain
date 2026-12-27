@@ -197,10 +197,10 @@ async def t_speed(pg):
 
 @test('hero_speed_ki')
 async def t_hsk(pg):
-    # 단소 히어로는 자르반보다 빠르되 차이는 30% 안쪽, 기강 통은 10포인트 뒤로 천천히 커진다
+    # 단소 히어로는 자르반보다 빠르되 차이는 30% 안쪽, 기강 통은 1포인트마다 5씩 똑같이 커진다
     r = await ev(pg, """const o={};for(const c of['d','j']){start();G.pick=c;g.newGame();G.state='play';o[c]=[];for(const [lv,ag,q] of[[1,0,0],[20,10,0],[30,20,1],[40,40,2]]){P.lv=lv;P.st.agi=ag;for(const k in P.eq)if(P.eq[k]&&q){P.eq[k].b=P.eq[k].g=q*2;P.eq[k].lv=q*4}g.recalc();o[c].push([1+P.S.spd,1+P.S.aspd])}}
-      const rt=o.d.map((v,i)=>v.map((x,k)=>+(x/o.j[i][k]).toFixed(3)));const T=n=>{P.st.ki=n;P.ki=0;g.addKi(1e6);return P.ki};return [rt,T(0),T(10),T(40)]""")
-    return all(1.05 < x < 1.3 for v in r[0] for x in v) and r[1:] == [100, 200, 290], r
+      const rt=o.d.map((v,i)=>v.map((x,k)=>+(x/o.j[i][k]).toFixed(3)));const T=n=>{P.st.ki=n;P.ki=0;g.addKi(1e6);return P.ki};const U=n=>{T(n);P.lv=20;P.sk={m1:1,s3:1};run(6);return +document.getElementById('tMU').textContent.replace(/\\D/g,'').slice(-3)};return [rt,T(0),T(10),T(40),[U(0),U(10),U(15),U(40)].join()==='150,150,175,200']""")
+    return all(1.05 < x < 1.3 for v in r[0] for x in v) and r[1:] == [100, 150, 300, True], r
 
 @test('hall_camera')
 async def t_hallcam(pg):
@@ -432,7 +432,7 @@ async def t_ki_capacity(pg):
       return +document.getElementById('kis').textContent.split('/')[1]};
       const d0=cap();P.st.ki=2;const d2=cap();g.setChar('j');P.st.ki=0;const j0=cap();
       P.st.ki=2;return [d0,d2,j0,cap()]""")
-    return r == [100, 120, 100, 120], r
+    return r == [100, 110, 100, 110], r
 
 @test('save_resume')
 async def t_save(pg, reload):
