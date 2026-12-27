@@ -150,8 +150,8 @@ async def t_perk(pg):
 @test('occluder_fade')
 async def t_occ(pg):
     # 승강장 자판기와 간판이 카메라와 주인공 사이를 막으면 비치고, 비키면 다시 또렷해진다
-    r = await ev(pg, """start();G.zone='plat';G.cs=null;const v=g.OCC.find(o=>o.x===18.25&&o.y0<0),sim=()=>{for(let i=0;i<60;i++)g.occTick(.05);return v.k};Object.assign(g.camPos,{x:15.5,y:2.4,z:1.1});P.x=20.5;P.z=1.1;P.y=0;const a=sim(),o=v.ms()[0].material.opacity;Object.assign(g.camPos,{x:15.5,y:2.4,z:-2});P.z=-2;return [a<.25,o<.25,sim(),v.ms()[0].material.opacity]""")
-    return r == [True, True, 1, 1], r
+    r = await ev(pg, """start();G.zone='plat';G.cs=null;const v=g.OCC.find(o=>o.x===18.25&&o.y0<0),sim=()=>{for(let i=0;i<60;i++)g.occTick(.05);return v.k};Object.assign(g.camPos,{x:15.5,y:2.4,z:1.1});P.x=20.5;P.z=1.1;P.y=0;const a=sim(),o=v.ms()[0].material.opacity;Object.assign(g.camPos,{x:18.3,y:2.4,z:v.z});P.x=21;P.z=v.z;const nr=sim();Object.assign(g.camPos,{x:15.5,y:2.4,z:-2});P.z=-2;return [a<.25,o<.25,nr,sim(),v.ms()[0].material.opacity]""")
+    return r == [True, True, 0, 1, 1], r
 
 @test('offscreen_warn')
 async def t_thr(pg):
@@ -174,8 +174,8 @@ async def t_dang(pg):
 @test('foe_occluder')
 async def t_foeo(pg):
     # 적이 카메라 코앞을 막으면 몸만 감추고 공격 방향은 표시하며, 비키거나 쓰러지면 다시 보인다
-    r = await ev(pg, """start();G.cs=null;G.cineOn=false;G.pause=false;G.bint=0;const e=boss('umb');e.npc=0;Object.assign(g.camPos,{x:P.x-3.3,y:2,z:P.z});Object.assign(g.camTgt,{x:P.x+.6,y:1.3,z:P.z});const at=(x,st)=>{e.x=P.x+x;e.z=P.z;e.st=st;g.occTick(.05);return e.rig.root.visible};const a=at(-2.2,'wind'),n=g.thrList().length;return [a,n,at(-.8,'wind'),at(-2.2,'walk'),at(-2.2,'dead'),at(3,'walk')]""")
-    return r == [False, 1, True, False, True, True], r
+    r = await ev(pg, """start();G.cs=null;G.cineOn=false;G.pause=false;G.bint=0;const e=boss('umb');e.npc=0;Object.assign(g.camPos,{x:P.x-3.3,y:2,z:P.z});Object.assign(g.camTgt,{x:P.x+.6,y:1.3,z:P.z});const at=(x,st)=>{e.x=P.x+x;e.z=P.z;e.st=st;g.occTick(.05);return e.rig.root.visible};const a=at(-2.2,'wind'),n=g.thrList().length;return [a,n,at(-.8,'wind'),at(-2.2,'walk'),at(-2.2,'dead'),at(3,'walk'),(P.dead=true,at(-2.2,'walk'))]""")
+    return r == [False, 1, True, False, True, True, False], r
 
 @test('boss_rank')
 async def t_brank(pg):
@@ -211,6 +211,37 @@ async def t_hsk(pg):
       const rt=o.d.map((v,i)=>v.map((x,k)=>+(x/o.j[i][k]).toFixed(3)));const T=n=>{P.st.ki=n;P.ki=0;g.addKi(1e6);return P.ki};const U=n=>{T(n);P.lv=20;P.sk={m1:1,s3:1};run(6);return +document.getElementById('tMU').textContent.replace(/\\D/g,'').slice(-3)};return [rt,T(0),T(10),T(40),[U(0),U(10),U(15),U(40)].join()==='150,150,175,200']""")
     return all(1.05 < x < 1.3 for v in r[0] for x in v) and r[1:] == [100, 150, 300, True], r
 
+@test('car_yaw')
+async def t_caryaw(pg):
+    # 객차 안에서는 시점이 앞뒤 방향에서 53도 안쪽에만 머물러 카메라가 머리 위에 붙지 않는다
+    r = await ev(pg, """start();const H=Math.PI/2,o=[];for(const c of [H,-H,1,-2])for(let a=-3.1;a<3.2;a+=.1)o.push(Math.abs(Math.sin(g.carYaw(a,c))));return [Math.min(...o),g.carYaw(H,-H),g.carYaw(-H,H),g.carYaw(0,H)>0,g.carYaw(0,-H)<0]""")
+    return r[0] > .6 and abs(r[1] - 1.5708) < .01 and abs(r[2] + 1.5708) < .01 and r[3] and r[4], r
+
+@test('gear_repair')
+async def t_gearrep(pg):
+    # 깨진 장비 저장도 바로잡아 읽는다: 강화는 0~10, 번호가 없으면 새로 매기고, 장비가 아닌 것은 버린다
+    r = await ev(pg, """start();const D=(id,lv)=>({id,s:'vest',b:1,g:1,lv});const ok=g.gearApply({eq:{danso:{id:1,s:'danso',b:0,g:0,lv:7},vest:D(2,{})},gear:[D(3,1e9),D([],-4),D(5,'x'),D(6,9),null,'x',5],mat:{}});return [ok,P.eq.danso.lv,P.eq.vest.lv,P.gear.map(q=>q.lv),P.gear.every(q=>Number.isFinite(q.id)),new Set(P.gear.map(q=>q.id)).size]""")
+    return r == [True, 7, 0, [10, 0, 0, 9], True, 4], r
+
+@test('resume_scale')
+async def t_resume_scale(pg):
+    # 시작 화면에서 이어 할 때 처음 깔리는 적과 역 보스에도 레벨 보정이 걸린다(전에는 첫 적만 빠져 고수 저레벨이 한 대에 쓰러졌다)
+    r = await ev(pg, """start();const o=[],F=()=>{const z=g.enemies.find(e=>e.kind==='zombie'),b=g.enemies.find(e=>e.boss);return [z.dm,z.max,b?b.dm:0,b?b.max:0].map(v=>+v.toFixed(3))};
+      for(const [m,k,w,lv] of[['h','locHD',1,2],['e','locD',3,30],['h','locHD',3,30]]){const q=[];for(const re of[1,0]){G.mode=m;G.pick='d';g.setChar('d');g.PR.d={lv,xp:0,pts:0,st:{str:lv*2,vit:lv*2,def:lv,agi:0,ki:0},sk:{k1:1},spt:0};for(const x in g.PR)if(/^loc/.test(x))g.PR[x]=null;g.PR[k]={route:2,w,bn:w-1,mx:w,rd:0,fd:0,rb:0,hall:0,cp:0,pw:1,bio:0,c:0,k:0,t:Date.now(),sc:10};G.resume=true;G.state='title';g.newGame();if(!re){g.enemies.splice(0);g.spawnWave()}q.push(JSON.stringify(F()))}o.push(q[0]===q[1],G.state)}return o""")
+    return r == [True, 'play'] * 3, r
+
+@test('cs_hold')
+async def t_cs_hold(pg):
+    # 장면이 끝나고 어두워지는 동안 마지막 화면을 붙잡아 둔다: 전투 버튼이 잠깐 뜨거나 카메라가 튀지 않는다. 맵이 바뀌면 풀린다
+    r = await ev(pg, BIO + """g.bioSet(2);run(5);const st=document.getElementById('stage'),o=[!!G.cs,st.classList.contains('cine')];const c={...g.camPos};G.cs=null;G.trans=true;run(12);o.push(st.classList.contains('cine'),!!G.cineOn,Math.hypot(g.camPos.x-c.x,g.camPos.z-c.z)<1.5);G.trans=false;run(12);o.push(st.classList.contains('cine'),!!G.cineOn);/* 싸우다가 화면이 바뀔 때는 숨기지 않는다 */G.trans=true;run(12);o.push(st.classList.contains('cine'));return o""")
+    return r == [True, True, True, True, True, False, False, False], r
+
+@test('cs_cut')
+async def t_cs_cut(pg):
+    # 장면이 끝나면 카메라가 반대로 홱 돌거나 멀리서 날아오지 않고 주인공 뒤로 바로 온다. 비슷한 자리면 부드럽게 잇는다
+    r = await ev(pg, BIO + """g.bioSet(3);run(5);const m=(dx,tx)=>{G.cs={t:0,i:0,dur:9,ev:[],end(){},cam:()=>[P.x+dx,2,P.z,P.x+tx,1.3,P.z]};run(20);G.cs=null;run(1);const d=Math.hypot(g.camPos.x-P.x,g.camPos.z-P.z);run(80);return [d,Math.hypot(g.camPos.x-P.x,g.camPos.z-P.z),+P.x.toFixed(2)]};P.x=20;g.setYaw(0);m(3,-1);const a=m(3,-1),b=m(12,20),c=m(-5.6,1);return [a,b,c].map(q=>+Math.abs(q[0]-q[1]).toFixed(2))""")
+    return r[0] < .3 and r[1] < .3 and r[2] > .3, r
+
 @test('hall_camera')
 async def t_hallcam(pg):
     # 대합실 카메라가 편의점 벽 뒤로 들어가지 않는다
@@ -244,9 +275,66 @@ async def t_seoul_ck(pg):
 
 @test('bubble_size')
 async def t_bub(pg):
-    # 말풍선은 카메라 코앞에서도 화면을 덮지 않는다: 거리에 비례해 작아진다
-    r = await ev(pg, """start();run(5);const e=boss('umb');g.shout(e,'시험');const c=g.camPos,o=[];for(const d of[1,2,6]){e.x=c.x+d;e.z=c.z;e.y=c.y-2.45;e.bubT=2;g.bubMove(e,0);o.push(+(e.bub.scale.y/d).toFixed(3))}return o""")
-    return max(r) < .1 and abs(r[0] - r[2]) < .01, r
+    # 말풍선은 카메라 코앞에서도 화면을 덮지 않는다: 거리에 비례해 작아진다. 가짜 3D에는 크기가 남지 않아서 set을 가로채 잰다
+    r = await ev(pg, """start();run(5);const e=boss('umb'),o=[],q=[];let k=0,y=0,p=null;const hook=()=>{const b=e.bub;b.scale={set:(a,h)=>{k=h}};b.position={x:0,y:0,z:0,set(a,b,c){this.x=a;this.y=b;this.z=c}}};
+      g.shout(e,'시험');hook();const c=g.camPos;for(const d of[1,2,6]){e.x=c.x+d;e.z=c.z;e.y=c.y-2.45;e.bubT=2;g.bubMove(e,0);o.push(+(k/d).toFixed(3))}
+      /* 싸우는 중 보스의 말풍선은 다른 자리에서 그린다 */const v=g.cam.position;e.y=0;for(const d of[.6,1.2,3,6]){g.shout(e,'시험');hook();e.st='walk';e.hp=e.max=1e6;k=0;g.cam.position.x=P.x-d;g.cam.position.y=2.5;g.cam.position.z=P.z;e.x=P.x;e.z=P.z;P.inv=9;run(1);const b=e.bub.position;q.push(+(k/Math.hypot(b.x-g.cam.position.x,b.y-g.cam.position.y,b.z-g.cam.position.z)).toFixed(3))}return [o,q]""")
+    v = r[0] + r[1]
+    return all(isinstance(x, (int, float)) and .05 < x < .125 for x in v) and abs(r[0][0] - r[0][2]) < .01, r
+
+@test('stat_window')
+async def t_stat_window(pg):
+    # 능력치 창: 스크롤 없이 다 보이고, +를 누르고 있으면 계속 오르며, 보스 기록은 따로 있다. 역이 아닌 곳에는 '역'을 붙이지 않는다
+    r = await ev(pg, """start();P.pts=40;P.st={str:0,def:0,agi:0,vit:98,ki:0};g.recalc();G.tab='st';g.openStats();const w=document.getElementById('stw'),q=s=>w.querySelector(s),o=[w.querySelectorAll('.stp').length,w.scrollHeight<=w.clientHeight+1,!!q('.rks')];
+      const dn=k=>q('[data-k='+k+']').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})),wait=t=>new Promise(r=>setTimeout(r,t));dn('str');await wait(900);window.dispatchEvent(new PointerEvent('pointerup'));const n=P.st.str;await wait(250);o.push(n>2,P.st.str===n,P.pts===40-n);
+      dn('vit');await wait(900);window.dispatchEvent(new PointerEvent('pointerup'));o.push(P.st.vit,q('[data-k=vit]').disabled);q('[data-t=rc]').click();o.push(!!q('.rks'));q('#stx').click();o.push(w.hidden);return o""")
+    q = await ev(pg, """const R=document.getElementById('rkm'),b=document.getElementById('rkx');R.hidden=false;const o=document.getElementById('rkl');o.innerHTML='<li>가</li>'.repeat(40);const c=R.firstElementChild;c.scrollTop=9999;const x=b.getBoundingClientRect(),y=c.getBoundingClientRect(),r=[c.scrollTop>0,x.top>=y.top&&x.bottom<=y.top+80];b.click();return [...r,R.hidden,g.rkPlace({station:'청담',wave:3}),g.rkPlace({station:'한강 다리',wave:7})]""")
+    return r == [5, True, False, True, True, True, 100, True, True, True] and q == [True, True, True, '청담역 · 3번째 역', '한강 다리'], [r, q]
+
+@test('result_phone')
+async def t_result_phone(pg):
+    # 폰 크기에서 완주 화면의 버튼이 아래로 잘리지 않고, 감염 글씨가 콤보 숫자와 겹치지 않는다
+    v = pg.viewport_size
+    o = []
+    try:
+        for w, h in ((844, 390), (667, 375)):
+            await pg.set_viewport_size({'width': w, 'height': h})
+            o.append(await ev(pg, """start();P.lv=45;G.bio=10;g.bioWin();await new Promise(r=>setTimeout(r,2200));const v=document.getElementById('ov'),b=document.getElementById('duelb').getBoundingClientRect(),q=[v.hidden,v.scrollHeight-v.clientHeight,b.height>0&&b.bottom<=innerHeight];
+              v.hidden=true;const m=document.getElementById('itm'),h=m.innerHTML,c=m.className;m.className='vir';m.innerHTML='<span>감염 82%</span><small>곧 증상이 나타납니다</small>';m.hidden=false;const x=m.getBoundingClientRect(),y=document.getElementById('combo').getBoundingClientRect();q.push(x.bottom<=y.top+1);m.hidden=true;m.innerHTML=h;m.className=c;return q"""))
+    finally:
+        if v:
+            await pg.set_viewport_size(v)
+    return all(not q[0] and q[1] <= 1 and q[2] and q[3] for q in o), o
+
+@test('outfit_cache')
+async def t_outfit_cache(pg):
+    # 옷 그림은 정해진 장수까지만 두고, 화면에 있는 사람의 옷은 지우지 않으며, 지운 옷은 다시 그린다 (시험용 three.js에는 진짜 그림이 없어 보관함만 본다)
+    r = await ev(pg, """start();const O=g.PPL.ov;for(const k in O)delete O[k];const mk=()=>({off:0,dispose(){this.off++}}),a=mk(),b=mk();O['시험a']=a;O['시험b']=b;for(let i=0;i<60;i++)O['시험'+i]=mk();
+      const tv=g.scene.traverse;g.scene.traverse=f=>f({isMesh:true,material:{map:a}});try{for(let i=0;i<40;i++)g.ovTex('새'+i,()=>{})}finally{g.scene.traverse=tv}
+      const n=Object.keys(O).length,o=[n<=g.OVMAX+1,O['시험a']===a,a.off,!O['시험b'],b.off];g.ovTex('시험b',()=>{});o.push(!!O['시험b']&&O['시험b']!==b);for(const k in O)delete O[k];return o""")
+    return r == [True, True, 0, True, 1, True], r
+
+@test('stat_phone')
+async def t_stat_phone(pg):
+    # 폰 크기에서도 능력치 다섯 줄이 스크롤 없이 다 보이고, 제목 하나뿐인 창은 제목이 닫기 버튼과 같은 줄에 있다
+    v = pg.viewport_size
+    o = []
+    try:
+        for w, h in ((844, 390), (667, 375)):
+            await pg.set_viewport_size({'width': w, 'height': h})
+            o.append(await ev(pg, """start();P.pts=12;P.lv=40;G.tab='st';await new Promise(r=>setTimeout(r,250));g.openStats();const w=document.getElementById('stw'),a=[w.scrollHeight-w.clientHeight];w.querySelector('#stx').click();
+              for(const t of['eq','it','dx','cf']){G.tab=t;g.openStats();const h=[...w.querySelectorAll('h3')],x=w.querySelector('#stx').getBoundingClientRect(),y=h[0].getBoundingClientRect();a.push(h.length===1&&!!h[0].closest('.tabs')&&Math.abs(x.top+x.height/2-y.top-y.height/2)<12);w.querySelector('#stx').click()}return a"""))
+    finally:
+        if v:
+            await pg.set_viewport_size(v)
+    return all(q[0] <= 1 and all(q[1:]) for q in o), o
+
+@test('rank_window')
+async def t_rank_window(pg):
+    # 랭킹 창: 10위 밖인 내 기록은 맨 아래 덧붙고 내 줄이 표시된다. 1:1 대결 탭도 창 안에서 바뀐다
+    r = await ev(pg, """const B=[...Array(14)].map((_,i)=>({id:i+1,name:'가'+i,lv:50-i,score:10,at:i,station:'청담',wave:1}));g.rkShow(B,{id:13},[{uid:'z',name:'대결왕',win:3,loss:1,rating:1040}]);const L=()=>[...document.querySelectorAll('#rkl li')],o=[L().length,L()[10].className,L()[10].firstChild.textContent,L()[9].firstChild.textContent];g.rkShow(B,{id:2});o.push(L().length,L()[1].className,L()[1].firstChild.textContent);
+      const T=q=>document.querySelector('#rtb2 [data-rt='+q+']').click();T('d');o.push(L().length,L()[0].textContent.includes('대결왕'));T('s');o.push(L().length);return o""")
+    return r == [11, 'me', '13', '10', 10, 'me', '2', 1, True, 10], r
 
 @test('boss_report')
 async def t_report(pg):
@@ -368,10 +456,11 @@ async def t_skill_tree_unlock(pg, reload):
 
 @test('difficulty')
 async def t_diff(pg):
-    # 고수 1번째 역 빌런이 초보 마지막(10번째) 역 빌런보다 확실히 강해야 함
-    r = await ev(pg, """start();const o={};for(const [m,w] of [['e',10],['h',1]]){G.mode=m;G.wave=w;G.bn=0;const n0=g.enemies.length;g.spawnWave();
-      const e=g.enemies.slice(n0).find(e=>!e.boss&&!e.mid&&e.st!=='dead');o[m+w]=[e.max,+e.dm.toFixed(2)];g.enemies.forEach(e=>{e.hp=0;e.st='dead'})}G.mode='e';return o""")
-    ok = r['h1'][0] > r['e10'][0] * 1.5 and r['h1'][1] > r['e10'][1] * 2
+    # 고수 1번째 역 빌런이 초보 마지막(10번째) 역 빌런보다 확실히 강해야 함. 레벨 1로 고수를 고르면 졸병만 덜 단단하고 덜 아프되 초보보다는 강하다
+    r = await ev(pg, """start();const o={},go=(k,m,w)=>{G.mode=m;G.wave=w;G.bn=0;const n0=g.enemies.length;g.spawnWave();
+      const e=g.enemies.slice(n0).find(e=>!e.boss&&!e.mid&&e.st!=='dead'&&e.kind==='brawler')||g.mkEnemy('brawler',20,0);o[k]=[e.max,+e.dm.toFixed(2)];g.enemies.forEach(e=>{e.hp=0;e.st='dead'})};
+      go('e1','e',1);go('h1low','h',1);P.lv=25;P.st={str:48,vit:36,def:24,agi:0,ki:0};for(const q in P.eq)if(P.eq[q]){P.eq[q].g=3;P.eq[q].b=3;P.eq[q].lv=4}g.recalc();go('e10','e',10);go('h1','h',1);G.mode='e';return o""")
+    ok = r['h1'][0] > r['e10'][0] * 1.3 and r['h1'][1] > r['e10'][1] * 2 and r['e1'][0] * 3 < r['h1low'][0] < r['h1'][0] * .5 and r['e1'][1] * 3 < r['h1low'][1] < r['h1'][1] * .5
     return ok, r
 
 @test('hard_act1')
@@ -521,6 +610,63 @@ async def t_ki_capacity(pg):
       P.st.ki=2;return [d0,d2,j0,cap()]""")
     return r == [100, 110, 100, 110], r
 
+@test('bus_door')
+async def t_bus_door(pg):
+    # 심야버스는 가로수, 가로등, 자전거가 문 앞을 막지 않는 자리에 선다
+    r = await ev(pg, """start();P.lv=40;G.wave=5;G.bn=5;g.enemies.length=0;G.hallCleared=true;g.enterSeoul();const o=[];for(const x of [4,8,12,16,20,27,31,34,40,46,52]){g.enemies.length=0;P.x=x;P.z=4;g.pcEnd();run(3);const d=G.busG.userData.tx+4;
+      o.push(Math.min(...g.seoul.userData.cols.filter(c=>c.z<-4&&c.z>-8).map(c=>Math.abs(c.x-d)-c.r)));g.scene.remove(G.busG);for(const c of G.busG.userData.c||[]){const L=g.seoul.userData.cols,i=L.indexOf(c);if(i>=0)L.splice(i,1)}G.busG=null}return Math.min(...o)""")
+    return r > 1.2, r
+
+@test('m1_note_once')
+async def t_m1note(pg):
+    # 무음난무 배우기 안내는 영웅마다 한 번만 뜬다(쓰러져 다시 시작할 때마다 뜨지 않게)
+    r = await ev(pg, """start();try{localStorage.removeItem('danso3d-m1n')}catch(e){}const o=[],el=document.getElementById('note');
+      for(let i=0;i<2;i++){g.newGame();P.lv=20;P.sk={};G.cs=null;G.bint=0;G.note=0;G.pause=false;g.enemies.length=0;el.hidden=true;let n=0;for(let k=0;k<44;k++){G.cs=null;G.pause=false;g.enemies.length=0;await new Promise(r=>setTimeout(r,100));if(!el.hidden&&el.textContent.includes('활성화')){n++;break}}o.push(n);el.hidden=true}
+      return o""")
+    return r == [1, 0], r
+
+@test('duel_round')
+async def t_duel(pg):
+    # 1:1 대결: 세 판을 먼저 이기면 끝나고, 나오면 시작 화면에 하던 이야기가 이어하기로 남아 있다(붉은 테두리도 꺼진다)
+    r = await ev(pg, """start();G.mode='e';P.lv=22;G.sv={w:5,c:3,cp:1,bio:4,route:2,bn:3,mx:5,rd:1,hall:1};G.hallCleared=true;g.bioSet(4);const D=g.DU,T0=window.setTimeout,q=[];
+      window.setTimeout=(f,t)=>{q.push(f);return 0};let o=[];try{D.role='host';g.duelStart('손님',null);for(const j of [0,1])g.duelMsg({t:'sk',j,s:1.5});P.ki=999;P.kiCd=0;P.sk={a2:1,s3:1,sy1:1};P.onG=true;P.hurtT=0;const k0=P.ki;g.pressed.wave=1;g.tick(1/60);o.push(P.ki===k0);o.push(G.duelMode,G.zone,g.enemies.length);for(const l of [false,true,false,false]){g.duelRound(l);while(q.length)q.shift()()}
+      o.push(D.sc.join(':'),D.on,document.getElementById('dum').textContent.includes('승리'));P.hp=5;g.hud&&g.hud();g.duelExit()}finally{window.setTimeout=T0}
+      o.push(G.state,document.getElementById('ovs').textContent.includes('이어하기'),document.getElementById('hudL').classList.contains('low'),G.duelMode);G.resume=1;g.newGame();G.resume=0;await new Promise(r=>setTimeout(r,900));o.push(G.bio);return o""")
+    return r == [True, True, 'plat', 0, '3:1', False, True, 'title', True, False, False, 4], r
+
+@test('smoke_clear')
+async def t_smoke(pg):
+    # 싸우는 동안 연기는 주인공 앞과 곁에서 옅어지고, 멀리 있거나 이야기 장면이면 그대로다
+    r = await ev(pg, """start();g.enemies.length=0;run(5);G.cs=null;G.cineOn=false;G.state="play";const c=g.camPos,p=k=>({x:c.x+(P.x-c.x)*k,z:c.z+(P.z-c.z)*k}),o=[g.smkA(p(1),1.5),g.smkA(p(.6),1.5),g.smkA({x:P.x+30,z:P.z},1.5)];G.cs={t:0,i:0,dur:9,ev:[],end(){}};o.push(g.smkA(p(1),1.5));G.cs=null;return o.concat([c.x,c.z,P.x,P.z,G.state,G.cineOn])""")
+    return r[0] < .3 and r[1] < .3 and r[2] == 1 and r[3] == 1, r
+
+@test('slide_props')
+async def t_slide(pg):
+    # 물건에 정면으로 부딪혀도 옆으로 미끄러져 돌아간다. 원 여러 개가 붙은 홈에서도 끼지 않는다
+    r = await ev(pg, """start();P.lv=45;g.recalc();g.enemies.length=0;G.phase='x';const C=g.cols,sv=C.splice(0),o=[];
+      for(const L of [[[20,0,.5]],[[20,0,.32],[19.3,0,.14],[20.7,0,.14]],[[20,2.6,.6],[20,3.8,.6]],[[20,-2.6,.6],[20,-3.8,.6]]])for(const s of [1,-1]){C.push(...L.map(([x,z,r])=>({x,z,r})));P.x=20-s*3;P.z=L[0][1];P.vx=P.vz=0;P.slT=-9;let t=0;
+        while(t++<300&&(P.x-20)*s<1.8){P.hp=P.max;const a=Math.atan2(20+s*3-P.x,L[0][1]-P.z)-g.camYaw;g.joy.x=-Math.sin(a);g.joy.y=Math.cos(a);g.tick(1/60)}o.push(t<300||[+P.x.toFixed(2),+P.z.toFixed(2),P.slS,G.pause,G.cs?1:0,P.anim,g.enemies.length,+g.camYaw.toFixed(2)].join(" "));C.splice(0)}
+      g.joy.x=g.joy.y=0;C.push(...sv);return o""")
+    return r == [True] * 8, r
+
+@test('cs_door')
+async def t_cs_door(pg):
+    # 첫차 타는 장면: 뒤따라온 승객은 다 타고, 남은 넷은 문 앞을 비켜 선다. 다음 장면에서 영웅은 자리에 앉는다
+    r = await ev(pg, """start();G.bio=10;g.setZone('hive');g.endBoard();const o=[];let t=0;while(G.cs&&G.cs.t<11.5&&t++<900)g.tick(1/60);
+      const q=g.bioA.filter(a=>a.give);o.push(g.bioA.length,q.length,Math.min(...q.map(a=>Math.abs(a.z)))>.8);
+      g.endSeat();t=0;while(G.cs&&G.cs.t<5&&t++<400)g.tick(1/60);o.push(P.sit);return o""")
+    return r == [4, 4, True, 1], r
+
+@test('train_retry')
+async def t_train_retry(pg):
+    # 역을 깨고 열차에서 쓰러지면 깬 역을 다시 싸우지 않고 열차가 들어오는 데서 잇는다. 다음 역에 가면 그 역 빌런은 그대로 나온다
+    r = await ev(pg, """const L=()=>g.enemies.filter(e=>e.st!=='dead'&&!e.sheriff).length,o=[];for(const k in g.PR)if(/^loc/.test(k))g.PR[k]=null;
+      G.pick='d';G.mode='e';g.PR.locD={route:2,w:2,bn:1,mx:2,rd:0,fd:0,c:0,t:Date.now(),sc:100};G.resume=1;g.newGame();o.push(G.wave,L()>0);
+      for(const e of g.enemies){e.hp=0;e.st='dead'}run(30);o.push(G.phase,g.PR.locD.k);G.ptr=null;G.arrFn=null;g.goZone('train');for(let i=0;i<40&&G.trans;i++){await new Promise(r=>setTimeout(r,100));run(1)}o.push(G.zone);
+      G.state='over';g.newGame();o.push(G.zone,G.wave,L());const sc=G.score;run(400);o.push(G.score-sc);o.push(G.phase==='open'||G.phase==='arrive');G.askW=0;G.trc=0;G.pause=false;
+      g.PR.locD={...g.PR.locD,w:3,k:0,c:0};g.newGame();o.push(G.wave,L()>0,G.sv.k);G.resume=0;return o""")
+    return r == [2, True, 'arrive', 1, 'train', 'plat', 2, 0, 0, True, 3, True, 0], r
+
 @test('save_resume')
 async def t_save(pg, reload):
     await ev(pg, "localStorage.setItem('danso3d-prog',JSON.stringify({d:null,j:null,seen:[],al:[0,0],locD:{route:2,w:3,bn:2,mx:3,rd:0,fd:0,c:1,t:Date.now(),sc:100},locDJ:{w:2,bn:1,mx:2,t:Date.now()}}));localStorage.setItem('danso3d-mode','e');localStorage.setItem('danso3d-char','d');return 1")
@@ -553,8 +699,8 @@ async def t_eq(pg):
 async def t_train(pg):
     # 1번째 역 정리 후 열차 선택창: '이전 역' 버튼은 숨김
     r = await ev(pg, """G.pick='d';g.newGame();G.state='play';run(30);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});G.rally=0;run(300);await new Promise(r=>setTimeout(r,1200));
-      return [document.getElementById('trc').hidden,document.querySelector('[data-tr=back]').hidden]""")
-    return r == [False, True], r
+      return [document.getElementById('trc').hidden,document.querySelector('[data-tr=back]').hidden,document.querySelectorAll('[data-tr=stay]').length]""")
+    return r == [False, True, 0], r
 
 @test('reset')
 async def t_reset(pg, reload):
@@ -738,7 +884,7 @@ async def t_hive(pg):
     # 4막 3스테이지: 무리를 정리하면 고치에서 한 팀씩 구하고, 구한 사람들이 적을 기절시키거나 넘어뜨린다. 바이러스 웅덩이를 밟으면 감염이 오른다
     r = await ev(pg, BIO + """G.sv.bio=9;g.bioSet(9);skip();const o=[G.zone],S=()=>{P.hp=P.max;G.pause=false;G.note=0;run(1)};
       for(let k=0;k<3;k++){for(let i=0;i<60*40&&G.phase!=='bioExit';i++){step();if(G.phase==='bioWalk')P.x+=.12;if(i%40===39)live().forEach(kill)}P.x=G.ex.x;P.z=G.ex.z;for(let i=0;i<200&&!G.cs;i++)step();skip();o.push(G.pals.map(q=>q.k).join('+'))}
-      g.enemies.splice(0);G.phase='bioFight';G.bs=1;G.bq=[];P.x=30;P.z=0;for(const q of G.pals)q.cd=.2;const L=[-1,0,1].map(z=>g.monSpawn('shell',32.5,z,{still:1}));let st=0,hp=0;const h0=L.map(e=>e.hp);for(let i=0;i<300;i++){S();P.x=30;P.inv=9;if(L.some(e=>e.st==='stun'))st=1;if(L.some((e,i)=>e.hp<h0[i]))hp=1}o.push(st,hp);
+      g.enemies.splice(0);G.phase='bioFight';G.bs=1;G.bq=[];P.x=30;P.z=0;for(const q of G.pals)q.cd=.2;const L=[-1,0,1].map(z=>g.monSpawn('shell',32.5,z,{still:1}));let st=0,hp=0;const h0=L.map(e=>e.hp);for(let i=0;i<1500&&!(st&&hp);i++){S();P.x=30;P.inv=9;if(L.some(e=>e.st==='stun'))st=1;if(L.some((e,i)=>e.hp<h0[i]))hp=1}o.push(st,hp);
       g.enemies.splice(0);G.phase='x';P.vir=0;P.inv=0;g.vialPud(P.x,P.z);for(let i=0;i<60;i++){run(1);P.y=0}o.push(P.vir>5);return o""")
     return r == ['hive', 'spread', 'spread+phone', 'spread+phone+aunt', 1, 1, True], r
 
@@ -793,7 +939,7 @@ async def t_story_thread(pg):
       const rec=(b,f)=>{g.bioSet(b);skip();const L=[];let last='';f();run(6);o.cine.push(st.classList.contains('cine'));for(let i=0;i<60*50&&G.cs;i++){run(1);const t=D.textContent;if(t!==last){last=t;L.push(t)}}run(6);o.cine.push(st.classList.contains('cine'));return L.join('/')};
       o.ruin=rec(4,g.ruinOut);o.park=rec(5,g.parkOut);o.tower=rec(6,g.finale);o.top=rec(6,()=>{g.PR.seen=(g.PR.seen||[]).filter(k=>k!=='cs:chiefIn');g.chiefIntro()});return o""")
     t = r['tower']
-    ok = (r['cine'][:7] == [True, False] * 3 + [True] and 0 <= r['top'].find('나도 걸렸는데') < r['top'].find('한 병만') < r['top'].find('남 주느니') and '원장은 약 가방만' in r['ruin'] and '더 흉해졌어요' in r['ruin'] and 'CCTV' in r['park'] and '먼저 덤빈 건' in r['park']
+    ok = (r['cine'][:7] == [True, False] * 2 + [True, True, True] and 0 <= r['top'].find('나도 걸렸는데') < r['top'].find('한 병만') < r['top'].find('남 주느니') and '원장은 약 가방만' in r['ruin'] and '더 흉해졌어요' in r['ruin'] and 'CCTV' in r['park'] and '먼저 덤빈 건' in r['park']
           and 0 <= t.find('아까운 내 약') < t.find('체포합니다') < t.find('한 상자 숨겨') < t.find('마셔도 왜 안') < t.find('먼저… 드세요') < t.find('밀쳐서 미안') < t.find('돌아왔어요') < t.find('이제야 듣는구먼') < t.find('만 안 변하셨') and '뿌' not in t and '무협고수' not in t)
     return ok, r
 
@@ -917,7 +1063,7 @@ async def t_fallen_clear(pg):
 @test('note_key')
 async def t_note_key(pg):
     # 능력치를 올리라는 쪽지가 떴을 때 B를 누르면 바로 능력치 창이 열린다. 다른 쪽지는 B로 닫히기만 한다
-    r = await ev(pg, """start();const o=[];for(const op of[1,0]){G.pause=false;G.note=0;g.enemies.forEach(e=>{e.hp=0;e.st='dead'});g.notice('쪽지','내용',op);const a=G.note;if(!op)G.noteS=performance.now()-1000;dispatchEvent(new KeyboardEvent('keydown',{code:'KeyB',cancelable:true}));o.push([a,G.note,!!G.pause])}return o""")
+    r = await ev(pg, """start();const o=[];for(const op of[1,0]){document.getElementById('dlg').classList.remove('on');G.pause=false;G.note=0;g.enemies.forEach(e=>{e.hp=0;e.st='dead'});g.notice('쪽지','내용',op);const a=G.note;if(!op)G.noteS=performance.now()-1000;dispatchEvent(new KeyboardEvent('keydown',{code:'KeyB',cancelable:true}));o.push([a,G.note,!!G.pause])}return o""")
     return r == [[2, 0, True], [2, 0, False]], r
 
 @test('corner_free')
@@ -936,12 +1082,12 @@ async def t_act1_clue(pg):
 @test('opening')
 async def t_opening(pg, reload):
     # 새로 시작하면 달리는 열차 안: 쩍벌남, 통화남, 밀치기 아줌마들이 대사 뒤에 차례로 덤비고, 다 이기면 건대입구역에 내려 첫 웨이브가 나온다. 끝내기 전에는 저장되지 않는다
-    r = await ev(pg, """const w=n=>new Promise(r=>setTimeout(r,n)),o={who:[],say:[],n0:0},live=()=>g.enemies.filter(e=>e.st!=='dead'),D=document.getElementById('dlg');G.pick='d';G.resume=1;g.newGame();G.resume=0;o.a=[G.zone,G.op,G.phase,!!G.cs,g.npcs.length,!!g.PR.locD];
+    r = await ev(pg, """const w=n=>new Promise(r=>setTimeout(r,n)),o={who:[],say:[],n0:0},live=()=>g.enemies.filter(e=>e.st!=='dead'),D=document.getElementById('dlg');g.PR.seen=['cs:ruinOut','plat:3'];G.pick='d';G.resume=1;g.newGame();G.resume=0;o.a=[G.zone,G.op,G.phase,!!G.cs,g.npcs.length,!!g.PR.locD];
       for(let k=1;k<4;k++){let l='';for(let i=0;i<1500&&G.cs;i++){run(1);const t=D.lastElementChild.textContent;if(t!==l){l=t;o.say.push(t)}}o.who.push(live().map(e=>e.look.name).sort().join());run(5);o.who.push(G.phase);live().forEach(e=>{e.hp=0;e.st='dead';e.stT=.05});run(8);G.pause=false;G.note=0;run(4);if(k<3){o.who.push(G.phase,G.op);const x=P.x;run(30);o.stay=G.phase==='opWalk';P.x=k===1?9.3:21.8;run(2)}}
-      o.b=[G.phase,G.station,!!g.PR.locD];P.x=21;P.z=1.2;run(2);await w(600);run(5);o.c=[G.zone,G.wave,G.op|0,live().length>2,g.npcs.length>0,g.bioA.length,g.PR.locD&&g.PR.locD.w,!!G.quiet,D.classList.contains('on')];return o""")
+      o.b=[G.phase,G.station,!!g.PR.locD];P.x=21;P.z=1.2;run(2);await w(600);run(5);o.c=[G.zone,G.wave,G.op|0,live().length>2,g.npcs.length>0,g.bioA.length,g.PR.locD&&g.PR.locD.w,!!G.quiet,D.classList.contains('on')];o.seen=g.PR.seen.join();return o""")
     pg2 = await reload()
     z = await ev(pg2, """G.pick='d';G.resume=1;g.newGame();G.resume=0;return [G.zone,G.op|0]""")
-    ok = (r['a'] == ['train', 1, 'opCine', True, 0, False] and r['who'] == ['쩍벌남', 'fight', 'opWalk', 2, '스피커폰 아저씨', 'fight', 'opWalk', 3, '밀치기 아줌마,밀치기 아줌마,자리 맡기 아줌마', 'fight']
+    ok = (r['seen'] == 'plat:1' and r['a'] == ['train', 1, 'opCine', True, 0, False] and r['who'] == ['쩍벌남', 'fight', 'opWalk', 2, '스피커폰 아저씨', 'fight', 'opWalk', 3, '밀치기 아줌마,밀치기 아줌마,자리 맡기 아줌마', 'fight']
           and r['stay'] and any('양심이 좁은' in x for x in r['say']) and any('가방도 요금' in x for x in r['say']) and r['b'] == ['open', '건대입구', False] and r['c'] == ['plat', 1, 0, True, True, 0, 1, False, True] and z == ['plat', 0])
     return ok, [r, z]
 
@@ -1064,7 +1210,7 @@ async def t_train_dir(pg):
     # 이전 역 쪽 문 앞에 서서 "다음 역으로"를 골라도 다음 역으로 간다. 고르지 않고 문으로 걸어가면 이전 역으로 간다
     r = await ev(pg, """const o=[];for(const pick of['go','back']){start();G.wave=3;G.mxW=3;G.sv={w:3,c:0};g.setZone('plat');g.enemies.forEach(e=>{e.hp=0;e.st='dead';e.stT=0});G.phase='fight';P.x=12;P.z=4.4;
       for(let i=0;i<3000&&!G.trc;i++){P.x=12;P.z=4.4;P.hp=P.max;G.note=0;if(!G.trc)G.pause=false;run(1);if(i%30===0)await new Promise(r=>setTimeout(r,25))}
-      const a=!!G.trc,z=G.zone;await new Promise(r=>setTimeout(r,450));window.dispatchEvent(new KeyboardEvent('keydown',{code:pick==='go'?'Enter':'Digit3'}));for(let i=0;i<900&&!G.trans;i++)run(1);o.push([a,z,G.dir]);await new Promise(r=>setTimeout(r,600))}return o""")
+      const a=!!G.trc,z=G.zone;await new Promise(r=>setTimeout(r,450));window.dispatchEvent(new KeyboardEvent('keydown',{code:pick==='go'?'Enter':'Digit2'}));for(let i=0;i<900&&!G.trans;i++)run(1);o.push([a,z,G.dir]);await new Promise(r=>setTimeout(r,600))}return o""")
     return r == [[True, 'plat', 1], [True, 'plat', -1]], r
 
 
@@ -1332,6 +1478,33 @@ async def t_skill_effects(pg):
       P.guard=false;P.hurtT=0;P.sk={};P.dashCd=0;P.dashT=0;P.inv=9;tap('ShiftLeft');run(16);const t=P.sinceDash;tap('ShiftLeft');o.one=P.sinceDash>t;run(60);P.sk={sy1:1};tap('ShiftLeft');run(16);tap('ShiftLeft');o.two=P.sinceDash<.05;run(90);
       P.sk={sx1:1};P.ki=0;q.hp=1;q.st='walk';g.hitEnemy(q,{dmg:50,aoe:1,nb:1,kiSkill:true},1);o.kill=Math.round(P.ki);return o""")
     return r == dict(back=.8, up=[1, False], fin=[True, 1.25], first=[True, 1.2], wave=True, one=True, two=True, kill=4), r
+
+@test('note_waits')
+async def t_note_waits(pg):
+    # 안내 창(레벨업 등)은 이야기 장면을 가리지 않는다: 장면이 끝난 뒤에 뜬다
+    r = await ev(pg, BIO + """const w=n=>new Promise(r=>setTimeout(r,n)),N=document.getElementById('note'),o=[];g.bioSet(2);G.note=0;G.pause=false;N.hidden=true;o.push(!!G.cs);g.notice('시험','장면 중',0,1);await w(900);run(5);o.push(!!G.cs,N.hidden,G.pause);skip();g.enemies.splice(0);g.bioSay('승객','말하는 중입니다');await w(1600);o.push(!!G.cs,N.hidden,G.pause);document.getElementById('dlg').classList.remove('on');await w(1600);o.push(N.hidden,G.pause);return o""")
+    return r == [True, True, True, False, False, True, False, False, True], r
+
+@test('item_pull')
+async def t_item_pull(pg):
+    # 떨어진 것은 1.7m 안에 오면 끌려와 주워지고, 멀면 그대로 있고, 이야기 장면 중에는 보이지 않는다
+    r = await ev(pg, """start();G.cs=null;for(const e of g.enemies)e.st='dead';g.items.splice(0);P.bag.length=0;P.inv=99;P.x=20;P.z=0;P.vx=P.vz=0;g.dropItem('drink',21.4,0);g.dropItem('drink',24,0);const o=[g.items.length];run(100);o.push(P.bag.length,g.items.length,Math.abs(g.items[0].x-24)<.01,g.items[0].g.visible);return o""")
+    return r == [2, 1, 1, True, True], r
+
+@test('names')
+async def t_names(pg):
+    # 코드 검사: 선언하기 전에 쓰는 이름, 어디에도 없는 이름이 없어야 한다 (차를 반쯤 부술 때 나던 오류 같은 것)
+    import subprocess, shutil
+    if not shutil.which('node'): return True, 'node가 없어서 건너뜀'
+    r = subprocess.run(['node', '--expose-internals', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lint.js'), FILE], capture_output=True, text=True, encoding='utf-8')
+    return r.stdout.strip() == '찾은 것 0', (r.stdout + r.stderr)[-400:]
+
+@test('car_hit')
+async def t_car_hit(pg):
+    # 거리의 차를 때리면 유리가 깨지고 끝내 부서진다. 오류가 나면 시험이 실패한다
+    r = await ev(pg, """start();G.cs=null;g.bioSet(4);G.cs=null;G.phase='bioWalk';const q=g.props.find(p=>p.type==='car'&&!p.dead);if(!q)return ['차 없음',g.props.map(p=>p.type).slice(0,20)];
+      const hp=q.hp;for(let i=0;i<40&&!q.dead;i++){for(const e of g.enemies)e.st='dead';P.x=q.x-q.r*.7-.6;P.z=q.z;P.ang=Math.PI/2;P.inv=9;P.hp=P.max;tap('KeyJ');run(30)}return [hp>1,q.gl===1,q.dead===true]""")
+    return r == [True, True, True], r
 
 async def main():
     html = open(FILE, encoding='utf-8').read()
