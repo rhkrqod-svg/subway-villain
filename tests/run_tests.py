@@ -233,8 +233,8 @@ async def t_resume_scale(pg):
 @test('cs_hold')
 async def t_cs_hold(pg):
     # 장면이 끝나고 어두워지는 동안 마지막 화면을 붙잡아 둔다: 전투 버튼이 잠깐 뜨거나 카메라가 튀지 않는다. 맵이 바뀌면 풀린다
-    r = await ev(pg, BIO + """g.bioSet(2);run(5);const st=document.getElementById('stage'),o=[!!G.cs,st.classList.contains('cine')];const c={...g.camPos};G.cs=null;G.trans=true;run(6);o.push(st.classList.contains('cine'),!!G.cineOn,Math.hypot(g.camPos.x-c.x,g.camPos.z-c.z)<1.5);G.trans=false;run(3);o.push(st.classList.contains('cine'),!!G.cineOn);return o""")
-    return r == [True, True, True, True, True, False, False], r
+    r = await ev(pg, BIO + """g.bioSet(2);run(5);const st=document.getElementById('stage'),o=[!!G.cs,st.classList.contains('cine')];const c={...g.camPos};G.cs=null;G.trans=true;run(12);o.push(st.classList.contains('cine'),!!G.cineOn,Math.hypot(g.camPos.x-c.x,g.camPos.z-c.z)<1.5);G.trans=false;run(12);o.push(st.classList.contains('cine'),!!G.cineOn);/* 싸우다가 화면이 바뀔 때는 숨기지 않는다 */G.trans=true;run(12);o.push(st.classList.contains('cine'));return o""")
+    return r == [True, True, True, True, True, False, False, False], r
 
 @test('hall_camera')
 async def t_hallcam(pg):
@@ -269,10 +269,12 @@ async def t_seoul_ck(pg):
 
 @test('bubble_size')
 async def t_bub(pg):
-    # 말풍선은 카메라 코앞에서도 화면을 덮지 않는다: 거리에 비례해 작아진다
-    r = await ev(pg, """start();run(5);const e=boss('umb');g.shout(e,'시험');const c=g.camPos,o=[];for(const d of[1,2,6]){e.x=c.x+d;e.z=c.z;e.y=c.y-2.45;e.bubT=2;g.bubMove(e,0);o.push(+(e.bub.scale.y/d).toFixed(3))}
-      /* 싸우는 중 보스의 말풍선(다른 자리에서 그린다)도 같다 */const q=[];for(const d of[1.2,3,6]){g.shout(e,'시험');e.st='walk';e.hp=e.max=1e6;P.inv=9;const c=g.camPos;e.x=c.x+(P.x-c.x)/(Math.hypot(P.x-c.x,P.z-c.z)||1)*d;e.z=c.z+(P.z-c.z)/(Math.hypot(P.x-c.x,P.z-c.z)||1)*d;run(1);const b=e.bub;q.push(+(b.scale.y/Math.hypot(b.position.x-g.cam.position.x,b.position.y-g.cam.position.y,b.position.z-g.cam.position.z)).toFixed(3))}o.push(...q);return o""")
-    return max(r) < .125 and abs(r[0] - r[2]) < .01, r
+    # 말풍선은 카메라 코앞에서도 화면을 덮지 않는다: 거리에 비례해 작아진다. 가짜 3D에는 크기가 남지 않아서 set을 가로채 잰다
+    r = await ev(pg, """start();run(5);const e=boss('umb'),o=[],q=[];let k=0,y=0,p=null;const hook=()=>{const b=e.bub;b.scale={set:(a,h)=>{k=h}};b.position={x:0,y:0,z:0,set(a,b,c){this.x=a;this.y=b;this.z=c}}};
+      g.shout(e,'시험');hook();const c=g.camPos;for(const d of[1,2,6]){e.x=c.x+d;e.z=c.z;e.y=c.y-2.45;e.bubT=2;g.bubMove(e,0);o.push(+(k/d).toFixed(3))}
+      /* 싸우는 중 보스의 말풍선은 다른 자리에서 그린다 */const v=g.cam.position;e.y=0;for(const d of[.6,1.2,3,6]){g.shout(e,'시험');hook();e.st='walk';e.hp=e.max=1e6;k=0;g.cam.position.x=P.x-d;g.cam.position.y=2.5;g.cam.position.z=P.z;e.x=P.x;e.z=P.z;P.inv=9;run(1);const b=e.bub.position;q.push(+(k/Math.hypot(b.x-g.cam.position.x,b.y-g.cam.position.y,b.z-g.cam.position.z)).toFixed(3))}return [o,q]""")
+    v = r[0] + r[1]
+    return all(isinstance(x, (int, float)) and .05 < x < .125 for x in v) and abs(r[0][0] - r[0][2]) < .01, r
 
 @test('stat_window')
 async def t_stat_window(pg):
