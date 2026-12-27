@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="build" content="20261227i">
+<meta charset="utf-8"><meta name="build" content="20261227j">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overscroll-behavior:none}</style>
 <style>html{color-scheme:dark}body{margin:0;background:#050807}[hidden]{display:none!important}</style>
-<script>(function(){var cur="20261227i";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
+<script>(function(){var cur="20261227j";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
 (function(){try{var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h)}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}}catch(e){}})()</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="단소히어로">
@@ -1208,7 +1208,11 @@ function storyLook(key){return key==='rival'?rivalLook():LOOKS.find(l=>l.bk===ke
 /* 일반 몹과 중간 보스는 주인공이 자란 만큼 함께 강해진다 (보스·경찰·대결·무한 모드는 그대로).
    hr, pr: 이 구간에서 기대하는 주인공의 한 대 피해와 최대 체력. 그보다 강하면 몹도 강해지고, 약하면 표의 수치 그대로다 */
 function heroHit(){return strikeBase(16)*Math.min(1,.7+.03*((P.lv||1)-1))*(1+.07*SKL('a1'))*(1+(P.S&&P.S.atk||0))}
-function growMob(e,hr,pr,bh,bd){const a=Math.max(1,heroHit()/hr)**.8,b=Math.max(1,(P.max||1)/pr)**.7;e.hp=e.max=Math.round(e.max*bh*a);e.dm*=bd*b}
+function growMob(e,hr,pr,bh,bd){const h=heroHit()/hr,h1=hardA1(),a=Math.max(1,h)**(h1?1.1:.8),b=Math.max(1,(P.max||1)/pr)**.7*(h1?clamp(h,1,2.8)**.2:1);e.hp=e.max=Math.round(e.max*bh*a);e.dm*=bd*b}
+/* 고수 1막(열차 안~공항도둑, 2026-12-27 요청): 보스 체력이 고정이라 키운 주인공에게 몇 초 만에 쓰러졌다. [기대하는 한 대 피해, 체력이 따라 오르는 정도, 공격이 따라 오르는 정도]. 기준보다 약한 주인공에게는 예전 그대로다 */
+const hardA1=()=>G.mode==='h'&&!DU.on&&!G.inf&&!G.bio&&!G.pc&&(G.zone==='train'||G.zone==='plat'||G.zone==='hall');
+const A1B={rival:[60,1.4,.35],umb:[75,1.35,.35],lady:[75,1.25,.35],mask:[120,.3,0]};
+function growBoss(e,k){const q=A1B[k];if(!q||!hardA1()||G.state!=='play')return;e.hp=e.max=Math.round(e.max*Math.max(1,heroHit()/q[0])**q[1]);e.dm*=clamp(heroHit()/120,1,2.8)**q[2]}
 /* 보스 공격력: [초보 기준 버티는 힘, 고수 기준, 초보 배율, 고수 배율]. 버티는 힘=최대 체력×방어 보정. 기준보다 튼튼해진 만큼 보스 한 대도 세진다(최대 2.4배) */
 const BATK={rival:[220,520,1,1.4],umb:[305,615,1,1.4],lady:[480,740,1.2,1.6],mask:[800,860,1,1],jb:[900,915,1,1],driver:[755,1190,1,1],han:[815,1220,1,1],zero:[855,1265,1,1],amb:[920,1295,1,1],clown:[980,1340,1,1],chief:[1050,1370,1,1],splay:[1085,1395,1,1],sky:[1120,1420,1,1],prof:[1155,1445,1,1],cmdr:[1185,1470,1,1]};
 function bossAtk(e,k){const a=BATK[k],h=G.mode==='h'?1:0;if(!a||G.inf||DU.on||G.state!=='play')return;const t=(P.max||1)*(1+((P.S&&P.S.def)||0)/300);e.dm*=a[2+h]*Math.min(2.4,Math.max(1,t/a[h])**.7)}
@@ -1236,7 +1240,7 @@ function mkEnemy(kind,x,z,look){
   if(L.bk==='jb'&&!DU.on){e.hp=e.max=Math.round(e.max*(HD?3.6:3.4));e.dm*=HD?.7:1.28;e.spd=4.2}
   if(!e.boss&&!L.sheriff&&!G.inf&&!DU.on&&kind!=='npc'){const x=Math.max(0,wv-2);e.hp=e.max=Math.round(e.max*(1+.07*x+.002*x*x));e.dm*=1+.045*x+.001*x*x}
   if(!e.boss&&!L.sheriff&&!L.mon&&!L.robo&&!G.inf&&!DU.on&&kind!=='npc'&&G.state==='play'){const w=Math.min(4,Math.max(0,wv)),m=e.mid;growMob(e,HD?120:14+8*w,HD?1450:150+65*w,HD?1.1:m?(w?1.5:1.25):w?1.2:1,HD?(m&&e.dm<9?1.7:1):w?1.2:1)}
-  if(e.boss&&!L.mon&&!L.sheriff)bossAtk(e,L.bk);
+  if(e.boss&&!L.mon&&!L.sheriff){bossAtk(e,L.bk);growBoss(e,L.bk)}
   if(G.inf&&!L.sheriff&&!DU.on){const k=1+.12*Math.floor((G.infT||0)/60);e.hp=e.max=Math.round(e.max*k);e.dm*=k}
   if(!DU.on&&kind!=='npc')e.hp=e.max=Math.round(e.max*(L.sheriff?EHPC:EHP));
   collide(e,.3);rig.root.position.set(e.x,0,e.z);rig.root.rotation.y=e.ang;enemies.push(e);return e;

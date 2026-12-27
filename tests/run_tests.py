@@ -374,6 +374,18 @@ async def t_diff(pg):
     ok = r['h1'][0] > r['e10'][0] * 1.5 and r['h1'][1] > r['e10'][1] * 2
     return ok, r
 
+@test('hard_act1')
+async def t_hard_act1(pg):
+    # 고수 1막 보스는 주인공이 셀수록 오래 버틴다. 약한 주인공, 초보, 서울 거리(무협고수)는 그대로다. 공항도둑은 실제 대합실에서 나온 것으로 잰다
+    r = await ev(pg, """start();const o={},mk=(m,bk,str)=>{G.mode=m;P.st.str=str;P.lv=str?50:1;g.recalc();const L=bk==='rival'?g.STL('rival'):g.LOOKS[idx(l=>l.bk===bk)],e=g.mkEnemy('brawler',24,0,L),v=[e.max,+e.dm.toFixed(2)];e.st='dead';e.hp=0;return v};
+      G.wave=5;G.bn=4;for(const bk of['rival','umb','lady','mask'])o[bk]=[mk('e',bk,0),mk('e',bk,98),mk('h',bk,0),mk('h',bk,98)];
+      const z=G.zone;G.zone='seoul';o.jb=[mk('h','jb',0)[0],mk('h','jb',98)[0]];G.zone=z;G.mode='h';P.st.str=98;P.lv=50;g.recalc();g.enemies.length=0;g.enterConcourse(false);G.cs=null;P.inv=9;
+      for(let i=0;i<3600&&!G.hallBoss;i++){P.inv=9;P.dead=false;P.hp=P.max;G.state='play';g.DQ.length=0;G.pause=false;for(const e of g.enemies)if(!e.boss){e.hp=0;e.st='dead'}if(!G.cs&&P.x<22)P.x+=.06;g.tick(1/60)}const m=G.hallBoss;o.hall=m?[G.zone,m.max]:null;G.mode='e';return o""")
+    b = {k: r[k] for k in ('rival', 'umb', 'lady', 'mask')}
+    ok = all(v[0][0] == v[1][0] and v[3][0] > v[2][0] * (1.02 if k == 'mask' else 2) and v[3][1] >= v[2][1] for k, v in b.items())
+    h = [b[k][3][0] for k in ('rival', 'umb', 'lady', 'mask')]
+    return ok and h == sorted(h) and r['jb'][0] == r['jb'][1] > h[-1] and r['hall'] and r['hall'][0] == 'hall' and r['hall'][1] > b['mask'][2][0] * 1.02, r
+
 @test('drop_caps')
 async def t_drop(pg):
     r = await ev(pg, """start();const random=Math.random;Math.random=()=>.999;
