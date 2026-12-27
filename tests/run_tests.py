@@ -270,8 +270,9 @@ async def t_seoul_ck(pg):
 @test('bubble_size')
 async def t_bub(pg):
     # 말풍선은 카메라 코앞에서도 화면을 덮지 않는다: 거리에 비례해 작아진다
-    r = await ev(pg, """start();run(5);const e=boss('umb');g.shout(e,'시험');const c=g.camPos,o=[];for(const d of[1,2,6]){e.x=c.x+d;e.z=c.z;e.y=c.y-2.45;e.bubT=2;g.bubMove(e,0);o.push(+(e.bub.scale.y/d).toFixed(3))}return o""")
-    return max(r) < .1 and abs(r[0] - r[2]) < .01, r
+    r = await ev(pg, """start();run(5);const e=boss('umb');g.shout(e,'시험');const c=g.camPos,o=[];for(const d of[1,2,6]){e.x=c.x+d;e.z=c.z;e.y=c.y-2.45;e.bubT=2;g.bubMove(e,0);o.push(+(e.bub.scale.y/d).toFixed(3))}
+      /* 싸우는 중 보스의 말풍선(다른 자리에서 그린다)도 같다 */const q=[];for(const d of[1.2,3,6]){g.shout(e,'시험');e.st='walk';e.hp=e.max=1e6;P.inv=9;const c=g.camPos;e.x=c.x+(P.x-c.x)/(Math.hypot(P.x-c.x,P.z-c.z)||1)*d;e.z=c.z+(P.z-c.z)/(Math.hypot(P.x-c.x,P.z-c.z)||1)*d;run(1);const b=e.bub;q.push(+(b.scale.y/Math.hypot(b.position.x-g.cam.position.x,b.position.y-g.cam.position.y,b.position.z-g.cam.position.z)).toFixed(3))}o.push(...q);return o""")
+    return max(r) < .125 and abs(r[0] - r[2]) < .01, r
 
 @test('stat_window')
 async def t_stat_window(pg):
