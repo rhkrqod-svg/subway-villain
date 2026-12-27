@@ -316,6 +316,14 @@ async def t_guard_pose(pg):
     r = await ev(pg, """start();const o=[];for(const bk of['mask','thumb','flora','cult','chair','jb','umb','lady']){const e=boss(bk);e.st='walk';e.intro=0;e.awake=true;G.t=Math.max(G.t,9);const c=g.canGd(e);e.han={};const h=g.canGd(e);delete e.han;g.gdStart(e);e.anim='guard';e.gdF=0;const p=g.poseOf(e,G);e.gdF=1;const q=g.poseOf(e,G);o.push([bk,c,h,!!e.gdM,p.own===1&&!p.clip&&p.lArm[0]+p.lFore[0]<-1.5,q.spine[0]<p.spine[0]]);e.hp=0;e.st='dead'}return o""")
     return len(r) == 8 and all(x[1] and not x[2] and x[3] == (x[0] == 'umb') and x[4] and x[5] for x in r), r
 
+@test('guard_fx')
+async def t_guard_fx(pg):
+    # 막힌 것은 글씨 없이 그림으로만 보인다: 섬광과 되튀는 불꽃, 주인공 무기가 튕김, 반격 직전에는 몸이 떤다
+    r = await ev(pg, """start();G.cs=null;const e=boss('flora');e.hp=e.max=1e6;face(e);g.gdStart(e);e.gdT=99;const T=()=>[...document.querySelectorAll('.ft')].map(q=>q.textContent).join('|'),F=()=>document.querySelectorAll('.ft').length,f0=F(),pf=[Math.sin(P.ang),Math.cos(P.ang)],o={};
+      const n=g.fxs.length,k=g.sparks.length;g.gdHit(e,{dmg:5},pf);o.fx=g.fxs.length>n;const L=g.sparks.slice(k);o.back=L.length>5&&L.every(q=>q.vx*pf[0]+q.vz*pf[1]<0);const h=g.heroPose();o.recoil=!!(h.add&&h.add.rArm&&h.add.rArm[0]>.3);
+      g.gdHit(e,{dmg:5},pf);o.gh=e.gh;e.anim='guard';const a=g.poseOf(e,G).spine[0];e.gh=0;const b=g.poseOf(e,G).spine[0];o.shake=Math.abs(a-b)>.03;e.gh=2;g.gdHit(e,{dmg:5},pf);o.counter=e.st;o.text=F()-f0;o.words=/막|반격/.test(T());run(40);o.calm=!(g.heroPose().add&&P.rcE>G.t);return o""")
+    return r == dict(fx=True, back=True, recoil=True, gh=2, shake=True, counter='wind', text=0, words=False, calm=True), r
+
 @test('guard_break_interrupt')
 async def t_guard_break_interrupt(pg):
     r = await ev(pg, """start();unlockGuard();const e=g.mkBoss(1,21,0);e.hp=e.max=500;e.awake=true;e.st='wind';e.stT=3;e.atkKind='smash';face(e);e.ang=-Math.PI/2;P.ki=30;tap('KeyC');const removed=e.st==='wind'&&P.ki===30;tap('KeyT');return [removed,e.st,e.hp,P.ki]""")
