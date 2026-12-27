@@ -150,8 +150,8 @@ async def t_perk(pg):
 @test('occluder_fade')
 async def t_occ(pg):
     # 승강장 자판기와 간판이 카메라와 주인공 사이를 막으면 비치고, 비키면 다시 또렷해진다
-    r = await ev(pg, """start();G.zone='plat';G.cs=null;const v=g.OCC.find(o=>o.x===18.25&&o.y0<0),sim=()=>{for(let i=0;i<60;i++)g.occTick(.05);return v.k};Object.assign(g.camPos,{x:15.5,y:2.4,z:1.1});P.x=20.5;P.z=1.1;P.y=0;const a=sim(),o=v.ms()[0].material.opacity;Object.assign(g.camPos,{x:15.5,y:2.4,z:-2});P.z=-2;return [a<.25,o<.25,sim(),v.ms()[0].material.opacity]""")
-    return r == [True, True, 1, 1], r
+    r = await ev(pg, """start();G.zone='plat';G.cs=null;const v=g.OCC.find(o=>o.x===18.25&&o.y0<0),sim=()=>{for(let i=0;i<60;i++)g.occTick(.05);return v.k};Object.assign(g.camPos,{x:15.5,y:2.4,z:1.1});P.x=20.5;P.z=1.1;P.y=0;const a=sim(),o=v.ms()[0].material.opacity;Object.assign(g.camPos,{x:18.3,y:2.4,z:v.z});P.x=21;P.z=v.z;const nr=sim();Object.assign(g.camPos,{x:15.5,y:2.4,z:-2});P.z=-2;return [a<.25,o<.25,nr,sim(),v.ms()[0].material.opacity]""")
+    return r == [True, True, 0, 1, 1], r
 
 @test('offscreen_warn')
 async def t_thr(pg):
@@ -1041,7 +1041,7 @@ async def t_fallen_clear(pg):
 @test('note_key')
 async def t_note_key(pg):
     # 능력치를 올리라는 쪽지가 떴을 때 B를 누르면 바로 능력치 창이 열린다. 다른 쪽지는 B로 닫히기만 한다
-    r = await ev(pg, """start();const o=[];for(const op of[1,0]){G.pause=false;G.note=0;g.enemies.forEach(e=>{e.hp=0;e.st='dead'});g.notice('쪽지','내용',op);const a=G.note;if(!op)G.noteS=performance.now()-1000;dispatchEvent(new KeyboardEvent('keydown',{code:'KeyB',cancelable:true}));o.push([a,G.note,!!G.pause])}return o""")
+    r = await ev(pg, """start();const o=[];for(const op of[1,0]){document.getElementById('dlg').classList.remove('on');G.pause=false;G.note=0;g.enemies.forEach(e=>{e.hp=0;e.st='dead'});g.notice('쪽지','내용',op);const a=G.note;if(!op)G.noteS=performance.now()-1000;dispatchEvent(new KeyboardEvent('keydown',{code:'KeyB',cancelable:true}));o.push([a,G.note,!!G.pause])}return o""")
     return r == [[2, 0, True], [2, 0, False]], r
 
 @test('corner_free')
@@ -1460,8 +1460,8 @@ async def t_skill_effects(pg):
 @test('note_waits')
 async def t_note_waits(pg):
     # 안내 창(레벨업 등)은 이야기 장면을 가리지 않는다: 장면이 끝난 뒤에 뜬다
-    r = await ev(pg, BIO + """const w=n=>new Promise(r=>setTimeout(r,n)),N=document.getElementById('note'),o=[];g.bioSet(2);G.note=0;G.pause=false;N.hidden=true;o.push(!!G.cs);g.notice('시험','장면 중',0,1);await w(900);run(5);o.push(!!G.cs,N.hidden,G.pause);skip();g.enemies.splice(0);await w(1600);o.push(!!G.cs,N.hidden,G.pause);return o""")
-    return r == [True, True, True, False, False, False, True], r
+    r = await ev(pg, BIO + """const w=n=>new Promise(r=>setTimeout(r,n)),N=document.getElementById('note'),o=[];g.bioSet(2);G.note=0;G.pause=false;N.hidden=true;o.push(!!G.cs);g.notice('시험','장면 중',0,1);await w(900);run(5);o.push(!!G.cs,N.hidden,G.pause);skip();g.enemies.splice(0);g.bioSay('승객','말하는 중입니다');await w(1600);o.push(!!G.cs,N.hidden,G.pause);document.getElementById('dlg').classList.remove('on');await w(1600);o.push(N.hidden,G.pause);return o""")
+    return r == [True, True, True, False, False, True, False, False, True], r
 
 @test('item_pull')
 async def t_item_pull(pg):
