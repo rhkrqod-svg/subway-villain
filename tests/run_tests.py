@@ -576,6 +576,14 @@ async def t_ki_capacity(pg):
       P.st.ki=2;return [d0,d2,j0,cap()]""")
     return r == [100, 110, 100, 110], r
 
+@test('cs_door')
+async def t_cs_door(pg):
+    # 첫차 타는 장면: 뒤따라온 승객은 다 타고, 남은 넷은 문 앞을 비켜 선다. 다음 장면에서 영웅은 자리에 앉는다
+    r = await ev(pg, """start();G.bio=10;g.setZone('hive');g.endBoard();const o=[];let t=0;while(G.cs&&G.cs.t<11.5&&t++<900)g.tick(1/60);
+      const q=g.bioA.filter(a=>a.give);o.push(g.bioA.length,q.length,Math.min(...q.map(a=>Math.abs(a.z)))>.8);
+      g.endSeat();t=0;while(G.cs&&G.cs.t<5&&t++<400)g.tick(1/60);o.push(P.sit);return o""")
+    return r == [4, 4, True, 1], r
+
 @test('train_retry')
 async def t_train_retry(pg):
     # 역을 깨고 열차에서 쓰러지면 깬 역을 다시 싸우지 않고 열차가 들어오는 데서 잇는다. 다음 역에 가면 그 역 빌런은 그대로 나온다
