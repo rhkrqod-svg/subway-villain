@@ -537,7 +537,7 @@ async def t_ending(pg, reload):
     pg2 = await reload()
     z = await ev(pg2, """const w=n=>new Promise(r=>setTimeout(r,n));G.pick='d';G.resume=1;g.newGame();G.resume=0;await w(200);const o=[G.bio,G.phase,!!G.cs,G.cs&&G.cs.dur];run(30);kd('KeyJ');run(60);ku('KeyJ');await w(600);o.push(G.fin3);run(30);kd('KeyJ');run(60);ku('KeyJ');o.push(G.state,g.PR.clr.locD,g.PR.locD.bio,g.PR.locD.fin,!!g.PR.locD.end,document.getElementById('ovs').textContent.includes('결말 완료 1번'));return o""")
     pg3 = await reload(); y = await pg3.evaluate("()=>document.getElementById('ovs').textContent")
-    return r == ['bioClear', 1, 6, True, True] and z == [6, 'bioCine', True, 41, 1, 'over', 1, 1, 2, False, True] and '결말 완료 1번' in y, [r, z, y]
+    return r == ['bioClear', 1, 6, True, True] and z == [6, 'bioCine', True, 45, 1, 'over', 1, 1, 2, False, True] and '결말 완료 1번' in y, [r, z, y]
 
 @test('bio_story')
 async def t_bio_story(pg, reload):
@@ -570,11 +570,11 @@ async def t_zoo_origin(pg):
 async def t_story_thread(pg):
     # 이야기 앞뒤: 병원장이 어디로 갔는지, 경찰이 왜 마음을 바꿨는지, 약이 어디서 났는지 결말 전에 나오고, 장면 중에는 공격 버튼만 보인다
     r = await ev(pg, BIO + """const o={cine:[]},D=document.getElementById('dlg'),st=document.getElementById('stage');
-      const rec=(b,f)=>{g.bioSet(b);skip();const L=[];let last='';f();run(6);o.cine.push(st.classList.contains('cine'));for(let i=0;i<60*45&&G.cs;i++){run(1);const t=D.textContent;if(t!==last){last=t;L.push(t)}}run(6);o.cine.push(st.classList.contains('cine'));return L.join('/')};
+      const rec=(b,f)=>{g.bioSet(b);skip();const L=[];let last='';f();run(6);o.cine.push(st.classList.contains('cine'));for(let i=0;i<60*50&&G.cs;i++){run(1);const t=D.textContent;if(t!==last){last=t;L.push(t)}}run(6);o.cine.push(st.classList.contains('cine'));return L.join('/')};
       o.ruin=rec(4,g.ruinOut);o.park=rec(5,g.parkOut);o.tower=rec(6,g.finale);o.top=rec(6,()=>{g.PR.seen=(g.PR.seen||[]).filter(k=>k!=='cs:chiefIn');g.chiefIntro()});return o""")
     t = r['tower']
     ok = (r['cine'][:7] == [True, False] * 3 + [True] and 0 <= r['top'].find('나도 걸렸는데') < r['top'].find('한 병만') < r['top'].find('남 주느니') and '원장은 약 가방만' in r['ruin'] and '더 흉해졌어요' in r['ruin'] and 'CCTV' in r['park'] and '먼저 덤빈 건' in r['park']
-          and 0 <= t.find('아까운 내 약') < t.find('체포합니다') < t.find('한 상자 숨겨') < t.find('자수하러') < t.find('돌아왔어요') < t.find('당신만 안 변한'))
+          and 0 <= t.find('아까운 내 약') < t.find('체포합니다') < t.find('한 상자 숨겨') < t.find('마셔도 왜 안') < t.find('먼저… 드세요') < t.find('밀쳐서 미안') < t.find('돌아왔어요') < t.find('이제야 듣는구먼') < t.find('당신만 안 변한') and '뿌' not in t)
     return ok, r
 
 @test('bio_monsters')
