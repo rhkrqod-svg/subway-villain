@@ -1,4 +1,4 @@
-"""지하철 히어로 회귀 테스트 (station.html)
+"""단소히어로 회귀 테스트 (station.html)
 
 Three.js 대신 가짜 THREE(STUB)를 넣고 게임 로직만 돌립니다. 화면은 그리지 않아요.
 게임 내부는 window.__g 로 열려 있습니다 (G, P, enemies, newGame, tick, mkBoss ...).
@@ -82,11 +82,11 @@ async def t_skill_pose(pg):
 
 @test('skill_moves')
 async def t_skill_moves(pg):
-    # 헛점찌르기는 멀리서 파고들고, 발도술은 길목을 베며 지나가고, 일도양단은 뛰어내려 찍고, 음파밀치기는 적 공격 순간에 시간을 늦추고, 광역기는 적을 끌어모은다
+    # 헛점찌르기는 멀리서 파고들고, 발도술은 제자리에서 앞의 적만 베고, 대지강타는 뛰어내려 찍고, 음파밀치기는 적 공격 순간에 시간을 늦추고, 광역기는 적을 끌어모은다
     r = await ev(pg, """const o={};const reset=c=>{start();if(c==='j'){G.pick='j';g.newGame();G.state='play';run(20);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(100);G.phase='fight';G.arrFn=null}P.lv=12;P.sk={k1:1,k2:1,s3:1};P.ki=300;P.x=20;P.z=0;P.ang=Math.PI/2;for(const q of g.props)q.x=999};
       const mob=(x,z=0)=>{const e=boss('umb');e.boss=false;e.x=x;e.z=z;e.hp=e.max=5000;e.awake=true;e.st='stun';e.stT=9;return e};
       reset('d');let e=mob(25.5);tap('KeyT');const early=e.hp;run(40);o.thrust=[early===5000,e.hp<5000,+(e.x-P.x).toFixed(1)<2.2,!P.lg];
-      reset('j');e=mob(22.4);const m=mob(21.2,.4),far=mob(21.2,3);tap('KeyT');run(30);o.thru=[e.hp<5000,m.hp<5000,far.hp===5000,P.x>23.2,!P.lg];
+      reset('j');e=mob(22.4);const m=mob(21.2,.4),far=mob(21.2,3),bk=mob(18.6);tap('KeyT');run(30);o.iai=[e.hp<5000,m.hp<5000,far.hp===5000,bk.hp===5000,Math.abs(P.x-20)<.3,!P.lg];reset('j');e=mob(24.5);tap('KeyT');run(20);o.iaiFar=[e.hp===5000,P.ki===300];
       reset('j');e=mob(24.5);tap('KeyG');const mid=e.hp;run(12);const up=P.y;run(30);o.leap=[mid===5000,up>.8,e.hp<5000,P.y===0,!P.lg];
       reset('d');e=mob(22);tap('KeyG');o.nowitch=!(P.wt>0);reset('d');e=mob(22);e.st='wind';e.stT=3;tap('KeyG');o.witch=P.wt>1.5;run(120);o.back=!(P.wt>0);
       for(const c of['d','j']){reset(c);e=mob(24.5);const x0=e.x;tap('KeyR');run(c==='j'?90:50);o['pull'+c]=e.x<x0-1.2}
@@ -186,14 +186,30 @@ async def t_brank(pg):
 @test('ko_tip')
 async def t_ko(pg):
     # 쓰러지면 상대 이름과 피하는 법이 나오고, 다시 시작하면 사라진다. 게임 도중 설정 단추가 있다
-    r = await ev(pg, """start();G.cs=null;const o=document.getElementById('ovk'),e=boss('umb');P.inv=0;P.guard=false;P.dashT=0;P.hp=P.max;g.hurtPlayer(e,5);const n=!!P.koL&&P.koL.name;g.koTip();const a=!o.hidden&&o.textContent.startsWith(n);P.koL=null;g.koTip();const b=o.hidden,h=g.setHtml();return [!!n,a,b,h.includes('data-set="snd2"')&&h.includes('data-set="gfx"')]""")
+    r = await ev(pg, """start();G.cs=null;const o=document.getElementById('ovk'),e=boss('umb');P.inv=0;P.guard=false;P.dashT=0;P.hp=P.max;g.hurtPlayer(e,5);const n=!!P.koL&&P.koL.name;g.koTip();const a=!o.hidden&&o.textContent.startsWith(n);P.koL=null;g.koTip();const b=o.hidden,h=g.drawCfgTab();return [!!n,a,b,h.includes('data-cf="snd:0"')&&h.includes('data-cf="gfx:2"')]""")
     return r == [True, True, True, True], r
 
 @test('play_speed')
 async def t_speed(pg):
     # 싸울 때만 기본 0.88배, 단추로 0.78배와 1배. 대결은 늘 0.88배, 대사 장면은 1배. 고른 값은 저장된다
-    r = await ev(pg, """start();G.cs=null;G.mu=null;G.duelMode=false;const o=[];for(const v of[0,1,2]){g.spdSet(v,1);o.push(g.playRate())}G.duelMode=true;o.push(g.playRate());G.duelMode=false;G.cs={};o.push(g.playRate());G.cs=null;o.push(localStorage.getItem('danso3d-spd'),g.setHtml().includes('data-set="spdb"'));document.getElementById('spdb').click();o.push(g.playRate());return o""")
+    r = await ev(pg, """start();G.cs=null;G.mu=null;G.duelMode=false;const o=[];for(const v of[0,1,2]){g.spdSet(v,1);o.push(g.playRate())}G.duelMode=true;o.push(g.playRate());G.duelMode=false;G.cs={};o.push(g.playRate());G.cs=null;o.push(localStorage.getItem('danso3d-spd'),g.drawCfgTab().includes('data-cf="spd:1"'));document.getElementById('spdb').click();o.push(g.playRate());return o""")
     return r == [.88, .78, 1, .88, 1, '2', True, .88], r
+
+@test('stat_cap')
+async def t_statcap(pg, reload):
+    # 능력치 하나에 100포인트까지 넣을 수 있고, 저장했다가 불러와도 깎이지 않는다
+    await ev(pg, "localStorage.setItem('danso3d-prog',JSON.stringify({d:{lv:50,xp:0,pts:9,st:{str:99,def:100,agi:100,vit:0,ki:100},sk:{}},j:null,seen:[],al:[0,0]}));localStorage.setItem('danso3d-char','d');return 1")
+    pg2 = await reload()
+    r = await ev(pg2, """start();const a={...P.st};P.lv=50;P.st={str:99,def:100,agi:100,vit:0,ki:100};P.pts=9;g.recalc();document.getElementById('stb').click();
+      const B=k=>document.querySelector('#stw [data-k='+k+']');const o=[B('str').disabled,B('agi').disabled];B('str').click();o.push(P.st.str,P.pts,B('str').disabled);B('str').click();o.push(P.st.str,P.pts);return [a,o]""")
+    return r == [{'str': 99, 'def': 100, 'agi': 100, 'vit': 0, 'ki': 100}, [False, True, 100, 8, True, 100, 8]], r
+
+@test('hero_speed_ki')
+async def t_hsk(pg):
+    # 단소 히어로는 자르반보다 빠르되 차이는 30% 안쪽, 기강 통은 1포인트마다 5씩 똑같이 커진다
+    r = await ev(pg, """const o={};for(const c of['d','j']){start();G.pick=c;g.newGame();G.state='play';o[c]=[];for(const [lv,ag,q] of[[1,0,0],[20,10,0],[30,20,1],[40,40,2]]){P.lv=lv;P.st.agi=ag;for(const k in P.eq)if(P.eq[k]&&q){P.eq[k].b=P.eq[k].g=q*2;P.eq[k].lv=q*4}g.recalc();o[c].push([1+P.S.spd,1+P.S.aspd])}}
+      const rt=o.d.map((v,i)=>v.map((x,k)=>+(x/o.j[i][k]).toFixed(3)));const T=n=>{P.st.ki=n;P.ki=0;g.addKi(1e6);return P.ki};const U=n=>{T(n);P.lv=20;P.sk={m1:1,s3:1};run(6);return +document.getElementById('tMU').textContent.replace(/\\D/g,'').slice(-3)};return [rt,T(0),T(10),T(40),[U(0),U(10),U(15),U(40)].join()==='150,150,175,200']""")
+    return all(1.05 < x < 1.3 for v in r[0] for x in v) and r[1:] == [100, 150, 300, True], r
 
 @test('hall_camera')
 async def t_hallcam(pg):
@@ -269,7 +285,7 @@ async def t_down_talk(pg):
 async def t_touch_labels(pg):
     # 폰 버튼: 두 주인공 모두 '공격'이고 아이콘이 실제로 있다
     r = await ev(pg, """const o=[];for(const c of['d','j']){g.setChar(c);G.pick=c;g.newGame();run(5);const b=[...document.querySelectorAll('svg.bi use')].map(u=>u.getAttribute('href')||u.getAttribute('xlink:href'));o.push([document.querySelector('#tA .lb')?.textContent,b.length,b.every(h=>document.querySelector(h))])}return o""")
-    return all(x[0] == '공격' and x[1] == 9 and x[2] for x in r), r
+    return all(x[0] == '공격' and x[1] == 11 and x[2] for x in r), r
 
 @test('title_pick')
 async def t_title_pick(pg):
@@ -283,8 +299,18 @@ async def t_title_fit(pg):
     out = []
     for w, h in [(640, 300), (740, 320), (844, 390), (915, 412), (800, 500), (1024, 600), (1280, 640), (1920, 1000)]:
         await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(80)
-        out.append(await pg.evaluate("()=>{const q=i=>document.getElementById(i);for(const i of['klog','nwb','inst'])q(i).hidden=false;q('klt').textContent='카카오 로그인하면 랭킹 등록과 장비 유지가 돼요';const o=q('ov'),b=o.getBoundingClientRect(),R=i=>q(i).getBoundingClientRect(),w=R('who');return o.scrollHeight<=o.clientHeight+1&&b.bottom<=innerHeight+1&&['ovt','ovb','mds','rkb','duelb','nwb','klb','inst','who','rsb'].every(i=>{const r=R(i);return r.width>0&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1})&&['nwb','klb'].every(i=>{const r=R(i);return r.right<=w.left||r.bottom<=w.top})}"))
+        out.append(await pg.evaluate("()=>{const q=i=>document.getElementById(i);for(const i of['klog','nwb','inst'])q(i).hidden=false;q('klt').textContent='카카오 로그인하면 랭킹 등록과 장비 유지가 돼요';const o=q('ov'),b=o.getBoundingClientRect(),R=i=>q(i).getBoundingClientRect(),w=R('who');return o.scrollHeight<=o.clientHeight+1&&b.bottom<=innerHeight+1&&['ovt','ovb','mds','rkb','duelb','nwb','klb','inst','who','cft'].every(i=>{const r=R(i);return r.width>0&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1})&&['nwb','klb'].every(i=>{const r=R(i);return r.right<=w.left||r.bottom<=w.top})}"))
     return all(out), out
+
+@test('title_brush')
+async def t_title_brush(pg):
+    # 시작 화면: 노선도 장식과 역 이름 안내가 없다. 붓글씨 그림은 파일로 있고, 그림을 못 받으면(시험 환경) 글자 제목과 네모 단추가 보인다
+    z = await pg.evaluate("""()=>{const o=document.getElementById('ov'),t=document.getElementById('ovt'),F=()=>getComputedStyle(t);
+      const a=[!document.querySelector('#ov .rl,#ov .rb,.badge'),!/건대입구|7호선|승강장/.test(o.innerText),t.textContent==='단소히어로'];
+      o.classList.add('nb');a.push(parseFloat(F().fontSize)>30);o.classList.remove('nb');const r=t.getBoundingClientRect();a.push(F().backgroundImage.includes('title.webp'),r.width>200&&Math.abs(r.width/r.height-3.66)<.1);o.classList.add('nb');return a}""")
+    m = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'models')
+    z += [os.path.getsize(os.path.join(m, f)) > 1000 for f in ('title.webp', 'stroke.webp')]
+    return all(z), z
 
 @test('level_persist')
 async def t_level(pg, reload):
@@ -333,12 +359,12 @@ async def t_guard_break_interrupt(pg):
 async def t_skill_tree_unlock(pg, reload):
     r = await ev(pg, """start();P.lv=10;P.spt=3;G.tab='sk';g.drawStats();
       const box=document.getElementById('stw'),result=[box.querySelectorAll('[data-sk^=uk]').length];
-      for(const key of ['k1','k2','s3']){const sel='[data-sk='+key+']';box.querySelector(sel).click();result.push(box.querySelector(sel).textContent.includes('1/5'))}
+      for(const key of ['k1','k2','s3']){box.querySelector('[data-ss='+key+']').click();box.querySelector('[data-sk='+key+']').click();result.push(box.querySelector('[data-ss='+key+']').textContent.includes('1/5'))}
       return [...result,P.spt]""")
-    await ev(pg, """const key='danso3d-prog',save=JSON.parse(localStorage.getItem(key));save.d.sk={uk1:1,uk2:1,k2:5,uk3:1};save.d.spt=0;localStorage.setItem(key,JSON.stringify(save));return true""")
+    await ev(pg, """const key='danso3d-prog',save=JSON.parse(localStorage.getItem(key));save.d.sk={uk1:1,uk2:1,k2:5,uk3:1,k3:2,o2:1};save.d.spt=0;localStorage.setItem(key,JSON.stringify(save));return true""")
     pg2 = await reload()
     migrated = await ev(pg2, "G.pick='d';g.newGame();return [P.sk.k1,P.sk.k2,P.sk.s3,P.spt,Object.keys(P.sk).some(k=>k.startsWith('uk'))]")
-    return r == [0, True, True, True, 0] and migrated == [1, 5, 1, 1, False], [r, migrated]
+    return r == [0, True, True, True, 0] and migrated == [1, 5, 1, 4, False], [r, migrated]
 
 @test('difficulty')
 async def t_diff(pg):
@@ -415,7 +441,7 @@ async def t_ki_capacity(pg):
       return +document.getElementById('kis').textContent.split('/')[1]};
       const d0=cap();P.st.ki=2;const d2=cap();g.setChar('j');P.st.ki=0;const j0=cap();
       P.st.ki=2;return [d0,d2,j0,cap()]""")
-    return r == [100, 120, 100, 120], r
+    return r == [100, 110, 100, 110], r
 
 @test('save_resume')
 async def t_save(pg, reload):
@@ -1139,6 +1165,95 @@ async def t_load_cover(pg):
     off = await pg.evaluate("()=>[document.getElementById('stage').classList.contains('ld'),getComputedStyle(document.getElementById('ovb')).display!=='none',getComputedStyle(document.getElementById('ldb')).display]")
     on = await pg.evaluate("()=>{const s=document.getElementById('stage');s.classList.add('ld');const r=[getComputedStyle(document.getElementById('ovb')).display,getComputedStyle(document.getElementById('ldb')).display];s.classList.remove('ld');return r}")
     return off == [False, True, 'none'] and on == ['none', 'flex'] and '<div id="stage" class="ld">' in src and 'if(LD.on||' in src and 's.onerror=ldEnd' in src, [off, on]
+
+@test('settings')
+async def t_settings(pg):
+    # 설정: 저장 옆 단추로 열면 게임이 멈추고, 고른 값이 바로 바뀌며 저장된다. 시작 화면에서도 같은 창이 열린다
+    a = await pg.evaluate("""()=>{const q=i=>document.getElementById(i),C=k=>q('stw').querySelector('[data-cf="'+k+'"]').click(),g=__g,o=[];
+      q('cft').click();o.push(g.G.state,q('stw').hidden,!!q('stw').querySelector('[data-cf="reset:1"]'));dispatchEvent(new KeyboardEvent('keydown',{code:'KeyJ'}));o.push(g.G.state);dispatchEvent(new KeyboardEvent('keydown',{code:'Escape'}));o.push(q('stw').hidden);return o}""")
+    b = await ev(pg, """start();G.cs=null;const q=i=>document.getElementById(i),C=k=>q('stw').querySelector('[data-cf="'+k+'"]').click(),o=[];q('cfb').click();o.push(G.pause,q('stw').hidden,!!q('stw').querySelector('[data-cf="reset:1"]'));
+      C('spd:1');C('gfx:2');C('snd:0');C('snd:0');o.push(G.spdo,G.gfx,q('snd2').textContent,localStorage.getItem('danso3d-mute'),q('stw').querySelectorAll('.cfr button.on').length>=3);C('snd:1');q('cfb').click();o.push(G.pause,q('stw').hidden,G.tab);
+      const s=q('svb').getBoundingClientRect(),c=q('cfb').getBoundingClientRect();o.push(c.left>=s.right-1&&c.left<s.right+3);return o""")
+    return a == ['title', False, True, 'title', True] and b == [True, False, False, 1, 2, '소리 끔', '1', True, False, True, 'st', True], [a, b]
+
+@test('inapp')
+async def t_inapp(pg):
+    # 인스타 같은 앱 안에서 열면 원래 브라우저로 여는 단추가 나오고, 보통 브라우저에서는 나오지 않는다
+    off = await pg.evaluate("[__g.INAPP,document.getElementById('xb1').hidden,document.querySelector('#stage').classList.contains('turn')]")
+    src = open(FILE, encoding='utf-8').read(); on = []
+    for ua in ('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 350.0', 'Mozilla/5.0 (Linux; Android 14; SM-S918N; wv) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36 Instagram 350.0'):
+        c = await pg.context.browser.new_context(user_agent=ua, viewport={'width': 390, 'height': 700}, has_touch=True, is_mobile=True)
+        await c.route('**/three.min.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=STUB))
+        await c.route('**/fonts.googleapis.com/**', lambda r: r.fulfill(status=200, content_type='text/css', body=''))
+        await c.route('http://t.local/**', lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=src.replace('location.href="intent://"', 'window._i="intent://"')))
+        q = await c.new_page(); await q.goto('http://t.local/a'); await q.wait_for_timeout(300)
+        on.append(await q.evaluate("[__g.INAPP,document.getElementById('xb1').textContent,document.getElementById('xb1').getBoundingClientRect().width>=36,document.getElementById('iost').hidden,document.getElementById('stage').classList.contains('turn')]")); await c.close()
+    return off == [False, True, False] and on == [[True, '사파리로 크게 보기', True, True, True], [True, '크롬으로 크게 보기', True, True, True]], [off, on]
+
+@test('portrait_turn')
+async def t_portrait(pg):
+    # 폰을 세로로 들고 있어도 화면을 눕혀 그려 그대로 플레이된다: 크기, 멈추지 않기, 조이스틱 방향, 가로로 돌리면 원래대로
+    src = open(FILE, encoding='utf-8').read()
+    c = await pg.context.browser.new_context(viewport={'width': 390, 'height': 760}, has_touch=True, is_mobile=True)
+    await c.route('**/three.min.js', lambda r: r.fulfill(status=200, content_type='application/javascript', body=STUB))
+    await c.route('**/fonts.googleapis.com/**', lambda r: r.fulfill(status=200, content_type='text/css', body=''))
+    await c.route('http://t.local/**', lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=src))
+    await c.add_init_script('delete Element.prototype.requestFullscreen'); q = await c.new_page(); await q.goto('http://t.local/a'); await q.wait_for_timeout(300)
+    J = """()=>{const s=document.getElementById('stage'),b=s.getBoundingClientRect();return [s.classList.contains('turn'),s.clientWidth>s.clientHeight,Math.round(b.left),Math.round(b.top),Math.round(b.width),Math.round(b.height)]}"""
+    a = await q.evaluate(J)
+    b = await q.evaluate("""async()=>{const g=__g,z=document.getElementById('joyz'),e=(t,x,y)=>z.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:7,pointerType:'touch',clientX:x,clientY:y}));g.G.pick='d';g.newGame();const t0=g.G.t;await new Promise(r=>setTimeout(r,500));const r=document.getElementById('joy').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,o=[g.G.t>t0];
+      for(const d of[[0,60],[60,0]]){e('pointerdown',x,y);e('pointermove',x+d[0],y+d[1]);o.push(Math.round(g.joy.x),Math.round(g.joy.y));e('pointerup',x,y)}return o}""")
+    await q.set_viewport_size({'width': 760, 'height': 390}); await q.wait_for_timeout(500); d = await q.evaluate(J); await c.close()
+    # 세로 화면에서 아래로 밀면 눕힌 화면에서는 오른쪽, 오른쪽으로 밀면 위(앞)
+    return a == [True, True, 0, 0, 390, 760] and b == [True, 1, 0, 0, 1] and d == [False, True, 0, 0, 760, 390], [a, b, d]
+
+@test('skill_line')
+async def t_skill_line(pg):
+    # 스킬 노선도: 환승역은 하나만 고르고 토큰 2개로 바꾸며, 모두 되돌리면 토큰을 내고 포인트가 돌아온다
+    r = await ev(pg, """start();P.mat.tok=6;P.lv=20;P.spt=4;P.sk={};G.tab='sk';g.openStats?0:0;G.pause=true;g.drawStats();const b=document.getElementById('stw'),C=q=>b.querySelector(q).click(),o=[b.querySelectorAll('[data-ss]').length,b.querySelectorAll('table').length];
+      C('[data-ss=ax1]');C('[data-sk=ax1]');o.push(P.spt,P.sk.ax1);C('[data-ss=ax2]');C('[data-sk=ax2]');o.push(P.spt,!!P.sk.ax1,P.sk.ax2);C('[data-ss=s1]');C('[data-sk=s1]');C('[data-sk=s1]');o.push(P.spt,P.sk.s1);C('[data-sr]');o.push(P.sk.s1);C('[data-sr]');o.push(P.spt,Object.keys(P.sk).length);P.lv=1;g.drawStats();C('[data-ss=ay1]');o.push(b.querySelector('[data-sk=ay1]').disabled,P.mat.tok);G.pause=false;return o""")
+    return r == [27, 0, 3, 1, 3, False, 1, 1, 2, 2, 4, 0, True, 0], r
+
+@test('skill_respec_cost')
+async def t_respec(pg):
+    # 스킬 바꾸기와 되돌리기는 토큰이 모자라거나 싸우는 중이면 안 되고, 새로 배우기는 언제나 된다
+    r = await ev(pg, """start();P.lv=20;P.spt=1;P.sk={ax1:1,a1:5};P.mat.tok=1;G.tab='sk';G.skS='ax2';G.pause=true;g.drawStats();const b=document.getElementById('stw'),q=s=>b.querySelector(s),two=()=>{for(let i=0;i<2;i++)q('[data-sr]').click()};
+      const o=[q('[data-sk=ax2]').disabled,q('[data-sr]').disabled];g.skUp('ax2');o.push(!!P.sk.ax2,P.mat.tok);P.mat.tok=30;const e=boss('umb');e.x=P.x+3;g.drawStats();o.push(q('[data-sk=ax2]').disabled,q('[data-sr]').disabled);g.skUp('ax2');two();o.push(!!P.sk.ax2,P.sk.a1,P.mat.tok);
+      g.skUp('s1');o.push(P.sk.s1,P.spt,P.mat.tok);e.hp=0;e.st='dead';g.drawStats();g.skUp('ax2');o.push(!!P.sk.ax1,P.sk.ax2,P.mat.tok);two();o.push(P.spt,P.mat.tok);G.pause=false;return o""")
+    return r == [True, True, False, 1, True, True, False, 5, 30, 1, 0, 30, False, 1, 28, 7, 23], r
+
+@test('skill_buttons')
+async def t_skill_buttons(pg):
+    # 기술 버튼 두 줄이 서로, 또 막기·점프·필살기·지도와 겹치지 않고 화면 가운데를 비운다
+    out = []
+    for w, h in ((844, 390), (667, 375), (932, 430)):
+        await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(250)
+        out.append(await ev(pg, """start();P.lv=20;P.sk={k1:1,k2:1,e1:1,s3:1,b1:1,m1:1};P.ki=100;run(12);const pad=document.getElementById('kiSkills').parentElement,ds=pad.style.display;pad.style.display='block';
+          const q=['tGB','tES','tS','tWV','tRG','tMU','tG','tJ'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width/2]});let gap=99;for(let i=0;i<q.length;i++)for(let k=0;k<i;k++)gap=Math.min(gap,Math.hypot(q[i][0]-q[k][0],q[i][1]-q[k][1])-q[i][2]-q[k][2]);
+          pad.style.display=ds;if(!(q[0][0]<q[3][0]&&q[1][0]<q[4][0]&&q[4][0]<q[2][0]))gap=-1;/* 기강 소요량 순서 */return [+gap.toFixed(1),+(Math.min(...q.slice(0,5).map(c=>c[0]-c[2]))/innerWidth).toFixed(2),+(q[0][2]*2).toFixed(0)]"""))
+    return all(g > 1 and x > .6 and d >= 44 for g, x, d in out), out
+
+@test('new_actives')
+async def t_new_actives(pg):
+    # 새 기술: 소리 화살과 검기는 줄 선 적을 모두 꿰뚫고, 신명과 기사의 맹세는 한동안 피해와 속도를 올렸다가 끝난다
+    out = []
+    for c in 'dj':
+        out.append(await ev(pg, "const c='" + c + "';" + """start();if(c==='j'){G.pick='j';g.newGame();G.state='play';run(20);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(100);G.phase='fight';G.arrFn=null}G.cs=null;P.lv=12;P.sk={e1:1,b1:1};P.x=20;P.z=0;P.ang=Math.PI/2;for(const q of g.props)q.x=999;
+          const E=[4,7,10].map(d=>{const e=boss('umb');e.boss=false;e.x=20+d;e.z=0;e.st='stun';e.stT=9;return e}),o=[];P.inv=9;P.ki=200;const h=E.map(e=>e.hp);tap('KeyE');o.push(Math.round(P.ki)<=165);run(90);o.push(E.every((e,i)=>e.hp<h[i]),g.waves.length);
+          Math.random=()=>.99;const hit=()=>{const e=E[0];e.st='stun';e.stT=9;e.hp=1500;g.hitEnemy(e,{dmg:100,aoe:1,nb:1},1);return 1500-e.hp};P.ki=100;const a=hit(),s=g.aspd();tap('KeyC');run(40);const d=hit();o.push(Math.round(d/a*100)/100,g.aspd()>s);P.sk.b1=5;o.push(Math.round(hit()/a*100)/100);P.sk.b1=1;run(60*11);o.push(Math.round(hit()/a*10)/10,Math.abs(g.aspd()-s)<1e-6);return o"""))
+    good = lambda r: r[:3] == [True, True, 0] and abs(r[3]-1.25) < .02 and r[4] and abs(r[5]-1.45) < .02 and r[6:] == [1, True]
+    return all(map(good, out)), out
+
+@test('skill_effects')
+async def t_skill_effects(pg):
+    # 패시브: 오뚝이, 배수진, 반격 파동, 끝장내기와 기선 제압, 연속 대시, 숨 고르기, 만충
+    r = await ev(pg, """start();G.cs=null;Math.random=()=>.99;P.lv=20;const o={},e=boss('umb');face(e);P.max=1000;const hurt=(h,d)=>{P.hp=h;P.inv=0;P.guard=false;P.dashT=0;P.dead=false;const a=P.hp;g.hurtPlayer(e,d);return a-P.hp};
+      P.sk={};const base=hurt(300,100);P.sk={py2:1};o.back=Math.round(hurt(300,100)/base*100)/100;P.sk={py1:1};hurt(50,900);o.up=[P.hp,P.dead];
+      const hit=k=>{e.st='walk';e.gdCd=1e9;e.max=2000;e.hp=k*2000;const h=e.hp;g.hitEnemy(e,{dmg:120,aoe:1,nb:1},1);return h-e.hp};P.sk={};const n=hit(.5),n2=hit(.2),n3=hit(.95);P.sk={ay1:1};o.fin=[hit(.5)===n,Math.round(hit(.2)/n2*20)/20];P.sk={ay2:1};o.first=[hit(.5)===n,Math.round(hit(.95)/n3*20)/20];
+      P.sk={px1:1};const q=boss('flora');q.boss=false;q.hp=q.max=2000;q.x=P.x-1.5;q.z=0;P.guard=true;P.guardT=0;P.inv=0;P.dead=false;P.hurtT=0;P.ang=Math.PI/2;const qh=q.hp;g.hurtPlayer(e,10);o.wave=q.hp<qh;
+      P.guard=false;P.hurtT=0;P.sk={};P.dashCd=0;P.dashT=0;P.inv=9;tap('ShiftLeft');run(16);const t=P.sinceDash;tap('ShiftLeft');o.one=P.sinceDash>t;run(60);P.sk={sy1:1};tap('ShiftLeft');run(16);tap('ShiftLeft');o.two=P.sinceDash<.05;run(90);
+      P.sk={sx1:1};P.ki=0;q.hp=1;q.st='walk';g.hitEnemy(q,{dmg:50,aoe:1,nb:1,kiSkill:true},1);o.kill=Math.round(P.ki);return o""")
+    return r == dict(back=.8, up=[1, False], fin=[True, 1.25], first=[True, 1.2], wave=True, one=True, two=True, kill=4), r
 
 async def main():
     html = open(FILE, encoding='utf-8').read()
