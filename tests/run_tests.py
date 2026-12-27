@@ -257,6 +257,14 @@ async def t_stat_window(pg):
     q = await ev(pg, """const R=document.getElementById('rkm'),b=document.getElementById('rkx');R.hidden=false;const o=document.getElementById('rkl');o.innerHTML='<li>가</li>'.repeat(40);const c=R.firstElementChild;c.scrollTop=9999;const x=b.getBoundingClientRect(),y=c.getBoundingClientRect(),r=[c.scrollTop>0,x.top>=y.top&&x.bottom<=y.top+80];b.click();return [...r,R.hidden,g.rkPlace({station:'청담',wave:3}),g.rkPlace({station:'한강 다리',wave:7})]""")
     return r == [5, True, False, True, True, True, 100, True, True, True] and q == [True, True, True, '청담역 · 3번째 역', '한강 다리'], [r, q]
 
+@test('outfit_cache')
+async def t_outfit_cache(pg):
+    # 옷 그림은 정해진 장수까지만 두고, 화면에 있는 사람의 옷은 지우지 않으며, 지운 옷은 다시 그린다 (시험용 three.js에는 진짜 그림이 없어 보관함만 본다)
+    r = await ev(pg, """start();const O=g.PPL.ov;for(const k in O)delete O[k];const mk=()=>({off:0,dispose(){this.off++}}),a=mk(),b=mk();O['시험a']=a;O['시험b']=b;for(let i=0;i<60;i++)O['시험'+i]=mk();
+      const tv=g.scene.traverse;g.scene.traverse=f=>f({isMesh:true,material:{map:a}});try{for(let i=0;i<40;i++)g.ovTex('새'+i,()=>{})}finally{g.scene.traverse=tv}
+      const n=Object.keys(O).length,o=[n<=g.OVMAX+1,O['시험a']===a,a.off,!O['시험b'],b.off];g.ovTex('시험b',()=>{});o.push(!!O['시험b']&&O['시험b']!==b);for(const k in O)delete O[k];return o""")
+    return r == [True, True, 0, True, 1, True], r
+
 @test('stat_phone')
 async def t_stat_phone(pg):
     # 폰 크기에서도 능력치 다섯 줄이 스크롤 없이 다 보이고, 제목 하나뿐인 창은 제목이 닫기 버튼과 같은 줄에 있다
