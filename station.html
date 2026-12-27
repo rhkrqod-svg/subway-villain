@@ -1212,7 +1212,7 @@ function storyLook(key){return key==='rival'?rivalLook():LOOKS.find(l=>l.bk===ke
 /* 일반 몹과 중간 보스는 주인공이 자란 만큼 함께 강해진다 (보스·경찰·대결·무한 모드는 그대로).
    hr, pr: 이 구간에서 기대하는 주인공의 한 대 피해와 최대 체력. 그보다 강하면 몹도 강해지고, 약하면 표의 수치 그대로다 */
 function heroHit(){return strikeBase(16)*Math.min(1,.7+.03*((P.lv||1)-1))*(1+.07*SKL('a1'))*(1+(P.S&&P.S.atk||0))}
-function growMob(e,hr,pr,bh,bd){const h=heroHit()/hr,h1=hardA1(),a=Math.max(1,h)**(h1?1.1:.8),b=Math.max(1,(P.max||1)/pr)**.7*(h1?clamp(h,1,2.8)**.2:1);/* 고수를 낮은 레벨로 시작하면 졸병 하나에 2분이 걸리고 한 대에 쓰러졌다. 레벨 25쯤보다 약한 주인공에게만 맞춰 준다 */const wk=h1,wh=wk?Math.min(1,(h/.7)**.6):1,wd=wk?Math.min(1,((P.max||1)/740)**.6):1;e.hp=e.max=Math.round(e.max*bh*a*wh);e.dm*=bd*b*wd}
+function growMob(e,hr,pr,bh,bd){const h=heroHit()/hr,h1=hardA1(),a=Math.max(1,h)**(h1?1.1:.8),b=Math.max(1,(P.max||1)/pr)**.7*(h1?clamp(h,1,2.8)**.2:1);/* 고수를 낮은 레벨로 시작하면 졸병 하나에 2분이 걸리고 한 대에 쓰러졌다. 레벨 25쯤보다 약한 주인공에게만 맞춰 준다 */const wk=h1,wh=wk?Math.min(1,(h/.7)**.6):1,wd=wk?Math.min(1,(P.max||1)/740):1;e.hp=e.max=Math.round(e.max*bh*a*wh);e.dm*=bd*b*wd}
 /* 고수 1막(열차 안~공항도둑, 2026-12-27 요청): 보스 체력이 고정이라 키운 주인공에게 몇 초 만에 쓰러졌다. [기대하는 한 대 피해, 체력이 따라 오르는 정도, 공격이 따라 오르는 정도]. 기준보다 약한 주인공에게는 예전 그대로다 */
 const hardA1=()=>G.mode==='h'&&!DU.on&&!G.inf&&!G.bio&&!G.pc&&(G.zone==='train'||G.zone==='plat'||G.zone==='hall');
 const A1B={rival:[60,1.4,.35],umb:[75,1.35,.35],lady:[75,1.25,.35],mask:[120,.3,0]};
@@ -1238,7 +1238,7 @@ function mkEnemy(kind,x,z,look){
     if(G.inf)e.dm=Math.min(e.dm,HD?3.2:2.4);
     else{e.hp=e.max=Math.round((HD?[864,1674,2403]:[380,760,1100])[rank]);if(HD)e.dm=[2.7,3.1,3.5][rank];else if(rank===0)e.dm=.75;}
   }
-  if(e.mid&&HD&&(G.zone==='train'||G.wave>1))e.dm=Math.min(e.dm,3.1+.2*Math.min(4,G.wave-1));
+  if(e.mid&&HD)e.dm=Math.min(e.dm,(3.1+.2*Math.min(4,G.wave-1))*(G.zone==='train'||G.wave>1?1:Math.max(1,(P.max||1)/740)**3));/* 첫 역만 상한이 없어 막 시작한 주인공에게 셋째 역 중간 보스보다 2.5배 아팠다. 다 자란 주인공에게는 예전 그대로 */
   if(e.boss&&!L.sheriff&&!DU.on){e.hp=e.max=Math.round(e.max*1.2);e.dm*=1.1}
   if(L.bk==='mask'&&e.boss&&!DU.on){e.hp=e.max=Math.round(e.max*1.5);e.dm*=HD?.45:.94;e.spd=5.6;e.tpT=4;e.subN=5;e.subHits=0}
   if(L.bk==='jb'&&!DU.on){e.hp=e.max=Math.round(e.max*(HD?3.6:3.4));e.dm*=HD?.7:1.28;e.spd=4.2}
