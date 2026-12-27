@@ -1222,6 +1222,17 @@ async def t_respec(pg):
       g.skUp('s1');o.push(P.sk.s1,P.spt,P.mat.tok);e.hp=0;e.st='dead';g.drawStats();g.skUp('ax2');o.push(!!P.sk.ax1,P.sk.ax2,P.mat.tok);two();o.push(P.spt,P.mat.tok);G.pause=false;return o""")
     return r == [True, True, False, 1, True, True, False, 5, 30, 1, 0, 30, False, 1, 28, 7, 23], r
 
+@test('skill_buttons')
+async def t_skill_buttons(pg):
+    # 기술 버튼 두 줄이 서로, 또 막기·점프·필살기·지도와 겹치지 않고 화면 가운데를 비운다
+    out = []
+    for w, h in ((844, 390), (667, 375), (932, 430)):
+        await pg.set_viewport_size({'width': w, 'height': h}); await pg.wait_for_timeout(250)
+        out.append(await ev(pg, """start();P.lv=20;P.sk={k1:1,k2:1,e1:1,s3:1,b1:1,m1:1};P.ki=100;run(12);const pad=document.getElementById('kiSkills').parentElement,ds=pad.style.display;pad.style.display='block';
+          const q=['tGB','tES','tS','tWV','tRG','tMU','tG','tJ'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,r.width/2]});let gap=99;for(let i=0;i<q.length;i++)for(let k=0;k<i;k++)gap=Math.min(gap,Math.hypot(q[i][0]-q[k][0],q[i][1]-q[k][1])-q[i][2]-q[k][2]);
+          pad.style.display=ds;return [+gap.toFixed(1),+(Math.min(...q.slice(0,5).map(c=>c[0]-c[2]))/innerWidth).toFixed(2),+(q[0][2]*2).toFixed(0)]"""))
+    return all(g > 1 and x > .6 and d >= 44 for g, x, d in out), out
+
 @test('new_actives')
 async def t_new_actives(pg):
     # 새 기술: 소리 화살과 검기는 줄 선 적을 모두 꿰뚫고, 신명과 기사의 맹세는 한동안 피해와 속도를 올렸다가 끝난다
@@ -1229,8 +1240,8 @@ async def t_new_actives(pg):
     for c in 'dj':
         out.append(await ev(pg, "const c='" + c + "';" + """start();if(c==='j'){G.pick='j';g.newGame();G.state='play';run(20);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(100);G.phase='fight';G.arrFn=null}G.cs=null;P.lv=12;P.sk={e1:1,b1:1};P.x=20;P.z=0;P.ang=Math.PI/2;for(const q of g.props)q.x=999;
           const E=[4,7,10].map(d=>{const e=boss('umb');e.boss=false;e.x=20+d;e.z=0;e.st='stun';e.stT=9;return e}),o=[];P.inv=9;P.ki=200;const h=E.map(e=>e.hp);tap('KeyE');o.push(Math.round(P.ki)<=165);run(90);o.push(E.every((e,i)=>e.hp<h[i]),g.waves.length);
-          Math.random=()=>.99;const hit=()=>{const e=E[0];e.st='stun';e.stT=9;e.hp=1500;g.hitEnemy(e,{dmg:100,aoe:1,nb:1},1);return 1500-e.hp};P.ki=100;const a=hit(),s=g.aspd();tap('KeyC');run(40);const d=hit();o.push(Math.round(d/a*100)/100,g.aspd()>s);P.sk.b1=5;o.push(Math.round(hit()/a*100)/100);P.sk.b1=1;run(60*9);o.push(Math.round(hit()/a*10)/10,Math.abs(g.aspd()-s)<1e-6);return o"""))
-    good = lambda r: r[:3] == [True, True, 0] and abs(r[3]-1.23) < .02 and r[4] and abs(r[5]-1.35) < .02 and r[6:] == [1, True]
+          Math.random=()=>.99;const hit=()=>{const e=E[0];e.st='stun';e.stT=9;e.hp=1500;g.hitEnemy(e,{dmg:100,aoe:1,nb:1},1);return 1500-e.hp};P.ki=100;const a=hit(),s=g.aspd();tap('KeyC');run(40);const d=hit();o.push(Math.round(d/a*100)/100,g.aspd()>s);P.sk.b1=5;o.push(Math.round(hit()/a*100)/100);P.sk.b1=1;run(60*11);o.push(Math.round(hit()/a*10)/10,Math.abs(g.aspd()-s)<1e-6);return o"""))
+    good = lambda r: r[:3] == [True, True, 0] and abs(r[3]-1.25) < .02 and r[4] and abs(r[5]-1.45) < .02 and r[6:] == [1, True]
     return all(map(good, out)), out
 
 @test('skill_effects')
