@@ -583,6 +583,14 @@ async def t_bus_door(pg):
       o.push(Math.min(...g.seoul.userData.cols.filter(c=>c.z<-4&&c.z>-8).map(c=>Math.abs(c.x-d)-c.r)));g.scene.remove(G.busG);for(const c of G.busG.userData.c||[]){const L=g.seoul.userData.cols,i=L.indexOf(c);if(i>=0)L.splice(i,1)}G.busG=null}return Math.min(...o)""")
     return r > 1.2, r
 
+@test('m1_note_once')
+async def t_m1note(pg):
+    # 무음난무 배우기 안내는 영웅마다 한 번만 뜬다(쓰러져 다시 시작할 때마다 뜨지 않게)
+    r = await ev(pg, """start();try{localStorage.removeItem('danso3d-m1n')}catch(e){}const o=[],el=document.getElementById('note');
+      for(let i=0;i<2;i++){g.newGame();P.lv=20;P.sk={};G.cs=null;G.bint=0;G.note=0;G.pause=false;g.enemies.length=0;el.hidden=true;let n=0;for(let k=0;k<44;k++){G.cs=null;G.pause=false;g.enemies.length=0;await new Promise(r=>setTimeout(r,100));if(!el.hidden&&el.textContent.includes('활성화')){n++;break}}o.push(n);el.hidden=true}
+      return o""")
+    return r == [1, 0], r
+
 @test('slide_props')
 async def t_slide(pg):
     # 물건에 정면으로 부딪혀도 옆으로 미끄러져 돌아간다. 원 여러 개가 붙은 홈에서도 끼지 않는다
