@@ -353,6 +353,7 @@ python tests/run_tests.py station.html guard save_resume   # 일부만
   | train_flee | 첫차에서 정체가 드러난 뒤 앉아 있는 승객이 없고 모두 달아나는지 |
   | drop_caps | 전설 제한·확률표 |
   | bus_door | 심야버스 문 앞에 가로수·가로등·자전거가 없는지 |
+  | slide_props | 주인공이 물건에 정면으로 부딪혀도 옆으로 미끄러져 돌아가는지(`collide`의 `P.slS`) |
   | cs_door | 첫차 타는 장면에서 승객이 문 앞을 비우고 영웅이 자리에 앉는지. 장면에서 자리를 옮기는 순간 몸도 바로 옮기는 것은 `csSnap`(가짜 three.js에서는 못 재서 실제 크롬으로 확인) |
   | train_retry | 역을 깬 뒤 열차에서 쓰러지면 깬 역을 다시 싸우지 않는지 |
   | save_resume | 이어하기·저장 버튼 |

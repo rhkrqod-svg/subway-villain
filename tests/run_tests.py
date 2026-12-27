@@ -583,6 +583,15 @@ async def t_bus_door(pg):
       o.push(Math.min(...g.seoul.userData.cols.filter(c=>c.z<-4&&c.z>-8).map(c=>Math.abs(c.x-d)-c.r)));g.scene.remove(G.busG);for(const c of G.busG.userData.c||[]){const L=g.seoul.userData.cols,i=L.indexOf(c);if(i>=0)L.splice(i,1)}G.busG=null}return Math.min(...o)""")
     return r > 1.2, r
 
+@test('slide_props')
+async def t_slide(pg):
+    # 물건에 정면으로 부딪혀도 옆으로 미끄러져 돌아간다. 원 여러 개가 붙은 홈에서도 끼지 않는다
+    r = await ev(pg, """start();P.lv=45;g.recalc();g.enemies.length=0;G.phase='x';const C=g.cols,sv=C.splice(0),o=[];
+      for(const L of [[[20,0,.5]],[[20,0,.32],[19.3,0,.14],[20.7,0,.14]],[[20,2.6,.6],[20,3.8,.6]],[[20,-2.6,.6],[20,-3.8,.6]]])for(const s of [1,-1]){C.push(...L.map(([x,z,r])=>({x,z,r})));P.x=20-s*3;P.z=L[0][1];P.vx=P.vz=0;P.slT=-9;let t=0;
+        while(t++<300&&(P.x-20)*s<1.8){P.hp=P.max;const a=Math.atan2(20+s*3-P.x,L[0][1]-P.z)-g.camYaw;g.joy.x=-Math.sin(a);g.joy.y=Math.cos(a);g.tick(1/60)}o.push(t<300||[+P.x.toFixed(2),+P.z.toFixed(2),P.slS,G.pause,G.cs?1:0,P.anim,g.enemies.length,+g.camYaw.toFixed(2)].join(" "));C.splice(0)}
+      g.joy.x=g.joy.y=0;C.push(...sv);return o""")
+    return r == [True] * 8, r
+
 @test('cs_door')
 async def t_cs_door(pg):
     # 첫차 타는 장면: 뒤따라온 승객은 다 타고, 남은 넷은 문 앞을 비켜 선다. 다음 장면에서 영웅은 자리에 앉는다
