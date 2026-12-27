@@ -223,6 +223,13 @@ async def t_gearrep(pg):
     r = await ev(pg, """start();const D=(id,lv)=>({id,s:'vest',b:1,g:1,lv});const ok=g.gearApply({eq:{danso:{id:1,s:'danso',b:0,g:0,lv:7},vest:D(2,{})},gear:[D(3,1e9),D([],-4),D(5,'x'),D(6,9),null,'x',5],mat:{}});return [ok,P.eq.danso.lv,P.eq.vest.lv,P.gear.map(q=>q.lv),P.gear.every(q=>Number.isFinite(q.id)),new Set(P.gear.map(q=>q.id)).size]""")
     return r == [True, 7, 0, [10, 0, 0, 9], True, 4], r
 
+@test('resume_scale')
+async def t_resume_scale(pg):
+    # 시작 화면에서 이어 할 때 처음 깔리는 적과 역 보스에도 레벨 보정이 걸린다(전에는 첫 적만 빠져 고수 저레벨이 한 대에 쓰러졌다)
+    r = await ev(pg, """start();const o=[],F=()=>{const z=g.enemies.find(e=>e.kind==='zombie'),b=g.enemies.find(e=>e.boss);return [z.dm,z.max,b?b.dm:0,b?b.max:0].map(v=>+v.toFixed(3))};
+      for(const [m,k,w,lv] of[['h','locHD',1,2],['e','locD',3,30],['h','locHD',3,30]]){const q=[];for(const re of[1,0]){G.mode=m;G.pick='d';g.setChar('d');g.PR.d={lv,xp:0,pts:0,st:{str:lv*2,vit:lv*2,def:lv,agi:0,ki:0},sk:{k1:1},spt:0};for(const x in g.PR)if(/^loc/.test(x))g.PR[x]=null;g.PR[k]={route:2,w,bn:w-1,mx:w,rd:0,fd:0,rb:0,hall:0,cp:0,pw:1,bio:0,c:0,k:0,t:Date.now(),sc:10};G.resume=true;G.state='title';g.newGame();if(!re){g.enemies.splice(0);g.spawnWave()}q.push(JSON.stringify(F()))}o.push(q[0]===q[1],G.state)}return o""")
+    return r == [True, 'play'] * 3, r
+
 @test('hall_camera')
 async def t_hallcam(pg):
     # 대합실 카메라가 편의점 벽 뒤로 들어가지 않는다
