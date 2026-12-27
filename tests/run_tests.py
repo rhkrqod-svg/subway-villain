@@ -250,8 +250,8 @@ async def t_boss_loot(pg):
     # 센 보스일수록 좋은 등급이 나올 비율이 높다
     src = open(FILE, encoding='utf-8').read(); import re
     m = re.search(r'const BOSR=\{([^}]*)\}', src); k = [x.split(':')[0] for x in m.group(1).split(',')]
-    g = json_arr(re.search(r'GRB=\[GRT\.b,(.*?\])\];', src).group(1).join('[]')); top = [x[3] + x[4] for x in g]
-    return k[-1] == 'chief' and top == sorted(top) and top[-1] > top[0] and all(abs(sum(x) - 100) < .01 for x in g), [k, g]
+    g = json_arr(re.search(r'GRB=\[GRT\.b,(.*?\])\];', src).group(1).join('[]')); top = [sum(x[3:]) for x in g]; my = [x[5] for x in g]
+    return k[-5:] == ['chief', 'splay', 'sky', 'prof', 'cmdr'] and len(g) >= 11 and top == sorted(top) and my == sorted(my) and top[-1] > top[0] and all(abs(sum(x) - 100) < .01 for x in g), [k, g]
 
 @test('boss_atk')
 async def t_boss_atk(pg):
@@ -357,6 +357,40 @@ async def t_drop(pg):
       G.inf=true;const endless=[grade('m'),grade('b','flora')];
       Math.random=random;G.inf=false;G.wave=1;return [early,bubble,endless,g.dropHtml().includes('table')]""")
     return r == [[2, 2, 2], [3, 3], [3, 3], True], r
+
+@test('myth_gear')
+async def t_myth_gear(pg):
+    # 신화: 삐에로부터 4막 보스로 갈수록 잘 나오고, 앞 보스와 일반 빌런에게서는 안 나온다. 전설의 1.25배
+    r = await ev(pg, """start();G.wave=10;G.hallCleared=true;const R=Math.random;let q=0;const seq=[];
+      const best=(src,b)=>{Math.random=()=>.9999;const x=g.rollG(src,0,b);Math.random=R;return x.g};
+      const o=[best('n'),best('b','mask'),best('b','amb'),best('b','clown'),best('b','cmdr')];
+      const share=[5,6,7,8,9,10,11].map(k=>g.gEff('b',5,k)[5]);
+      const sum=[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>g.gEff('b',5,k).reduce((a,b)=>a+b,0));
+      Math.random=()=>.9999;const it=g.rollG('b',0,'cmdr');Math.random=R;
+      const L=g.gVal({s:'hat',b:4,g:4,lv:0},'hp'),M=g.gVal({s:'hat',b:5,g:5,lv:0},'hp');
+      const n0=P.mat.tok;P.gear.push({id:7001,s:'hat',b:5,g:5,lv:0});g.scrapGear(7001);
+      return [o,share,sum.every(v=>Math.abs(v-100)<.01),it.g,M/L,P.mat.tok-n0,g.dropHtml().includes('외계 사령관')]""")
+    up = all(b > a for a, b in zip(r[1], r[1][1:]))
+    return r[0] == [2, 4, 4, 5, 5] and r[1][0] == 0 and up and r[2] and r[3] == 5 and abs(r[4] - 1.25) < .001 and r[5] == 20 and r[6], r
+
+@test('myth_set')
+async def t_myth_set(pg, reload):
+    # 신화 세 개면 필살기 우주 이펙트, 두 개면 없음. 저장했다가 다시 켜도 남는다
+    r = await ev(pg, BIO + """start();const o=[];for(const n of[2,3]){P.eq={danso:{id:1,s:'danso',b:6,g:5,lv:0}};['hat','vest'].slice(0,n-1).forEach((k,i)=>P.eq[k]={id:2+i,s:k,b:5,g:5,lv:0});g.recalc();
+      g.enemies.length=0;const e=boss('umb');face(e);g.muStart(e);o.push([P.S.my,!!G.mu.cos]);run(200);o.push(!G.mu)}
+      g.gearFlush&&g.gearFlush();run(120);return o""")
+    pg2 = await reload()
+    b = await ev(pg2, "G.pick='d';g.newGame();return [P.eq.danso.b,P.eq.hat&&P.eq.hat.g,P.S.my]")
+    return r == [[2, False], True, [3, True], True] and b == [6, 5, 3], [r, b]
+
+@test('drop_pity')
+async def t_drop_pity(pg):
+    # 보스에게서 못 얻으면 다음 보스는 반드시 준다. 비었거나 약한 부위가 더 잘 나온다
+    r = await ev(pg, """start();G.wave=10;G.hallCleared=true;const R=Math.random,n=()=>g.items.filter(i=>i.gear||i.kind==='gear'||i.g).length,o=[];
+      Math.random=()=>.9999;for(let i=0;i<4;i++){const a=n();g.dropBossGear(3,0,'umb');o.push(n()-a)}Math.random=R;
+      ['hat','vest','glove','shoe','wrist'].forEach((k,i)=>{});const ks=Object.keys(g.GB);P.eq={};ks.slice(1).forEach((k,i)=>P.eq[k]={id:50+i,s:k,b:4,g:5,lv:0});
+      let c=0;for(let i=0;i<3000;i++)if(g.rollG('b',0,'cmdr').s===ks[0])c++;return [o,c/3000]""")
+    return r[0] == [0, 1, 0, 1] and .5 < r[1] < .67, r
 
 @test('recovery_scarce')
 async def t_recovery(pg):
