@@ -257,6 +257,13 @@ async def t_stat_window(pg):
     q = await ev(pg, """const R=document.getElementById('rkm'),b=document.getElementById('rkx');R.hidden=false;const o=document.getElementById('rkl');o.innerHTML='<li>가</li>'.repeat(40);const c=R.firstElementChild;c.scrollTop=9999;const x=b.getBoundingClientRect(),y=c.getBoundingClientRect(),r=[c.scrollTop>0,x.top>=y.top&&x.bottom<=y.top+80];b.click();return [...r,R.hidden,g.rkPlace({station:'청담',wave:3}),g.rkPlace({station:'한강 다리',wave:7})]""")
     return r == [5, True, False, True, True, True, 100, True, True, True] and q == [True, True, True, '청담역 · 3번째 역', '한강 다리'], [r, q]
 
+@test('rank_window')
+async def t_rank_window(pg):
+    # 랭킹 창: 10위 밖인 내 기록은 맨 아래 덧붙고 내 줄이 표시된다. 1:1 대결 탭도 창 안에서 바뀐다
+    r = await ev(pg, """const B=[...Array(14)].map((_,i)=>({id:i+1,name:'가'+i,lv:50-i,score:10,at:i,station:'청담',wave:1}));g.rkShow(B,{id:13},[{uid:'z',name:'대결왕',win:3,loss:1,rating:1040}]);const L=()=>[...document.querySelectorAll('#rkl li')],o=[L().length,L()[10].className,L()[10].firstChild.textContent,L()[9].firstChild.textContent];g.rkShow(B,{id:2});o.push(L().length,L()[1].className,L()[1].firstChild.textContent);
+      const T=q=>document.querySelector('#rtb2 [data-rt='+q+']').click();T('d');o.push(L().length,L()[0].textContent.includes('대결왕'));T('s');o.push(L().length);return o""")
+    return r == [11, 'me', '13', '10', 10, 'me', '2', 1, True, 10], r
+
 @test('boss_report')
 async def t_report(pg):
     # 보스 성적표: 가장 좋은 평가만 남고, 낮은 평가로 덮어쓰지 않는다. 표의 보스 이름이 모두 있다
@@ -377,10 +384,11 @@ async def t_skill_tree_unlock(pg, reload):
 
 @test('difficulty')
 async def t_diff(pg):
-    # 고수 1번째 역 빌런이 초보 마지막(10번째) 역 빌런보다 확실히 강해야 함
-    r = await ev(pg, """start();const o={};for(const [m,w] of [['e',10],['h',1]]){G.mode=m;G.wave=w;G.bn=0;const n0=g.enemies.length;g.spawnWave();
-      const e=g.enemies.slice(n0).find(e=>!e.boss&&!e.mid&&e.st!=='dead');o[m+w]=[e.max,+e.dm.toFixed(2)];g.enemies.forEach(e=>{e.hp=0;e.st='dead'})}G.mode='e';return o""")
-    ok = r['h1'][0] > r['e10'][0] * 1.5 and r['h1'][1] > r['e10'][1] * 2
+    # 고수 1번째 역 빌런이 초보 마지막(10번째) 역 빌런보다 확실히 강해야 함. 레벨 1로 고수를 고르면 졸병만 덜 단단하고 덜 아프되 초보보다는 강하다
+    r = await ev(pg, """start();const o={},go=(k,m,w)=>{G.mode=m;G.wave=w;G.bn=0;const n0=g.enemies.length;g.spawnWave();
+      const e=g.enemies.slice(n0).find(e=>!e.boss&&!e.mid&&e.st!=='dead'&&e.kind==='brawler')||g.mkEnemy('brawler',20,0);o[k]=[e.max,+e.dm.toFixed(2)];g.enemies.forEach(e=>{e.hp=0;e.st='dead'})};
+      go('e1','e',1);go('h1low','h',1);P.lv=25;P.st={str:48,vit:36,def:24,agi:0,ki:0};for(const q in P.eq)if(P.eq[q]){P.eq[q].g=3;P.eq[q].b=3;P.eq[q].lv=4}g.recalc();go('e10','e',10);go('h1','h',1);G.mode='e';return o""")
+    ok = r['h1'][0] > r['e10'][0] * 1.3 and r['h1'][1] > r['e10'][1] * 2 and r['e1'][0] * 3 < r['h1low'][0] < r['h1'][0] * .5 and r['e1'][1] * 3 < r['h1low'][1] < r['h1'][1] * .5
     return ok, r
 
 @test('hard_act1')
@@ -1341,6 +1349,21 @@ async def t_skill_effects(pg):
       P.guard=false;P.hurtT=0;P.sk={};P.dashCd=0;P.dashT=0;P.inv=9;tap('ShiftLeft');run(16);const t=P.sinceDash;tap('ShiftLeft');o.one=P.sinceDash>t;run(60);P.sk={sy1:1};tap('ShiftLeft');run(16);tap('ShiftLeft');o.two=P.sinceDash<.05;run(90);
       P.sk={sx1:1};P.ki=0;q.hp=1;q.st='walk';g.hitEnemy(q,{dmg:50,aoe:1,nb:1,kiSkill:true},1);o.kill=Math.round(P.ki);return o""")
     return r == dict(back=.8, up=[1, False], fin=[True, 1.25], first=[True, 1.2], wave=True, one=True, two=True, kill=4), r
+
+@test('names')
+async def t_names(pg):
+    # 코드 검사: 선언하기 전에 쓰는 이름, 어디에도 없는 이름이 없어야 한다 (차를 반쯤 부술 때 나던 오류 같은 것)
+    import subprocess, shutil
+    if not shutil.which('node'): return True, 'node가 없어서 건너뜀'
+    r = subprocess.run(['node', '--expose-internals', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lint.js'), FILE], capture_output=True, text=True, encoding='utf-8')
+    return r.stdout.strip() == '찾은 것 0', (r.stdout + r.stderr)[-400:]
+
+@test('car_hit')
+async def t_car_hit(pg):
+    # 거리의 차를 때리면 유리가 깨지고 끝내 부서진다. 오류가 나면 시험이 실패한다
+    r = await ev(pg, """start();G.cs=null;g.bioSet(4);G.cs=null;G.phase='bioWalk';const q=g.props.find(p=>p.type==='car'&&!p.dead);if(!q)return ['차 없음',g.props.map(p=>p.type).slice(0,20)];
+      const hp=q.hp;for(let i=0;i<40&&!q.dead;i++){for(const e of g.enemies)e.st='dead';P.x=q.x-q.r*.7-.6;P.z=q.z;P.ang=Math.PI/2;P.inv=9;P.hp=P.max;tap('KeyJ');run(30)}return [hp>1,q.gl===1,q.dead===true]""")
+    return r == [True, True, True], r
 
 async def main():
     html = open(FILE, encoding='utf-8').read()
