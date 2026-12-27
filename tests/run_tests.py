@@ -595,10 +595,10 @@ async def t_m1note(pg):
 async def t_duel(pg):
     # 1:1 대결: 세 판을 먼저 이기면 끝나고, 나오면 시작 화면에 하던 이야기가 이어하기로 남아 있다(붉은 테두리도 꺼진다)
     r = await ev(pg, """start();G.mode='e';P.lv=22;G.sv={w:5,c:3,cp:1,bio:4,route:2,bn:3,mx:5,rd:1,hall:1};G.hallCleared=true;g.bioSet(4);const D=g.DU,T0=window.setTimeout,q=[];
-      window.setTimeout=(f,t)=>{q.push(f);return 0};let o=[];try{D.role='host';g.duelStart('손님',null);o.push(G.duelMode,G.zone,g.enemies.length);for(const l of [false,true,false,false]){g.duelRound(l);while(q.length)q.shift()()}
+      window.setTimeout=(f,t)=>{q.push(f);return 0};let o=[];try{D.role='host';g.duelStart('손님',null);for(const j of [0,1])g.duelMsg({t:'sk',j,s:1.5});P.ki=999;P.kiCd=0;P.sk={a2:1,s3:1,sy1:1};P.onG=true;P.hurtT=0;const k0=P.ki;g.pressed.wave=1;g.tick(1/60);o.push(P.ki===k0);o.push(G.duelMode,G.zone,g.enemies.length);for(const l of [false,true,false,false]){g.duelRound(l);while(q.length)q.shift()()}
       o.push(D.sc.join(':'),D.on,document.getElementById('dum').textContent.includes('승리'));P.hp=5;g.hud&&g.hud();g.duelExit()}finally{window.setTimeout=T0}
       o.push(G.state,document.getElementById('ovs').textContent.includes('이어하기'),document.getElementById('hudL').classList.contains('low'),G.duelMode);G.resume=1;g.newGame();G.resume=0;await new Promise(r=>setTimeout(r,900));o.push(G.bio);return o""")
-    return r == [True, 'plat', 0, '3:1', False, True, 'title', True, False, False, 4], r
+    return r == [True, True, 'plat', 0, '3:1', False, True, 'title', True, False, False, 4], r
 
 @test('slide_props')
 async def t_slide(pg):

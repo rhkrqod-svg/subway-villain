@@ -2973,6 +2973,7 @@ function duelMsg(m){
   else if(m.t==='st'){O.tx=m.x;O.tz=m.z;O.ty=m.y;O.ta=m.a;if(m.an&&m.an!==O.anim){O.anim=m.an;O.animT=0}O.hp=m.hp;O.max=m.mx||O.max;O.guard=m.g}
   else if(m.t==='hit'){if(DU.rp||DU.pause>0)return;const src={x:m.x,z:m.z,bang:{},st:'',ang:0,rig:null},h0=P.hp;hurtPlayer(src,m.d,!!m.ub);if(src.st==='stun')duelSend({t:'stun',d:1});if(P.hp<h0&&m.kd){P.vy=Math.max(P.vy,4.5)}}
   else if(m.t==='stun'){P.hurtT=Math.max(P.hurtT,m.d||1);P.atk=0;P.cast=0;ftext(P.x,2.3,P.z,'패링당했다! 경직','hurt')}
+  else if(m.t==='sk'){/* 상대가 필살기를 쓰면 내 화면에도 보인다 */const x=O.x,z=O.z,t=clamp(+m.s||1.5,.5,4);shockFx(x,z,m.j?0xff8a2a:0xffd23a,4.8,.5);ringFx(x,1.2,z,0xffd23a,3);if(m.j)for(let i=0;i<4;i++)crescentFx(x,.7+i*.3,z,O.ang+i*PI/2,(i%2?-1:1)*.2,0xff8a2a,1.5,t*.6,2.4);else{pillarFx(x,z);staffFx(x,z,t+.25)}G.shake=Math.max(G.shake,.12);sfx.warn()}
   else if(m.t==='ko'){duelRound(false)}
   else if(m.t==='to'){duelRound(m.l===DU.role)}}
 function duelTag(t){const tex=ctex(512,96,(c,w,h)=>{c.font='800 44px "Noto Sans KR",sans-serif';const tw=Math.min(w-20,c.measureText(t).width+40);c.fillStyle='rgba(120,20,10,.85)';c.fillRect((w-tw)/2,10,tw,h-20);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(t,w/2,h/2+2)});const s=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthTest:false}));s.scale.set(2.6,.49,1);s.position.y=2.55;s.renderOrder=8;return s}
@@ -2992,7 +2993,7 @@ function duelStart(n,spec){DU.on=true;DU.recd=0;clearInterval(DU.hiT);try{localS
   O={rig,kind:'hero',seed:7,phase:0,anim:'idle',animT:0,x:0,z:0,y:0,ang:0,tx:0,tz:0,ty:0,ta:0,hp:100,max:100,look:{name:DU.opp},st:'walk',bang:{visible:false}};
   banner('⚔ 1:1 대결 · '+DU.opp,'5판 3선승제 · 먼저 3판을 이기면 승리!',3);duelReset(true)}
 function duelReset(first){DU.rp=false;DU.pause=1.6;DU.rnd++;DU.rt=60;const s=duelSpawnPos(true),o=duelSpawnPos(false);P.x=s.x;P.z=s.z;P.y=0;P.vx=P.vz=P.vy=0;P.ang=s.a;try{camYaw=s.a}catch(e){}P.hp=P.max;P.dead=false;P.inv=1.6;P.atk=0;P.cast=0;P.guard=false;P.hurtT=0;
-  O.x=O.tx=o.x;O.z=O.tz=o.z;O.y=O.ty=0;O.ang=O.ta=o.a;O.hp=O.max;hud();if(!first)banner('라운드 '+DU.rnd+' 시작!','나 '+DU.sc[0]+' : '+DU.sc[1]+' '+DU.opp,2);else setTimeout(()=>{if(DU.on)banner('라운드 1 시작!','막기·패링·필살기 모두 사용 가능',2)},2600);DU.sT=0}
+  O.x=O.tx=o.x;O.z=O.tz=o.z;O.y=O.ty=0;O.ang=O.ta=o.a;O.hp=O.max;hud();if(!first)banner('라운드 '+DU.rnd+' 시작!','나 '+DU.sc[0]+' : '+DU.sc[1]+' '+DU.opp,2);else setTimeout(()=>{if(DU.on)banner('라운드 1 시작!','막기·패링·'+kiSkillName('sp')+'를 쓸 수 있어요',2)},2600);DU.sT=0}
 function duelKO(){if(DU.rp)return;duelSend({t:'ko'});duelRound(true)}
 function duelRound(meLost){if(DU.rp||!DU.on)return;DU.rp=true;DU.sc[meLost?1:0]++;const [a,b]=DU.sc;sfx.chime();
   banner(meLost?'라운드 패배…':'라운드 승리!','나 '+a+' : '+b+' '+DU.opp,2.4);
@@ -3436,7 +3437,7 @@ function useKiSkill(){
   const skill=KI_SKILLS.find(([,key])=>pressed[key]);
   if(!skill||P.kiCd>0||P.lg||P.cast>0||!P.onG||P.dead||P.hurtT>0||P.carry)return;
   const key=skill[1],cost=kiCost(key,skill[2]);
-  if(G.duelMode&&key!=='sp')return;
+  if(G.duelMode&&key!=='sp'){ftext(P.x,2.2,P.z,'대결에서는 '+kiSkillName('sp')+'만 쓸 수 있어요','sys');return}
   if(!kiUnlocked(key)){ftext(P.x,2.2,P.z,'Lv.'+KI_UNLOCK[key][1]+' 스킬 트리에서 첫 포인트 투자','sys');return}
   if(P.ki<cost){ftext(P.x,2.2,P.z,'기강 '+cost+' 필요','sys');return}
   if(key==='mu'){const b=muTarget();if(!b){ftext(P.x,2.2,P.z,'가까이에 보스나 특공대·장갑차·로봇이 없어요','sys');return}P.ki-=cost;P.kiCd=.55;muStart(b);return}
@@ -3446,7 +3447,7 @@ function useKiSkill(){
   P.atk=0;P.dashT=0;P.guard=false;P.buf=0;
   if(target)gbStart(target);
   else if(key==='wave')wvStart();else if(key==='rage')rgStart();
-  else if(key==='escape'){if(PCH==='j')leapStart();else{witch();escHit()}  }else {P.castStep=.3*(1+.3*skT(SKL('s3'))/(PCH==='j'?2.6:1.25));P.castTotal=(PCH==='j'?2.6:1.25)+.3*skT(SKL('s3'));P.cast=P.castTotal;P.castN=0;P.atk=0;P.dashT=0;P.guard=false;P.buf=0;skillCast(kiSkillName(key),0,1);shockFx(P.x,P.z,0xffd23a,4.8,.5);if(PCH==='j'){noise(.3,.25,300);tornFx()}else{fluteSfx();pillarFx(P.x,P.z);staffFx(P.x,P.z,P.castTotal+.25);noteFx(P.x,P.z)}ringFx(P.x,1.2,P.z,0xffd23a,3);G.hitstop=Math.max(G.hitstop,.22);G.shake=Math.max(G.shake,.12);tone(220,.5,'triangle',.12,440)}
+  else if(key==='escape'){if(PCH==='j')leapStart();else{witch();escHit()}  }else {P.castStep=.3*(1+.3*skT(SKL('s3'))/(PCH==='j'?2.6:1.25));P.castTotal=(PCH==='j'?2.6:1.25)+.3*skT(SKL('s3'));P.cast=P.castTotal;P.castN=0;P.atk=0;P.dashT=0;P.guard=false;P.buf=0;skillCast(kiSkillName(key),0,1);shockFx(P.x,P.z,0xffd23a,4.8,.5);if(PCH==='j'){noise(.3,.25,300);tornFx()}else{fluteSfx();pillarFx(P.x,P.z);staffFx(P.x,P.z,P.castTotal+.25);noteFx(P.x,P.z)}ringFx(P.x,1.2,P.z,0xffd23a,3);if(G.duelMode)duelSend({t:'sk',j:PCH==='j'?1:0,s:+P.castTotal.toFixed(2)});G.hitstop=Math.max(G.hitstop,.22);G.shake=Math.max(G.shake,.12);tone(220,.5,'triangle',.12,440)}
 }
 function updPlayer(dt){tipTick(dt);if(P.stunT>0&&!P.dead){stunTick(dt);return}P.stImm=(P.stImm||0)-dt;
   const moving=Math.hypot((K.right?1:0)-(K.left?1:0)+joy.x,(K.up?1:0)-(K.down?1:0)+joy.y)>.12;
@@ -4343,7 +4344,7 @@ function detail(m,k=.5,s=.7){m.onBeforeCompile=q=>{q.uniforms.dtT={value:detTex(
   q.fragmentShader='varying vec3 vDp,vDn;uniform sampler2D dtT;\n'+q.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec3 w=abs(normalize(vDn));w=w*w*w;w/=w.x+w.y+w.z;vec3 p=vDp*'+s.toFixed(2)+';float d=texture2D(dtT,p.zy).r*w.x+texture2D(dtT,p.xz).r*w.y+texture2D(dtT,p.xy).r*w.z,e=texture2D(dtT,p.zy*4.3).r*w.x+texture2D(dtT,p.xz*4.3).r*w.y+texture2D(dtT,p.xy*4.3).r*w.z;diffuseColor.rgb*=1.+'+k.toFixed(2)+'*((d-.5)+(e-.5)*.7);}');litP(q)};return m}
 /* 자동차: 밤거리 불빛이 비치는 광택과 아래쪽 흙먼지 */
 /* 카메라 코앞의 차는 성기게 비쳐 화면 아래를 덮지 않는다 */function carNear(q){glossC.call(this,q);nearCar(q)}
-function nearCar(q){q.fragmentShader=q.fragmentShader.replace('void main() {','void main() {\n{float nl=smoothstep(1.7,4.,1./gl_FragCoord.w),h=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));if(h>nl+.02)discard;}\n')}
+function nearCar(q){q.fragmentShader=q.fragmentShader.replace('void main() {','void main() {\n{float nl=smoothstep(1.4,3.2,1./gl_FragCoord.w),h=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));if(h>nl+.02)discard;}\n')}
 let carTM=null;function carTrimM(){if(!carTM){const m=KIT.CarTrim.m,f=m.onBeforeCompile;carTM=m.clone();carTM.map=m.map;carTM.onBeforeCompile=q=>{f.call(carTM,q);nearCar(q)};carTM.customProgramCacheKey=()=>'cartrim'}return carTM}
 function glossC(q){q.uniforms.dtT={value:detTex()};q.uniforms.rimC=RIM.c;q.vertexShader='varying vec3 vGp,vGn;varying float vGy;\n'+q.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvGp=(modelMatrix*vec4(transformed,1.)).xyz;vGn=mat3(modelMatrix)*normal;vGy=position.y;');
   q.fragmentShader='varying vec3 vGp,vGn;varying float vGy;uniform sampler2D dtT;uniform vec3 rimC;\n'+q.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec3 N=normalize(vGn),V=normalize(vGp-cameraPosition),R=reflect(V,N);float f=pow(1.-clamp(-dot(V,N),0.,1.),3.),g=texture2D(dtT,vGp.xy*.9+vGp.z*.7).r,s=texture2D(dtT,vec2(atan(R.z,R.x)*.8,R.y*.35)+vGp.xz*.03).r,k=smoothstep(.62,.2,vGy+g*.3-.15)*.55;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05,.042,.035)*(.6+g),k);diffuseColor.rgb+=mix(rimC,vec3(1.),.3)*(smoothstep(-.05,.5,R.y)*.35+smoothstep(.56,.78,s)*smoothstep(-.1,.2,R.y)*.9)*(.07+.75*f)*(1.-k);}')}
