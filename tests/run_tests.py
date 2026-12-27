@@ -1229,9 +1229,9 @@ async def t_new_actives(pg):
     for c in 'dj':
         out.append(await ev(pg, "const c='" + c + "';" + """start();if(c==='j'){G.pick='j';g.newGame();G.state='play';run(20);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(100);G.phase='fight';G.arrFn=null}G.cs=null;P.lv=12;P.sk={e1:1,b1:1};P.x=20;P.z=0;P.ang=Math.PI/2;for(const q of g.props)q.x=999;
           const E=[4,7,10].map(d=>{const e=boss('umb');e.boss=false;e.x=20+d;e.z=0;e.st='stun';e.stT=9;return e}),o=[];P.inv=9;P.ki=200;const h=E.map(e=>e.hp);tap('KeyE');o.push(Math.round(P.ki)<=165);run(90);o.push(E.every((e,i)=>e.hp<h[i]),g.waves.length);
-          Math.random=()=>.99;const hit=()=>{const e=E[0];e.st='stun';e.stT=9;e.hp=1500;g.hitEnemy(e,{dmg:100,aoe:1,nb:1},1);return 1500-e.hp};P.ki=100;const a=hit(),s=g.aspd();tap('KeyC');run(40);const d=hit();o.push(Math.round(d/a*10)/10,g.aspd()>s);run(60*9);o.push(Math.round(hit()/a*10)/10,Math.abs(g.aspd()-s)<1e-6);return o"""))
-    ok = [True, True, 0, 1.2, True, 1, True]
-    return out == [ok, ok], out
+          Math.random=()=>.99;const hit=()=>{const e=E[0];e.st='stun';e.stT=9;e.hp=1500;g.hitEnemy(e,{dmg:100,aoe:1,nb:1},1);return 1500-e.hp};P.ki=100;const a=hit(),s=g.aspd();tap('KeyC');run(40);const d=hit();o.push(Math.round(d/a*100)/100,g.aspd()>s);P.sk.b1=5;o.push(Math.round(hit()/a*100)/100);P.sk.b1=1;run(60*9);o.push(Math.round(hit()/a*10)/10,Math.abs(g.aspd()-s)<1e-6);return o"""))
+    good = lambda r: r[:3] == [True, True, 0] and abs(r[3]-1.23) < .02 and r[4] and abs(r[5]-1.35) < .02 and r[6:] == [1, True]
+    return all(map(good, out)), out
 
 @test('skill_effects')
 async def t_skill_effects(pg):
