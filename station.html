@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="build" content="20261227g">
+<meta charset="utf-8"><meta name="build" content="20261227h">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overscroll-behavior:none}</style>
 <style>html{color-scheme:dark}body{margin:0;background:#050807}[hidden]{display:none!important}</style>
-<script>(function(){var cur="20261227g";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
+<script>(function(){var cur="20261227h";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
 (function(){try{var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h)}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}}catch(e){}})()</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="지하철 히어로">
@@ -17,6 +17,7 @@
 <meta property="og:url" content="https://rhkrqod-svg.github.io/subway-villain/station.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="지하철 빌런들을 단소 하나로 정리하라! 설치 없이 바로 하는 3D 액션 게임">
+<link rel="preload" as="fetch" crossorigin href="models/people-m.glb?v=1"><link rel="preload" as="fetch" crossorigin href="models/people-f.glb?v=1">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -185,6 +186,8 @@ kbd{background:var(--panel);border:1px solid #2c3833;border-radius:5px;padding:1
 #ovs{margin:clamp(6px,1.7cqh,18px) 0 clamp(8px,2.8cqh,30px);max-width:min(37cqw,31em);font:500 clamp(11px,1.45cqw,19px)/1.5 var(--body);color:#c9cfc9;word-break:keep-all}
 #ovb{display:flex;align-items:center;justify-content:space-between;gap:1.6em;box-sizing:border-box;min-width:clamp(200px,25cqw,400px);margin-left:calc(-1*var(--g) - var(--l));padding:.62em 1em .66em calc(var(--g) + var(--l));background:var(--lc);color:#fff;font:700 clamp(18px,2.35cqw,36px)/1.2 var(--body);white-space:nowrap}#ov #ovb::before{left:calc(var(--l)/2);background:#fff;border-color:#fff;width:calc(var(--l)*1.5);height:calc(var(--l)*1.5);animation:tr 1.5s ease-in-out infinite}@keyframes tr{50%{box-shadow:0 0 0 calc(var(--l)*.62) rgba(255,255,255,.28)}}
 #ovh{display:flex;align-items:center;box-sizing:border-box;min-width:clamp(200px,25cqw,400px);min-height:44px;margin:8px 0 0 calc(-1*var(--g) - var(--l));padding:.5em 1em .54em calc(var(--g) + var(--l));border:2px solid var(--lc);background:rgba(10,12,16,.72);color:#fff;font:700 clamp(17px,2.1cqw,32px)/1.2 var(--body);white-space:nowrap;cursor:pointer}#ovh[hidden]{display:none}#ovb::after{content:"";width:.72em;height:.72em;background:currentColor;clip-path:polygon(0 40%,62% 40%,36% 12%,54% 0,100% 50%,54% 100%,36% 88%,62% 60%,0 60%);transition:transform .2s}#ovb:hover::after{transform:translateX(.35em)}#ovb:hover{filter:brightness(1.12)}
+/* 새 그래픽이 다 올 때까지 장면을 가리고, 시작 단추 자리에 받는 중 막대를 보인다 */
+#stage #c{transition:opacity .45s}#stage.ld #c{opacity:0}#stage.ld #ovb,#stage.ld #ovh,#stage:not(.ld) #ldb{display:none!important}#ldb{--p:0%;display:flex;align-items:center;box-sizing:border-box;min-width:clamp(200px,25cqw,400px);margin-left:calc(-1*var(--g) - var(--l));padding:.62em 1em .66em calc(var(--g) + var(--l));background:linear-gradient(90deg,var(--lc) var(--p),rgba(255,255,255,.1) var(--p));color:#fff;font:700 clamp(17px,min(2.35cqw,4cqh),36px)/1.2 var(--body);white-space:nowrap;cursor:default}#ov #ldb::before{left:calc(var(--l)/2);background:#fff;border-color:#fff;width:calc(var(--l)*1.5);height:calc(var(--l)*1.5)}
 #mds{display:flex;align-items:baseline;gap:clamp(12px,1.5cqw,24px);margin-top:clamp(9px,2.6cqh,30px);font:500 clamp(12px,1.55cqw,21px) var(--body)}#mds span{color:var(--dim)}#mds button{border:0;background:none;color:var(--dim);font:inherit;padding:.3em 0;cursor:pointer;border-bottom:3px solid transparent}#mds button.on{color:var(--fg);font-weight:700;border-color:var(--lc)}
 #brow{display:flex;flex-direction:column;align-items:flex-start}#ov #brow button{margin-left:0;margin-right:0;padding-left:0;padding-right:0}#brow button{border:0;background:none;color:var(--fg);font:500 clamp(12px,1.55cqw,21px) var(--body);padding:.42em 0;margin-top:clamp(2px,.9cqh,10px);cursor:pointer;text-align:left}#brow button:hover{color:var(--line7hi)}
 #ov #rsb{position:absolute;right:max(4.6cqw,env(safe-area-inset-right,0px));top:clamp(8px,3cqh,26px);margin:0;font-size:clamp(10px,1.05cqw,13px);color:var(--dim)}#ov #rsb::before{display:none}#rsb.arm{color:var(--red)!important}
@@ -248,7 +251,7 @@ kbd{background:var(--panel);border:1px solid #2c3833;border-radius:5px;padding:1
 </style>
 <div class="wrap">
   <div class="top"><span class="badge">7</span><h1 class="logo">지하철 히어로<small>오픈월드</small></h1><span class="sp"></span><button class="mini" id="galb" type="button" hidden>빌런 도감</button><button class="mini" id="itb" type="button">아이템</button><button class="mini" id="fs" type="button">전체화면</button><button class="mini" id="snd" type="button">소리 켬</button></div>
-  <div id="stage">
+  <div id="stage" class="ld">
     <canvas id="c"></canvas><div id="vig"></div><div id="hurt"></div><div id="rkm" hidden><div><h3>TOP 10 랭킹</h3><ol id="rkl"></ol><button type="button" id="rkx">닫기</button></div></div><div id="rot"><div><b>⟳</b><p>화면을 한 번 눌러 주세요</p><span>전체화면 가로 모드로 바뀌어요 · 안 바뀌면 휴대폰을 가로로 돌려 주세요</span></div></div><div id="lb"><i></i><i></i></div><div id="spf"><b>단소 불기</b></div>
     <div id="fl"></div>
     <div class="hud" id="hudL"><div class="nm"><span id="hnm"><i class="chip">단</i>단소히어로</span><b><span id="lvt">Lv.1</span> · <span id="hpt">120/120</span></b></div><div class="bar"><u id="hpg"></u><i id="hp"></i></div><div class="brow"><span class="bl">기강 <em id="kis"></em></span><div class="bar nob kib"><i id="ki"></i></div></div><div class="brow"><span class="bl">악명<em id="nos"></em></span><div class="bar nob"><i id="no"></i></div></div><div id="bag"></div><div id="btip" hidden></div></div>
@@ -261,7 +264,7 @@ kbd{background:var(--panel);border:1px solid #2c3833;border-radius:5px;padding:1
     <div id="fade"></div><div id="lowv" aria-hidden="true"></div><div id="thr" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="pkc" hidden><div class="nc"><div id="pkr"></div><b>강화 하나를 고르세요</b><div id="pkl"></div></div></div><div id="trc" hidden><div class="nc"><b>열차가 도착했습니다</b><span>다음 역으로 갈까요, 이전 역으로 돌아갈까요, 남아서 빌런을 더 처치할까요?</span><div class="trb"><button type="button" data-tr="go">다음 역으로</button><button type="button" data-tr="back">↩ 이전 역으로</button><button type="button" data-tr="stay">남아서 더 싸우기</button></div><i>남으면 열차에서 빌런과 중간 보스가 내려요 (두 번째마다 보스) · 경험치와 장비를 더 모을 수 있어요</i></div></div><div id="note" hidden><div class="nc"><b></b><span></span><button type="button" id="nbtn" hidden>능력치·스킬 올리러 가기</button><i>화면을 누르면 닫혀요</i></div></div><div id="bint" hidden><div class="bic"><img id="bimg" alt=""><div class="bix"><small id="brk"></small><h2 id="bnm"></h2><p id="bst"></p><p id="btp"></p><span id="bhint">화면을 누르면 닫혀요</span><button type="button" id="bskip" hidden>건너뛰기 ▶</button></div></div></div>
     <div id="ov" class="ttl"><div class="tt"><svg class="rb" viewBox="0 0 13 13" preserveAspectRatio="xMinYMin" aria-hidden="true"><path id="rbp" d=""/></svg><i class="rl"></i>
       <h2 id="ovt">지하철 히어로</h2><p id="ovs">건대입구역 승강장을 자유롭게 돌아다니며 빌런을 정리하세요</p><p id="ovk" hidden></p>
-      <div class="st" id="ovb" role="button" tabindex="0">눌러서 시작</div>
+      <div class="st" id="ldb" role="status">불러오는 중</div><div class="st" id="ovb" role="button" tabindex="0">눌러서 시작</div>
       <button id="ovh" type="button" hidden></button>
       <div class="st" id="mds"><span>난이도</span><button type="button" data-md="e">초보자</button><button type="button" data-md="h">고수</button></div>
       <div id="brow"><button class="st" id="rkb" type="button">랭킹 보기</button><button class="st" id="duelb" type="button">친구와 1:1 대결</button><button class="st" id="nwb" type="button" hidden>처음부터 시작 (장비·레벨 유지)</button><button id="rsb" type="button">진행 초기화</button></div><div id="opt"><button id="spdb" type="button">빠르기 보통</button><button id="gfx" type="button">그래픽 자동</button><button id="snd2" type="button">소리 켬</button><button id="vib" type="button" hidden>진동 켬</button></div>
@@ -277,7 +280,7 @@ kbd{background:var(--panel);border:1px solid #2c3833;border-radius:5px;padding:1
 (()=>{
 const $=id=>document.getElementById(id);
 const stage=$('stage'),canvas=$('c');
-function fatal(m){$('ov').hidden=false;$('ovt').textContent='오류';$('ovs').textContent=String(m).slice(0,160);$('ovb').hidden=true}
+function fatal(m){$('ov').hidden=false;$('ovt').textContent='오류';$('ovs').textContent=String(m).slice(0,160);$('ovb').hidden=true;$('stage').classList.remove('ld')}
 addEventListener('error',e=>fatal(e.message+' @'+e.lineno));
 if(!window.THREE){fatal('3D 엔진을 불러오지 못했어요. 새로고침 해주세요');return}
 const T=THREE,PI=Math.PI,sin=Math.sin,cos=Math.cos,abs=Math.abs;
@@ -419,15 +422,20 @@ function polCap(head,cm,mat){const g=new T.Group();g.position.set(0,.118,.03);g.
   const v=mat('pcv',0x07090d);v.roughness=.16;add('pcv',()=>{const q=new T.SphereGeometry(1,24,10,0,PI,PI*.32,PI*.18);q.scale(.106,.05,.092);return q},v,-.018,.066).rotation.x=.2;
   const gd=mat('badge',0xd9b14a);add('pcs',()=>{const q=new T.CylinderGeometry(1,1,.004,28,1,true,-1.15,2.3);q.scale(.102,1,.119);return q},gd,.002,.002);
   add('pce',()=>{const q=new T.SphereGeometry(1,12,8);q.scale(.017,.02,.006);return q},gd,.05,.128);add('pcw',()=>{const q=new T.SphereGeometry(1,12,6);q.scale(.034,.008,.005);return q},gd,.045,.125)}
+/* 처음 화면에 필요한 것(사람 모델과 그림, 동작, 승강장, 객차)이 다 와야 장면을 보인다. 20초 동안 하나도 못 받으면 그냥 시작하게 한다 */
+const LD={on:1,all:0,got:0,seal:0,t:0};
+function ldEnd(){if(!LD.on)return;LD.on=0;clearTimeout(LD.t);$('stage').classList.remove('ld')}
+function ldAdd(w){let d=0;LD.all+=w;return()=>{if(d)return;d=1;LD.got+=w;ldTick()}}
+function ldTick(){if(!LD.on)return;clearTimeout(LD.t);if(LD.seal&&LD.got>LD.all-1e-6){$('ldb').style.setProperty('--p','100%');LD.t=setTimeout(ldEnd,250);return}LD.t=setTimeout(ldEnd,20000);const p=Math.min(99,Math.round(LD.got/Math.max(LD.all,8)*100));$('ldb').textContent='불러오는 중 '+p+'%';$('ldb').style.setProperty('--p',p+'%')}
 function glbTry(u,ok,no,n=0){new T.GLTFLoader().load(u,ok,undefined,e=>{if(n<3)setTimeout(()=>glbTry(u,ok,no,n+1),1200*(n+1));else no(e)})}
 /* 그림이 오기 전이나 못 받았을 때는 옅은 살색 한 점을 쓴다(빈 그림은 검게 나온다). 실패하면 다시 받는다 */
-function texTry(u,flat){const t=new T.Texture();if(typeof document!=='undefined'&&!kitOff()){const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.fillStyle=flat;g.fillRect(0,0,4,4);t.image=c;t.needsUpdate=true}
-  const go=n=>new T.ImageLoader().load(u+(n?'&r='+n:''),i=>{t.dispose&&t.dispose();t.image=i;t.needsUpdate=true},undefined,()=>{if(n<4)setTimeout(()=>go(n+1),900*(n+1))});go(0);return t}
+function texTry(u,flat,end=()=>{}){const t=new T.Texture();if(typeof document!=='undefined'&&!kitOff()){const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.fillStyle=flat;g.fillRect(0,0,4,4);t.image=c;t.needsUpdate=true}
+  const go=n=>new T.ImageLoader().load(u+(n?'&r='+n:''),i=>{t.dispose&&t.dispose();t.image=i;t.needsUpdate=true;end()},undefined,()=>{if(n<4)setTimeout(()=>go(n+1),900*(n+1));else end()});go(0);return t}
 function pplLoad(){
   const N=['Top','Pants','Head','Vest','HairA','HairB','HairP','HairU','Mask'];let left=3;const fin=()=>{if(--left)return;PPL.ready=true;makeEnv();reRig()};
-  for(const x of['m','f']){for(const n of x==='m'?[...N,'Beard']:N){const q=PPL.tx[x+'_'+n.toLowerCase()]={};for(const t of['c','n']){const u=texTry('models/people/'+x+'_'+n.toLowerCase()+'_'+t+'.webp?v=1',t==='c'?'#c4c0bc':'#8080ff');u.flipY=false;u.anisotropy=4;if(t==='c')u.encoding=T.sRGBEncoding;q[t]=u}}
-    glbTry('models/people-'+x+'.glb?v=1',g=>{g.scene.traverse(o=>{if(!o.isSkinnedMesh)return;const mn=o.material.name;let n=o.name.slice(1).replace(/_\d+$/,'');if(/^(torso|sleeve|cuff|under|up|low)$/.test(mn))n=(/^(up|low)$/.test(mn)?'Pants_':'Top_')+mn;if(n!=='Eyes')o.geometry.deleteAttribute('color');if(/^Top_(torso|under)$/.test(n)){const p=o.geometry.attributes.position,q=o.geometry.attributes.normal,y1=x==='m'?.95:.92;for(let i=0;i<p.count;i++){const y=p.getY(i),X=p.getX(i);if(y>y1||abs(X)>.22)continue;const k=Math.min(1,(y1-y)/.07)*.013,l=Math.hypot(q.getX(i),q.getZ(i))||1;p.setX(i,X+q.getX(i)/l*k);p.setZ(i,p.getZ(i)+q.getZ(i)/l*k)}}o.geometry.boundingSphere=new T.Sphere(new T.Vector3(0,.8,0),1.5);PPL[x][n]=o.geometry;PPL.bn[x]=o.skeleton.bones.map(b=>b.name.replace(/_\d+$/,''))});fin()},e=>console.warn('people',e))}
-  const mo=(n=0)=>fetch('models/motion.json?v=1').then(r=>{if(!r.ok)throw r.status;return r.json()}).catch(e=>{if(n>=3)throw e;return new Promise(f=>setTimeout(f,1200*(n+1))).then(()=>mo(n+1))});mo().then(d=>{for(const k in d.c){const c=d.c[k],b=atob(c.q),q=new Int8Array(b.length);for(let i=0;i<b.length;i++)q[i]=b.charCodeAt(i);c.q=q}MO.ix={};d.b.forEach((n,i)=>MO.ix[n]=i);for(const k in d.c){const c=d.c[k];c.q=Float32Array.from(c.q,v=>v/127);clipSmooth(c,k)}for(const k in d.c)d.c[k].hit=clipHit(d.c[k]);MO.c=d.c;fin()}).catch(e=>console.warn('motion',e))}
+  for(const x of['m','f']){for(const n of x==='m'?[...N,'Beard']:N){const q=PPL.tx[x+'_'+n.toLowerCase()]={};for(const t of['c','n']){const u=texTry('models/people/'+x+'_'+n.toLowerCase()+'_'+t+'.webp?v=1',t==='c'?'#c4c0bc':'#8080ff',ldAdd(.05));u.flipY=false;u.anisotropy=4;if(t==='c')u.encoding=T.sRGBEncoding;q[t]=u}}
+    const lp=ldAdd(1.1);glbTry('models/people-'+x+'.glb?v=1',g=>{g.scene.traverse(o=>{if(!o.isSkinnedMesh)return;const mn=o.material.name;let n=o.name.slice(1).replace(/_\d+$/,'');if(/^(torso|sleeve|cuff|under|up|low)$/.test(mn))n=(/^(up|low)$/.test(mn)?'Pants_':'Top_')+mn;if(n!=='Eyes')o.geometry.deleteAttribute('color');if(/^Top_(torso|under)$/.test(n)){const p=o.geometry.attributes.position,q=o.geometry.attributes.normal,y1=x==='m'?.95:.92;for(let i=0;i<p.count;i++){const y=p.getY(i),X=p.getX(i);if(y>y1||abs(X)>.22)continue;const k=Math.min(1,(y1-y)/.07)*.013,l=Math.hypot(q.getX(i),q.getZ(i))||1;p.setX(i,X+q.getX(i)/l*k);p.setZ(i,p.getZ(i)+q.getZ(i)/l*k)}}o.geometry.boundingSphere=new T.Sphere(new T.Vector3(0,.8,0),1.5);PPL[x][n]=o.geometry;PPL.bn[x]=o.skeleton.bones.map(b=>b.name.replace(/_\d+$/,''))});fin();lp()},e=>{console.warn('people',e);lp()})}const lm=ldAdd(.1);
+  const mo=(n=0)=>fetch('models/motion.json?v=1').then(r=>{if(!r.ok)throw r.status;return r.json()}).catch(e=>{if(n>=3)throw e;return new Promise(f=>setTimeout(f,1200*(n+1))).then(()=>mo(n+1))});mo().then(d=>{for(const k in d.c){const c=d.c[k],b=atob(c.q),q=new Int8Array(b.length);for(let i=0;i<b.length;i++)q[i]=b.charCodeAt(i);c.q=q}MO.ix={};d.b.forEach((n,i)=>MO.ix[n]=i);for(const k in d.c){const c=d.c[k];c.q=Float32Array.from(c.q,v=>v/127);clipSmooth(c,k)}for(const k in d.c)d.c[k].hit=clipHit(d.c[k]);MO.c=d.c;fin();lm()}).catch(e=>{console.warn('motion',e);lm()})}
 /* people already standing around change into the new body */
 function reRig(){try{P.lookKey='';rebuildHero()}catch(e){console.warn(e)}const sw=c=>{if(!c||!c.rig||c.rig.nb||!c.rig.spec)return;const o=c.rig,n=makeRig(o.spec);n.root.position.copy(o.root.position);n.root.rotation.copy(o.root.rotation);n.root.scale.copy(o.root.scale);n.root.visible=o.root.visible;scene.add(n.root);scene.remove(o.root);c.rig=n};
   for(const L of[enemies,npcs,allies])for(const c of L)try{sw(c)}catch(e){console.warn(e)}}
@@ -958,14 +966,14 @@ const CADS=[['단소 교실','불면 소리, 휘두르면 바람','#efe2c2','#8c
 function cabinAds(){if(tenv.userData.ads)return;tenv.userData.ads=1;const g=new T.PlaneGeometry(1,1),o=new T.Object3D(),n=CADS.length,L=CADS.map(()=>[]);let k=0;for(const sd of[-1,1])for(const x of[3,9,15,21,27,33])for(const [c,w] of[[-2.42,.92],[-1.45,.9],[1.45,.9],[2.42,.92]])L[(k++*3+(sd>0?1:0))%n].push([x+c,sd,w]);
   CADS.forEach((a,i)=>{const t=ctex(512,124,(g,w,h)=>{g.fillStyle=a[2];g.fillRect(0,0,w,h);const r=g.createLinearGradient(0,0,0,h);r.addColorStop(0,'rgba(255,255,255,.22)');r.addColorStop(.5,'rgba(255,255,255,0)');r.addColorStop(1,'rgba(0,0,0,.16)');g.fillStyle=r;g.fillRect(0,0,w,h);const x=a[4]?120:26;if(a[4])bossFaceAd(g,60,56,.86);g.fillStyle=a[3];g.textAlign='left';g.textBaseline='middle';g.font='50px '+KF;g.fillText(a[0],x,46,w-x-20);g.font='27px '+KF;g.globalAlpha=.85;g.fillText(a[1],x,94,w-x-20);g.globalAlpha=1}),m=new T.MeshBasicMaterial({map:t,fog:false});m.color.setScalar(.82);const I=new T.InstancedMesh(g,m,L[i].length);L[i].forEach(([x,sd,w],j)=>{o.position.set(x,1.98,sd*1.868);o.rotation.set(0,sd>0?PI:0,0);o.scale.set(w,.224,1);o.updateMatrix();I.setMatrixAt(j,o.matrix)});I.frustumCulled=false;tenv.add(I)})}
 function kitLoad(){
-  if(kitOff())return;
+  if(kitOff()){ldEnd();return}
   kitTex('floor.webp',PX/2.4,PZ*2/2.4,t=>{floor.material.map=t;floor.material.needsUpdate=true});
   kitTex('tactile.webp',PX/.42,1,t=>{const g=new T.PlaneGeometry(PX,.42),m=new T.MeshStandardMaterial({map:t,roughness:.6});for(const o of env.children)if(o.material===mYel){o.geometry=g;o.material=m;o.rotation.x=-PI/2;o.position.y=.012}});
   kitWhen(['PsdDoor'],platKit);kitProps('plat',env);kitWhen(['Cabin'],cabinKit);
   const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
   /* the platform first, then the later zones one by one in the background */
-  const Q=[['char','plat0'],['gear','plat0'],['station','plat'],['cabin','train'],['hall','hall'],['stair','stair'],['car','platCar'],['van','platVan'],['street','seoul']],nx=()=>{const q=Q.shift();if(q)glbTry('models/'+q[0]+'-kit.glb?v=1',g=>{kitAdd(g.scene,q[1]);nx()},e=>{console.warn('kit',q[0],e);nx()})};
-  s.onload=()=>{pplLoad();nx()};document.head.appendChild(s);
+  const Q=[['char','plat0'],['gear','plat0'],['station','plat'],['cabin','train'],['hall','hall'],['stair','stair'],['car','platCar'],['van','platVan'],['street','seoul']],LK={char:ldAdd(.3),gear:ldAdd(2.5),station:ldAdd(.5),cabin:ldAdd(.4)},nx=()=>{const q=Q.shift(),e1=()=>{LK[q[0]]&&LK[q[0]]();nx()};if(q)glbTry('models/'+q[0]+'-kit.glb?v=1',g=>{kitAdd(g.scene,q[1]);e1()},e=>{console.warn('kit',q[0],e);e1()})};ldTick();
+  s.onload=()=>{pplLoad();LD.seal=1;nx()};s.onerror=ldEnd;document.head.appendChild(s);
 }
 /* ---------- train interior: 3 connected cars, shown instead of the platform while riding ---------- */
 const fuses=[];
@@ -3082,7 +3090,7 @@ function fitVV(){try{const vv=window.visualViewport;if(!vv||!stage.classList.con
 if(window.visualViewport){visualViewport.addEventListener('resize',()=>{fitVV();try{resize()}catch(e){}});visualViewport.addEventListener('scroll',fitVV)}addEventListener('orientationchange',()=>setTimeout(()=>{fitVV();try{resize()}catch(e){}},350));addEventListener('load',()=>setTimeout(()=>{fitVV();try{resize()}catch(e){}},50));setTimeout(fitVV,0);
 function goFull(){if(document.fullscreenElement)return;let pr;try{pr=stage.requestFullscreen?stage.requestFullscreen({navigationUI:'hide'}):Promise.reject()}catch(e){pr=Promise.reject()}Promise.resolve(pr).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>{stage.classList.add('full')});setTimeout(()=>{fitVV();resize()},150);setTimeout(()=>{fitVV();resize()},600)}
 if(window.matchMedia&&matchMedia('(pointer:coarse)').matches){stage.classList.add('full');for(const ev of['pointerup','touchend','click'])addEventListener(ev,()=>{if(!document.fullscreenElement)goFull()},{capture:true,passive:true})}
-function tapStart(){if($('rsave').disabled)return;ac();if(G.state==='title')G.opS=1;if(G.state==='title'||G.state==='over'&&G.t-G.overT>.8){goFull();G.resume=1;newGame();G.resume=0}}
+function tapStart(){if(LD.on||$('rsave').disabled)return;ac();if(G.state==='title')G.opS=1;if(G.state==='title'||G.state==='over'&&G.t-G.overT>.8){goFull();G.resume=1;newGame();G.resume=0}}
 $('ov').addEventListener('pointerdown',e=>{e.stopPropagation();if(!e.target.closest||!e.target.closest('#ovb'))return;e.preventDefault();tapStart()});$('rsb').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const b=$('rsb');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='⚠ 레벨·장비·아이템·저장 위치 전부 삭제돼요. 한 번 더 누르면 초기화';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('arm');b.textContent='🗑 진행 초기화'},4000);return}clearTimeout(b._t);b.textContent='초기화 중…';fullReset()});
 async function fullReset(){const rs=Date.now();for(const k of['danso3d-prog','danso3d-gear','danso3d-pending','danso3d-tip-up'])try{localStorage.removeItem(k)}catch(e){}
   PR={d:null,j:null,seen:[],al:[0,0],a1g:0,loc:null,locH:null,rs};try{localStorage.setItem(PRK,JSON.stringify(PR))}catch(e){}

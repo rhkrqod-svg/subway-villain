@@ -1132,6 +1132,14 @@ async def t_phone_text(pg):
     src = open(FILE, encoding='utf-8').read()
     return '발차기(T)' not in src and '#banner{left:21.5%' in src and '#combo{top:52%}' in src, []
 
+@test('load_cover')
+async def t_load_cover(pg):
+    # 새 그래픽을 받는 동안에는 장면을 가리고, 다 왔거나(또는 받을 것이 없으면) 가림이 풀린다
+    src = open(FILE, encoding='utf-8').read()
+    off = await pg.evaluate("()=>[document.getElementById('stage').classList.contains('ld'),getComputedStyle(document.getElementById('ovb')).display!=='none',getComputedStyle(document.getElementById('ldb')).display]")
+    on = await pg.evaluate("()=>{const s=document.getElementById('stage');s.classList.add('ld');const r=[getComputedStyle(document.getElementById('ovb')).display,getComputedStyle(document.getElementById('ldb')).display];s.classList.remove('ld');return r}")
+    return off == [False, True, 'none'] and on == ['none', 'flex'] and '<div id="stage" class="ld">' in src and 'if(LD.on||' in src and 's.onerror=ldEnd' in src, [off, on]
+
 async def main():
     html = open(FILE, encoding='utf-8').read()
     async with async_playwright() as p:
