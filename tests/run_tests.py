@@ -582,9 +582,9 @@ async def t_train_retry(pg):
     r = await ev(pg, """const L=()=>g.enemies.filter(e=>e.st!=='dead'&&!e.sheriff).length,o=[];for(const k in g.PR)if(/^loc/.test(k))g.PR[k]=null;
       G.pick='d';G.mode='e';g.PR.locD={route:2,w:2,bn:1,mx:2,rd:0,fd:0,c:0,t:Date.now(),sc:100};G.resume=1;g.newGame();o.push(G.wave,L()>0);
       for(const e of g.enemies){e.hp=0;e.st='dead'}run(30);o.push(G.phase,g.PR.locD.k);G.ptr=null;G.arrFn=null;g.goZone('train');for(let i=0;i<40&&G.trans;i++){await new Promise(r=>setTimeout(r,100));run(1)}o.push(G.zone);
-      G.state='over';g.newGame();o.push(G.zone,G.wave,L());run(400);o.push(G.phase==='open'||G.phase==='arrive');G.askW=0;G.trc=0;G.pause=false;
+      G.state='over';g.newGame();o.push(G.zone,G.wave,L());const sc=G.score;run(400);o.push(G.score-sc);o.push(G.phase==='open'||G.phase==='arrive');G.askW=0;G.trc=0;G.pause=false;
       g.PR.locD={...g.PR.locD,w:3,k:0,c:0};g.newGame();o.push(G.wave,L()>0,G.sv.k);G.resume=0;return o""")
-    return r == [2, True, 'arrive', 1, 'train', 'plat', 2, 0, True, 3, True, 0], r
+    return r == [2, True, 'arrive', 1, 'train', 'plat', 2, 0, 0, True, 3, True, 0], r
 
 @test('save_resume')
 async def t_save(pg, reload):
