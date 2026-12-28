@@ -2029,7 +2029,7 @@ function jbPose(c,p,a){const k=c.atkKind;
     else if(k==='ub'){p.spine=[-.15];p.rArm=[-2.7,0,-.3];p.lArm=[-2.7,0,.3];p.rFore=p.lFore=[-.5]}}
   else if(a==='idle'&&!(c.intro>0)){p.lArm=[-1.25,0,.05];p.lFore=[-.55];p.rArm=[-.45,0,-.1];p.rFore=[-1.75];p.lThigh=[-.45];p.lShin=[.5];p.rThigh=[.35];p.rShin=[.45];p.y=-.07}
   else if(a==='idle'){p.lArm=[.45,0,.12];p.rArm=[.45,0,-.12];p.lFore=[-.5];p.rFore=[-.5];p.lThigh=p.rThigh=p.lShin=p.rShin=[0];p.spine=[-.05];p.chest=[0,0];p.head=[.05];p.y=0}}
-function setZone(z){G.csL=null;for(const m of tls)m.visible=true;mBlack.color.setHex(0x05080a);mGlassT.opacity=.8;if(FLO)mLight.color.copy(FLO);
+function setZone(z){warmFx();G.csL=null;for(const m of tls)m.visible=true;mBlack.color.setHex(0x05080a);mGlassT.opacity=.8;if(FLO)mLight.color.copy(FLO);
   if(G.state!=='gallery')stageMark(z);
   if(G.hc){G.hc=null;bioClear()}G.zone=z;const t=z==='train',h=z==='hall';if(h&&!concourse)concourse=buildConcourse();if(concourse)concourse.visible=h;const s=z==='seoul',w=z==='stair';const b=BZ[z];env.visible=!t&&!h&&!s&&!w&&!b;tenv.visible=t;ZX=b?b.zx:t?TL:w?24:60;ZZ=b?b.zz:t?1.45:s?7:w?2.2:5;ZB=s?-22.6:-ZZ;ZC=b?b.zc:t?TC:s?9:3.3;exitL.visible=!t&&!h;P.stunT=0;zoneLook(z);kitFree(z);cols=b?bioG[z].userData.cols:t?TCOLS:h?concourse.userData.cols:s?seoul.userData.cols:w?[]:PCOLS;if(concourse)concourse.userData.exit.visible=false;G.tier=0;G.reT=8;
   clearEnemies();clearItems();mExit.emissive.setHex(0);marks.visible=false;marks2.visible=false;tmarks.visible=false;
@@ -3775,7 +3775,16 @@ function fxPass(m,to){FX.qd.material=m;renderer.setRenderTarget(to);renderer.ren
 /* a vending machine between the camera and the hero turns see-through */
 function seeThru(){if(kitOff())return;const c=cam.position,vx=P.x-c.x,vz=P.z-c.z,L=vx*vx+vz*vz||1;for(const q of props){if(q.type!=='vend')continue;const t=((q.x-c.x)*vx+(q.z-c.z)*vz)/L,d=Math.hypot(c.x+vx*t-q.x,c.z+vz*t-q.z),on=!q.dead&&t>.05&&t<.97&&d<.85;if(on===!!q.thru)continue;q.thru=on;
   for(const m0 of q.ms)m0.traverse(m=>{if(!m.isMesh)return;if(on){m.userData.m0=m.material;const k=m.material.clone();k.transparent=true;k.opacity=.2;k.depthWrite=false;m.material=k}else if(m.userData.m0){if(m.userData.m0.color)m.userData.m0.color.copy(m.material.color);m.material.dispose();m.material=m.userData.m0;m.userData.m0=null}})}}
+/* 싸우다 처음 쓰는 효과에서 멈칫하지 않게, 구역을 열 때 화면이 가려진 동안 아주 작게 한 번 그려 준비해 둔다. 재질을 계속 들고 있어 다시 만들지 않는다 */
+const WMF={n:0,g:null};
+function warmFx(){if(kitOff()||!FX.q)return;WMF.n=3}
+function warmMk(){const g=new T.Group(),D=T.DoubleSide,A={transparent:true,blending:T.AdditiveBlending,depthWrite:false},add=(q,m)=>{const o=new T.Mesh(q,m);o.frustumCulled=false;o.scale.setScalar(.003);g.add(o);return o},B=o=>new T.MeshBasicMaterial(Object.assign({color:0x020202},A,o)),sp=geo('wmS',()=>new T.SphereGeometry(1,6,4)),ar=arcGeo();
+  add(ar,B({map:slTex(),vertexColors:true,side:D}));add(ar,B({map:slTex(),vertexColors:true}));add(ar,B({vertexColors:true,side:D}));add(ar,B({vertexColors:true}));add(ar,B({map:gndTex(),side:D}));add(ar,B({map:gndTex()}));add(sp,B({side:D}));add(sp,B({}));add(sp,new T.MeshBasicMaterial({color:0x020202}));
+  add(ar,new T.MeshStandardMaterial({map:slTex(),transparent:true,envMap:PPL.env||null,depthWrite:false,polygonOffset:true}));add(sp,new T.MeshStandardMaterial({color:0x888888,flatShading:true}));add(sp,new T.MeshStandardMaterial({color:0x888888,flatShading:true})).receiveShadow=true;
+  const s=new T.Sprite(new T.SpriteMaterial({map:gndTex(),transparent:true,depthWrite:false}));s.frustumCulled=false;s.scale.setScalar(.003);g.add(s);return g}
+function warmTick(){const w=WMF;if(!w.n){if(w.g&&w.g.visible)w.g.visible=false;return}if(w.n===3){if(w.g&&w.e!==!!PPL.env){scene.remove(w.g);w.g=null}if(!w.g){w.g=warmMk();w.e=!!PPL.env;scene.add(w.g)}w.g.visible=true;for(let i=GH.k===P.lookKey+PCH?GH.a.length:0;i<4;i++)ghostFx(0,0)}cam.getWorldDirection(w.g.position).multiplyScalar(1.5).add(cam.position);w.n--}
 function fxRender(dt){
+  warmTick();
   if(dt>0&&!G.gfx&&(FX.q||PRM>1)&&G.state==='play'){FX.slow=dt>1/42&&dt<.2?FX.slow+dt:Math.max(0,FX.slow-dt*2);if(FX.slow>1.5){if(PRM>1.5&&devicePixelRatio>1.5){PRM=1.5;resize()}else if(FX.q)FX.q--;else{PRM=PRM>1.25?1.25:1;resize()}FX.slow=-1}}
   if(!FX.q){RF.k.value=0;renderer.setRenderTarget(null);renderer.render(scene,cam);return}
   if(!FX.sc)fxInit();const c=renderer.domElement,L=G.state==='title'?FX.look.ttl:FX.look[G.zone]||FX.look.plat;fxSize(c.width,c.height);
