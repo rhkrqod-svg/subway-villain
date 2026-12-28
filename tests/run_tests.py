@@ -548,7 +548,7 @@ async def t_drop(pg):
       G.wave=3;const early=[grade('n'),grade('m'),grade('b','umb')];
       G.wave=4;const bubble=[grade('m'),grade('b','lady')];
       G.inf=true;const endless=[grade('m'),grade('b','flora')];
-      Math.random=random;G.inf=false;G.wave=1;return [early,bubble,endless,g.dropHtml().includes('table')]""")
+      Math.random=random;G.inf=false;G.wave=1;return [early,bubble,endless,g.rareDropHtml().includes('table')]""")
     return r == [[2, 2, 2], [3, 3], [3, 3], True], r
 
 @test('myth_gear')
@@ -562,7 +562,7 @@ async def t_myth_gear(pg):
       Math.random=()=>.9999;const it=g.rollG('b',0,'cmdr');Math.random=R;
       const L=g.gVal({s:'hat',b:4,g:4,lv:0},'hp'),M=g.gVal({s:'hat',b:5,g:5,lv:0},'hp');
       const n0=P.mat.tok;P.gear.push({id:7001,s:'hat',b:5,g:5,lv:0});g.scrapGear(7001);
-      return [o,share,sum.every(v=>Math.abs(v-100)<.01),it.g,M/L,P.mat.tok-n0,g.dropHtml().includes('외계 사령관')]""")
+      return [o,share,sum.every(v=>Math.abs(v-100)<.01),it.g,M/L,P.mat.tok-n0,g.rareDropHtml().includes('외계 사령관')]""")
     up = all(b > a for a, b in zip(r[1], r[1][1:]))
     return r[0] == [2, 4, 4, 5, 5] and r[1][0] == 0 and up and r[2] and r[3] == 5 and abs(r[4] - 1.25) < .001 and r[5] == 20 and r[6], r
 
@@ -571,8 +571,8 @@ async def t_myth_hard(pg):
     # 고수: 1막 첫 보스와 중간 보스부터 신화가 나오고 뒤로 갈수록 잘 나온다. 초보와 일반 빌런은 그대로
     r = await ev(pg, """start();const R=Math.random,best=(src,b)=>{Math.random=()=>.9999;const x=g.rollG(src,0,b);Math.random=R;return x.g};G.wave=2;
       const o=[];for(const m of['e','h']){G.mode=m;o.push([best('n'),best('m'),best('b','rival')])}
-      const w=[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>g.gEff('b',5,k)),e=g.gEff('b',1,0),m=g.gEff('m',1),t=g.dropHtml().includes('1막 지하철 보스');G.mode='e';
-      return [o,w.map(x=>x[5]),w.concat([e,m]).every(x=>Math.abs(x.reduce((a,b)=>a+b,0)-100)<.01&&x.every(v=>v>=0)),e[5],m[5],t,g.dropHtml().includes('1막 지하철 보스')]""")
+      const w=[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>g.gEff('b',5,k)),e=g.gEff('b',1,0),m=g.gEff('m',1),t=g.rareDropHtml().includes('1막 지하철 보스');G.mode='e';
+      return [o,w.map(x=>x[5]),w.concat([e,m]).every(x=>Math.abs(x.reduce((a,b)=>a+b,0)-100)<.01&&x.every(v=>v>=0)),e[5],m[5],t,g.rareDropHtml().includes('1막 지하철 보스')]""")
     return r[0] == [[2, 2, 2], [2, 5, 5]] and r[1] == sorted(r[1]) and r[1][-1] == 32 and r[2] and r[3] == 8 and r[4] == 2 and r[5] and not r[6], r
 
 @test('myth_set')
@@ -691,9 +691,20 @@ async def t_ally(pg, reload):
 @test('equip_toggle')
 async def t_eq(pg):
     r = await ev(pg, """start();G.bn=2;g.gainGear(Object.assign(g.rollG('b',1),{s:'hat'}));G.tab='eq';const st=document.getElementById('stw');g.drawStats();st.hidden=false;
-      const ic=st.querySelectorAll('[data-ui]')[1],id=ic.dataset.ui;const k0=Object.keys(P.eq).filter(k=>P.eq[k]).length;ic.click();const k1=Object.keys(P.eq).filter(k=>P.eq[k]).length;
-      const bag=st.querySelector('[data-eq="'+id+'"]');bag&&bag.click();const k2=Object.keys(P.eq).filter(k=>P.eq[k]).length;return [k0,k1,k2]""")
-    return r[1] == r[0] - 1 and r[2] == r[0], r
+      const q=s=>st.querySelector(s),n=()=>Object.keys(P.eq).filter(k=>P.eq[k]).length,id=P.eq.hat.id,k0=n();q('[data-gs="'+id+'"]').click();q('[data-un=hat]').click();const k1=n();
+      q('[data-gs="'+id+'"]').click();const b=q('[data-eq="'+id+'"]');b&&b.click();return [k0,k1,n(),P.eq.hat&&P.eq.hat.id===id]""")
+    return r[1] == r[0] - 1 and r[2] == r[0] and r[3], r
+
+@test('gear_window')
+async def t_gw(pg):
+    # 장비 창: 고른 장비를 지금 낀 것과 비교하고, 강화는 확인을 거치고, 분해하면 토큰을 받는다. 아이템 카드를 누르면 바로 쓴다. 도감은 여섯 부위 여섯 등급
+    r = await ev(pg, """start();const st=document.getElementById('stw'),q=s=>st.querySelector(s),N=s=>st.querySelectorAll(s).length,T=e=>e?e.textContent:'';
+      P.eq.hat={id:801,s:'hat',b:0,g:0,lv:0};P.gear.length=0;P.gear.push({id:802,s:'hat',b:4,g:4,lv:6},{id:803,s:'shoe',b:1,g:1,lv:0});P.mat.tok=50;P.mat.charm=1;G.useCharm=false;g.recalc();G.tab='eq';G.pause=true;g.drawStats();st.hidden=false;const o={};
+      q('[data-gs="802"]').click();o.cmp=[N('.gpn .up')>0,N('.gpn .dn')];q('[data-upn]').click();o.ask=[!!q('[data-upy]'),P.gear.find(x=>x.id===802).lv];q('[data-upc]').click();o.no=[!!q('[data-upy]'),P.mat.tok];
+      q('[data-gs="803"]').click();const t0=P.mat.tok;q('[data-sc="803"]').click();o.sc=[P.gear.length,P.mat.tok>t0];q('[data-gs="802"]').click();q('[data-sc="802"]').click();o.sc2=[P.gear.length,!!q('[data-scy]')];q('[data-scc]').click();
+      P.bag.push('power');G.tab='it';g.drawStats();P.pow=0;q('[data-use="3"]').click();o.use=[P.pow>0,P.bag.includes('power'),q('[data-use="3"]').disabled];
+      G.tab='dx';g.drawStats();o.dx=N('[data-dx]');q('[data-dx=vest5]').click();o.dn=T(q('.ghd h4'));o.nan=/NaN|undefined/.test(st.textContent);return o""")
+    return r == {'cmp': [True, 0], 'ask': [True, 6], 'no': [False, 50], 'sc': [1, True], 'sc2': [1, True], 'use': [True, False, True], 'dx': 36, 'dn': '용왕의 도포', 'nan': False}, r
 
 @test('train_choice')
 async def t_train(pg):
