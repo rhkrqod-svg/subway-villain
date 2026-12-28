@@ -108,6 +108,20 @@ async def t_chief_runs(pg):
     r = await ev(pg, BIO + """g.bioSet(3);G.cs=null;G.quiet=1;P.x=53;P.z=0;G.chR=0;g.labOut();const a=G.chR;run(330);return [a,G.chR]""")
     return r == [1, 2], r
 
+@test('hard_score')
+async def t_hard_score(pg):
+    # 고수 모드는 점수가 두 배, 초보와 1:1 대결은 그대로
+    r = await ev(pg, """start();const S=n=>{const a=G.score;g.addScore(n);return G.score-a};P.S.score=0;G.mode='e';const a=S(100);G.mode='h';const b=S(100);G.mode='e';return [a,b]""")
+    return r == [100, 200], r
+
+@test('dash_attack')
+async def t_dash_attack(pg):
+    # 대시는 2.4~2.9m. 대시 공격은 허공이면 짧게 미끄러지고, 앞에 적이 있으면 뚫고 가지 않고 그 앞에서 멈춰 때린다
+    r = await ev(pg, """const go=(at,ex)=>{start();G.cs=null;P.x=20;P.z=0;P.ang=Math.PI/2;P.dashCd=0;P.sinceDash=9;let e=null,h=0;if(ex){e=boss('umb');e.boss=false;e.hp=e.max=1e6;e.gdCd=1e9;e.cd=99;e.x=20+ex;e.z=0;h=e.hp}P.db=G.t+.2;run(16);const d=P.x-20;if(at){P.buf=.3;P.bufT='d';run(80)}else run(30);return [+(P.x-20).toFixed(2),e?e.hp<h:0,e?P.x<e.x:0]};
+      return [go(0,0),go(1,0),go(1,5)]""")
+    a, b, c = r
+    return 2.3 < a[0] < 2.95 and 3 < b[0] < 5 and c[1] is True and c[2] is True, r
+
 @test('perfect_dodge')
 async def t_perfect_dodge(pg):
     # 맞기 직전 대시면 안 다치고 적의 시간이 느려지며, 다음 한 방만 1.6배. 늦게 피하면 보통 무적만
@@ -522,6 +536,24 @@ async def t_level_100(pg):
     return (r['c49'] is False and r['lv50'] == 50 and r['c50'] == [True, True] and r['a1'] == 6 and r['n7'] is False and 'Lv.55' in r['txt'] and r['c55']
             and r['max'] == 100 and r['over'] == 0 and r['top'] == 15 and r['sv'] == 100), r
 
+@test('mastery')
+async def t_mastery(pg):
+    # 경지: 레벨 100 뒤에 오르고, 하나마다 공격력이나 체력을 0.5% 고른다. 저장·불러오기·합치기·랭킹에 이어지고, 50레벨 뒤로는 레벨업이 느리다
+    r = await ev(pg, """start();const o={},N=g.xpNeed;let t=0;for(let i=50;i<100;i++)t+=N(i);o.sum=t;o.up=N(51)>N(50)&&N(100)>N(99);P.lv=99;P.xp=0;P.st.vit=100;P.pg=P.pga=P.pgh=0;g.recalc();g.addXp(N(99));o.a=[P.lv,P.pg];
+      g.addXp(N(100)*3+50);o.b=[P.lv,P.pg,g.pgFree(),Math.round(P.xp)];const at=1+P.S.atk,mx=P.max;g.G.tab='st';g.openStats();const q=k=>document.querySelector('.pgr [data-pg='+k+']');q('a').click();q('a').click();q('h').click();
+      o.c=[P.pga,P.pgh,g.pgFree(),+((1+P.S.atk)/at).toFixed(3),P.max>mx,q('a').disabled,document.querySelector('.skd h4').textContent];g.addPg('a');o.c.push(P.pga);
+      const sv=JSON.parse(localStorage.getItem('danso3d-prog'));o.sv=[sv.d.pg,sv.d.pga,sv.d.pgh];o.rk=[g.rankLevel(),g.lvTxt(103),g.lvTxt(100)];
+      P.pg=0;P.pga=0;g.progLoad('d');o.ld=[P.pg,P.pga,P.pgh];g.progMerge({...sv,d:{...sv.d,pg:9,xp:0}});g.progLoad('d');o.mg=P.pg;g.progMerge({...sv,d:{...sv.d,pg:2,xp:9e4}});g.progLoad('d');o.mg2=P.pg;
+      g.progMerge({...sv,j:{...sv.d,lv:40,pg:7}});g.progLoad('j');o.low=P.pg;return o""")
+    return (4.2e6 < r['sum'] < 4.7e6 and r['up'] and r['a'] == [100, 0] and r['b'] == [100, 3, 3, 50] and r['c'] == [2, 1, 0, 1.01, True, True, '레벨 100 · 경지 3', 2]
+            and r['sv'] == [3, 2, 1] and r['rk'] == [103, 'Lv. 100 경지 3', 'Lv. 100'] and r['ld'] == [3, 2, 1] and r['mg'] == 9 and r['mg2'] == 9 and r['low'] == 0), r
+
+@test('flute_power')
+async def t_flute_power(pg):
+    # 단소 불기만 12% 약하다. 휠윈드와 다른 기술은 그대로
+    r = await ev(pg, """start();g.setCam&&0;Math.random=()=>.99;P.lv=60;const e=boss('umb');e.boss=false;const H=A=>{e.st='stun';e.stT=9;e.hp=1e5;g.hitEnemy(e,{dmg:1000,aoe:1,nb:1,...A},1);return 1e5-e.hp};P.castN=1;P.st.str=0;P.rgT=0;g.recalc();return +(H({areaSkill:true})/H({})).toFixed(2)""")
+    return r == .88, r
+
 @test('pals_boss')
 async def t_pals_boss(pg):
     # 둥지에서 구한 사람들은 외계 박사와 사령관에게 스스로 다가가 때린다. 마지막 한 대는 주인공에게 남긴다
@@ -548,7 +580,7 @@ async def t_drop(pg):
       G.wave=3;const early=[grade('n'),grade('m'),grade('b','umb')];
       G.wave=4;const bubble=[grade('m'),grade('b','lady')];
       G.inf=true;const endless=[grade('m'),grade('b','flora')];
-      Math.random=random;G.inf=false;G.wave=1;return [early,bubble,endless,g.dropHtml().includes('table')]""")
+      Math.random=random;G.inf=false;G.wave=1;return [early,bubble,endless,g.rareDropHtml().includes('table')]""")
     return r == [[2, 2, 2], [3, 3], [3, 3], True], r
 
 @test('myth_gear')
@@ -562,7 +594,7 @@ async def t_myth_gear(pg):
       Math.random=()=>.9999;const it=g.rollG('b',0,'cmdr');Math.random=R;
       const L=g.gVal({s:'hat',b:4,g:4,lv:0},'hp'),M=g.gVal({s:'hat',b:5,g:5,lv:0},'hp');
       const n0=P.mat.tok;P.gear.push({id:7001,s:'hat',b:5,g:5,lv:0});g.scrapGear(7001);
-      return [o,share,sum.every(v=>Math.abs(v-100)<.01),it.g,M/L,P.mat.tok-n0,g.dropHtml().includes('외계 사령관')]""")
+      return [o,share,sum.every(v=>Math.abs(v-100)<.01),it.g,M/L,P.mat.tok-n0,g.rareDropHtml().includes('외계 사령관')]""")
     up = all(b > a for a, b in zip(r[1], r[1][1:]))
     return r[0] == [2, 4, 4, 5, 5] and r[1][0] == 0 and up and r[2] and r[3] == 5 and abs(r[4] - 1.25) < .001 and r[5] == 20 and r[6], r
 
@@ -571,8 +603,8 @@ async def t_myth_hard(pg):
     # 고수: 1막 첫 보스와 중간 보스부터 신화가 나오고 뒤로 갈수록 잘 나온다. 초보와 일반 빌런은 그대로
     r = await ev(pg, """start();const R=Math.random,best=(src,b)=>{Math.random=()=>.9999;const x=g.rollG(src,0,b);Math.random=R;return x.g};G.wave=2;
       const o=[];for(const m of['e','h']){G.mode=m;o.push([best('n'),best('m'),best('b','rival')])}
-      const w=[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>g.gEff('b',5,k)),e=g.gEff('b',1,0),m=g.gEff('m',1),t=g.dropHtml().includes('1막 지하철 보스');G.mode='e';
-      return [o,w.map(x=>x[5]),w.concat([e,m]).every(x=>Math.abs(x.reduce((a,b)=>a+b,0)-100)<.01&&x.every(v=>v>=0)),e[5],m[5],t,g.dropHtml().includes('1막 지하철 보스')]""")
+      const w=[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>g.gEff('b',5,k)),e=g.gEff('b',1,0),m=g.gEff('m',1),t=g.rareDropHtml().includes('1막 지하철 보스');G.mode='e';
+      return [o,w.map(x=>x[5]),w.concat([e,m]).every(x=>Math.abs(x.reduce((a,b)=>a+b,0)-100)<.01&&x.every(v=>v>=0)),e[5],m[5],t,g.rareDropHtml().includes('1막 지하철 보스')]""")
     return r[0] == [[2, 2, 2], [2, 5, 5]] and r[1] == sorted(r[1]) and r[1][-1] == 32 and r[2] and r[3] == 8 and r[4] == 2 and r[5] and not r[6], r
 
 @test('myth_set')
@@ -691,9 +723,35 @@ async def t_ally(pg, reload):
 @test('equip_toggle')
 async def t_eq(pg):
     r = await ev(pg, """start();G.bn=2;g.gainGear(Object.assign(g.rollG('b',1),{s:'hat'}));G.tab='eq';const st=document.getElementById('stw');g.drawStats();st.hidden=false;
-      const ic=st.querySelectorAll('[data-ui]')[1],id=ic.dataset.ui;const k0=Object.keys(P.eq).filter(k=>P.eq[k]).length;ic.click();const k1=Object.keys(P.eq).filter(k=>P.eq[k]).length;
-      const bag=st.querySelector('[data-eq="'+id+'"]');bag&&bag.click();const k2=Object.keys(P.eq).filter(k=>P.eq[k]).length;return [k0,k1,k2]""")
-    return r[1] == r[0] - 1 and r[2] == r[0], r
+      const q=s=>st.querySelector(s),n=()=>Object.keys(P.eq).filter(k=>P.eq[k]).length,id=P.eq.hat.id,k0=n();q('[data-gs="'+id+'"]').click();q('[data-un=hat]').click();const k1=n();
+      q('[data-gs="'+id+'"]').click();const b=q('[data-eq="'+id+'"]');b&&b.click();return [k0,k1,n(),P.eq.hat&&P.eq.hat.id===id]""")
+    return r[1] == r[0] - 1 and r[2] == r[0] and r[3], r
+
+@test('light_count')
+async def t_lightc(pg):
+    # 구역을 옮겨도 켜진 조명의 개수는 그대로다(개수가 바뀌면 모든 재질을 새로 만드느라 화면이 멈칫한다). 열차와 대합실에서는 밝기만 0
+    r = await ev(pg, """start();const o={};for(const z of['train','platform','hall','seoul','bus','lab','park']){g.setZone(z);let n=0;const v=q=>{if(q.visible===false)return;if(q.isPointLight||/PointLight/.test(q.type||''))n++;for(const c of q.children||[])v(c)};v(g.scene);o[z]=n}return o""")
+    return len(set(r.values())) == 1, r
+
+@test('hud_panel')
+async def t_hudp(pg):
+    # 상태판: 레벨과 경험치 테두리가 맞고, 악명 줄은 악명이 있을 때만 보인다. 같은 말은 겹쳐 뜨지 않는다
+    r = await ev(pg, """start();const q=i=>document.getElementById(i),fr=()=>new Promise(r=>setTimeout(r,400)),o=[];
+      P.xp=0;P.lv=7;g.addXp(g.xpNeed(7)/2);o.push(q('pfl').textContent,q('pfc').style.getPropertyValue('--x').startsWith('50'));
+      const n=()=>[...document.querySelectorAll('.ft')].filter(e=>e.textContent==='시험말').length;for(let i=0;i<4;i++)g.ftext(P.x+1,1.5,P.z,'시험말','sys');o.push(n()<2);
+      return (async()=>{G.noto=0;await fr();o.push(q('nor').hidden);G.noto=30;await fr();o.push(q('nor').hidden);return o})()""")
+    return r == ['7', True, True, True, False], r
+
+@test('gear_window')
+async def t_gw(pg):
+    # 장비 창: 고른 장비를 지금 낀 것과 비교하고, 강화는 확인을 거치고, 분해하면 토큰을 받는다. 아이템 카드를 누르면 바로 쓴다. 도감은 여섯 부위 여섯 등급
+    r = await ev(pg, """start();const st=document.getElementById('stw'),q=s=>st.querySelector(s),N=s=>st.querySelectorAll(s).length,T=e=>e?e.textContent:'';
+      P.eq.hat={id:801,s:'hat',b:0,g:0,lv:0};P.gear.length=0;P.gear.push({id:802,s:'hat',b:4,g:4,lv:6},{id:803,s:'shoe',b:1,g:1,lv:0});P.mat.tok=50;P.mat.charm=1;G.useCharm=false;g.recalc();G.tab='eq';G.pause=true;g.drawStats();st.hidden=false;const o={};
+      q('[data-gs="802"]').click();o.cmp=[N('.gpn .up')>0,N('.gpn .dn')];q('[data-upn]').click();o.ask=[!!q('[data-upy]'),P.gear.find(x=>x.id===802).lv];q('[data-upc]').click();o.no=[!!q('[data-upy]'),P.mat.tok];
+      q('[data-gs="803"]').click();const t0=P.mat.tok;q('[data-sc="803"]').click();o.sc=[P.gear.length,P.mat.tok>t0];q('[data-gs="802"]').click();q('[data-sc="802"]').click();o.sc2=[P.gear.length,!!q('[data-scy]')];q('[data-scc]').click();
+      P.bag.push('power');G.tab='it';g.drawStats();P.pow=0;q('[data-use="3"]').click();o.use=[P.pow>0,P.bag.includes('power'),q('[data-use="3"]').disabled];
+      G.tab='dx';g.drawStats();o.dx=N('[data-dx]');q('[data-dx=vest5]').click();o.dn=T(q('.ghd h4'));o.nan=/NaN|undefined/.test(st.textContent);return o""")
+    return r == {'cmp': [True, 0], 'ask': [True, 6], 'no': [False, 50], 'sc': [1, True], 'sc2': [1, True], 'use': [True, False, True], 'dx': 36, 'dn': '용왕의 도포', 'nan': False}, r
 
 @test('train_choice')
 async def t_train(pg):
@@ -843,7 +901,7 @@ async def t_bio_story(pg, reload):
     z = await ev(pg2, """const out=[];
       for(const [b,f] of [[undefined],[2],[3],[19],[4],[5],[6],[1,1],[1,2],[1,0],[7,2],[1,3],[1,4],[1,5],[1,6]]){Object.assign(g.PR.locD,{bio:b,fin:f});G.pick='d';G.mode='e';G.resume=true;g.newGame();await new Promise(r=>setTimeout(r,120));out.push(G.zone);G.resume=false}g.newGame();out.push(G.zone,G.bio);return out""")
     ok = (r['cs'] and r['seat'] == 11 and r['held'] and r['turned'] == 4 and r['phase'] == 'bioFight' and r['zones'] == ['bus', 'bridge', 'lab', 'ruin', 'park', 'tower', 'train', 'roof', 'hive', 'core', 'rail'] and r['boss'] == ['driver', 'han', 'zero', 'amb', 'clown', 'chief', 'splay', 'sky', 'prof', 'cmdr'] and r['save'] == list(range(1, 11)) and r['ex'] == '1234589999'
-          and r['waves'] == [c * 10 + i for c in range(1, 11) for i in range(3)] and r['alive'] <= 10 and r['n'] == 'alien,amb,boom,brute,chief,clown,cmdr,cop,crawl,croc,driver,eleph,elite,fly,greed,han,host,lump,monkey,para,parrot,prof,rsr,run,scream,shell,sky,spider,spit,splay,tiger,walk,wall,wing,zebra,zero' and r['end'] == ['over', '집으로 가는 첫차', 7, 6]
+          and r['waves'] == [c * 10 + i for c in range(1, 11) for i in range(3)] and r['alive'] <= 10 and r['n'] == 'alien,amb,boom,brute,chief,clown,cmdr,cop,crawl,croc,driver,eleph,elite,fly,greed,han,host,lump,monkey,para,parrot,prof,rsr,run,scream,shell,sky,spider,spit,splay,tiger,walk,wall,wing,zebra,zero' and r['end'] == ['over', '올 클리어', 7, 6]
           and z == ['seoul', 'bridge', 'lab', 'seoul', 'ruin', 'park', 'tower', 'ruin', 'train', 'bus', 'train', 'train', 'hive', 'core', 'bus', 'plat', 0])
     return ok, [r, z]
 
@@ -900,7 +958,7 @@ async def t_prof(pg):
 
 @test('cmdr_boss')
 async def t_cmdr(pg, reload):
-    # 외계 사령관: 70%에서 의자를 끌어안고 커지고, 쳐낸 부하에 맞고, 돌진을 피하면 벽에 박는다. 25%부터 구한 사람들과 반대쪽 주인공이 네 팔을 붙잡는다. 도중에 꺼도 결말부터 잇고 집으로 가는 첫차로 끝난다
+    # 외계 사령관: 70%에서 의자를 끌어안고 커지고, 쳐낸 부하에 맞고, 돌진을 피하면 벽에 박는다. 25%부터 구한 사람들과 반대쪽 주인공이 네 팔을 붙잡는다. 도중에 꺼도 결말부터 잇고 '올 클리어'로 끝난다
     r = await ev(pg, BIO + """G.sv.bio=10;G.pick='d';g.bioSet(10);skip();const o=[G.zone,G.pals.length];g.enemies.splice(0);G.phase='bioBoss';G.bmin=20.5;G.bmax=41;P.max=P.hp=1e6;P.x=30;P.z=0;const e=g.monSpawn('cmdr',35,0,{still:1}),h=()=>e.han,S=()=>{G.pause=false;G.note=0;P.inv=9;run(1)};e.bip=0;G.hallBoss=e;S();S();
       e.hp=e.max*.59;S();S();o.push(!!G.cs);skip();o.push(h().ph,h().m);for(let i=0;i<30;i++)S();
       e.st='walk';h().cd=99;h().k='charge';h().ra=-Math.PI/2;h().wt=.02;for(let i=0;i<200&&e.st!=='stun';i++){P.x=35;P.z=5.5;S()}o.push(e.st);
@@ -909,7 +967,7 @@ async def t_cmdr(pg, reload):
       kill(e);run(3);o.push(G.phase,g.PR.locD.end,g.PR.locD.bio);return o""")
     pg2 = await reload()
     z = await ev(pg2, """const w=n=>new Promise(r=>setTimeout(r,n));G.pick='d';G.resume=1;g.newGame();G.resume=0;await w(200);const o=[G.bio,!!G.cs],Z=[];for(let i=0;i<60*120&&G.state==='play';i++){run(1);if(Z[Z.length-1]!==G.zone)Z.push(G.zone);if(G.trans)await w(30)}await w(40);o.push(Z.join(),G.state,document.getElementById('ovt').textContent,g.PR.locD.fin,g.PR.locD.bio,!!P.sit);return o""")
-    return r == ['core', 3, True, 2, 'deck', 'stun', True, 1, 5, True, 'stun', 'bioClear', 1, 10] and z == [10, True, 'core,hive,rail,train', 'over', '집으로 가는 첫차', 6, 7, False], [r, z]
+    return r == ['core', 3, True, 2, 'deck', 'stun', True, 1, 5, True, 'stun', 'bioClear', 1, 10] and z == [10, True, 'core,hive,rail,train', 'over', '올 클리어', 6, 7, False], [r, z]
 
 @test('end_choice')
 async def t_end_choice(pg, reload):
@@ -1465,7 +1523,7 @@ async def t_new_actives(pg):
         out.append(await ev(pg, "const c='" + c + "';" + """start();if(c==='j'){G.pick='j';g.newGame();G.state='play';run(20);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(100);G.phase='fight';G.arrFn=null}G.cs=null;P.lv=12;P.sk={e1:1,b1:1};P.x=20;P.z=0;P.ang=Math.PI/2;for(const q of g.props)q.x=999;
           const E=[4,7,10].map(d=>{const e=boss('umb');e.boss=false;e.x=20+d;e.z=0;e.st='stun';e.stT=9;return e}),o=[];P.inv=9;P.ki=200;const h=E.map(e=>e.hp);tap('KeyE');o.push(Math.round(P.ki)<=165);run(90);o.push(E.every((e,i)=>e.hp<h[i]),g.waves.length);
           Math.random=()=>.99;const hit=()=>{const e=E[0];e.st='stun';e.stT=9;e.hp=1500;g.hitEnemy(e,{dmg:100,aoe:1,nb:1},1);return 1500-e.hp};P.ki=100;const a=hit(),s=g.aspd();tap('KeyC');run(40);const d=hit();o.push(Math.round(d/a*100)/100,g.aspd()>s);P.sk.b1=5;o.push(Math.round(hit()/a*100)/100);P.sk.b1=1;run(60*11);o.push(Math.round(hit()/a*10)/10,Math.abs(g.aspd()-s)<1e-6);return o"""))
-    good = lambda r: r[:3] == [True, True, 0] and abs(r[3]-1.25) < .02 and r[4] and abs(r[5]-1.45) < .02 and r[6:] == [1, True]
+    good = lambda r: r[:3] == [True, True, 0] and abs(r[3]-1.21) < .02 and r[4] and abs(r[5]-1.37) < .02 and r[6:] == [1, True]
     return all(map(good, out)), out
 
 @test('skill_effects')
