@@ -536,6 +536,24 @@ async def t_level_100(pg):
     return (r['c49'] is False and r['lv50'] == 50 and r['c50'] == [True, True] and r['a1'] == 6 and r['n7'] is False and 'Lv.55' in r['txt'] and r['c55']
             and r['max'] == 100 and r['over'] == 0 and r['top'] == 15 and r['sv'] == 100), r
 
+@test('mastery')
+async def t_mastery(pg):
+    # 경지: 레벨 100 뒤에 오르고, 하나마다 공격력이나 체력을 0.5% 고른다. 저장·불러오기·합치기·랭킹에 이어지고, 50레벨 뒤로는 레벨업이 느리다
+    r = await ev(pg, """start();const o={},N=g.xpNeed;let t=0;for(let i=50;i<100;i++)t+=N(i);o.sum=t;o.up=N(51)>N(50)&&N(100)>N(99);P.lv=99;P.xp=0;P.st.vit=100;P.pg=P.pga=P.pgh=0;g.recalc();g.addXp(N(99));o.a=[P.lv,P.pg];
+      g.addXp(N(100)*3+50);o.b=[P.lv,P.pg,g.pgFree(),Math.round(P.xp)];const at=1+P.S.atk,mx=P.max;g.G.tab='st';g.openStats();const q=k=>document.querySelector('.pgr [data-pg='+k+']');q('a').click();q('a').click();q('h').click();
+      o.c=[P.pga,P.pgh,g.pgFree(),+((1+P.S.atk)/at).toFixed(3),P.max>mx,q('a').disabled,document.querySelector('.skd h4').textContent];g.addPg('a');o.c.push(P.pga);
+      const sv=JSON.parse(localStorage.getItem('danso3d-prog'));o.sv=[sv.d.pg,sv.d.pga,sv.d.pgh];o.rk=[g.rankLevel(),g.lvTxt(103),g.lvTxt(100)];
+      P.pg=0;P.pga=0;g.progLoad('d');o.ld=[P.pg,P.pga,P.pgh];g.progMerge({...sv,d:{...sv.d,pg:9,xp:0}});g.progLoad('d');o.mg=P.pg;g.progMerge({...sv,d:{...sv.d,pg:2,xp:9e4}});g.progLoad('d');o.mg2=P.pg;
+      g.progMerge({...sv,j:{...sv.d,lv:40,pg:7}});g.progLoad('j');o.low=P.pg;return o""")
+    return (4.2e6 < r['sum'] < 4.7e6 and r['up'] and r['a'] == [100, 0] and r['b'] == [100, 3, 3, 50] and r['c'] == [2, 1, 0, 1.01, True, True, '레벨 100 · 경지 3', 2]
+            and r['sv'] == [3, 2, 1] and r['rk'] == [103, 'Lv. 100 경지 3', 'Lv. 100'] and r['ld'] == [3, 2, 1] and r['mg'] == 9 and r['mg2'] == 9 and r['low'] == 0), r
+
+@test('flute_power')
+async def t_flute_power(pg):
+    # 단소 불기만 12% 약하다. 휠윈드와 다른 기술은 그대로
+    r = await ev(pg, """start();g.setCam&&0;Math.random=()=>.99;P.lv=60;const e=boss('umb');e.boss=false;const H=A=>{e.st='stun';e.stT=9;e.hp=1e5;g.hitEnemy(e,{dmg:1000,aoe:1,nb:1,...A},1);return 1e5-e.hp};P.castN=1;P.st.str=0;P.rgT=0;g.recalc();return +(H({areaSkill:true})/H({})).toFixed(2)""")
+    return r == .88, r
+
 @test('pals_boss')
 async def t_pals_boss(pg):
     # 둥지에서 구한 사람들은 외계 박사와 사령관에게 스스로 다가가 때린다. 마지막 한 대는 주인공에게 남긴다
@@ -1505,7 +1523,7 @@ async def t_new_actives(pg):
         out.append(await ev(pg, "const c='" + c + "';" + """start();if(c==='j'){G.pick='j';g.newGame();G.state='play';run(20);g.enemies.forEach(e=>{e.hp=0;e.st='dead'});run(100);G.phase='fight';G.arrFn=null}G.cs=null;P.lv=12;P.sk={e1:1,b1:1};P.x=20;P.z=0;P.ang=Math.PI/2;for(const q of g.props)q.x=999;
           const E=[4,7,10].map(d=>{const e=boss('umb');e.boss=false;e.x=20+d;e.z=0;e.st='stun';e.stT=9;return e}),o=[];P.inv=9;P.ki=200;const h=E.map(e=>e.hp);tap('KeyE');o.push(Math.round(P.ki)<=165);run(90);o.push(E.every((e,i)=>e.hp<h[i]),g.waves.length);
           Math.random=()=>.99;const hit=()=>{const e=E[0];e.st='stun';e.stT=9;e.hp=1500;g.hitEnemy(e,{dmg:100,aoe:1,nb:1},1);return 1500-e.hp};P.ki=100;const a=hit(),s=g.aspd();tap('KeyC');run(40);const d=hit();o.push(Math.round(d/a*100)/100,g.aspd()>s);P.sk.b1=5;o.push(Math.round(hit()/a*100)/100);P.sk.b1=1;run(60*11);o.push(Math.round(hit()/a*10)/10,Math.abs(g.aspd()-s)<1e-6);return o"""))
-    good = lambda r: r[:3] == [True, True, 0] and abs(r[3]-1.25) < .02 and r[4] and abs(r[5]-1.45) < .02 and r[6:] == [1, True]
+    good = lambda r: r[:3] == [True, True, 0] and abs(r[3]-1.21) < .02 and r[4] and abs(r[5]-1.37) < .02 and r[6:] == [1, True]
     return all(map(good, out)), out
 
 @test('skill_effects')
