@@ -697,11 +697,12 @@ async def t_eq(pg):
 
 @test('hud_panel')
 async def t_hudp(pg):
-    # 상태판: 레벨과 경험치 테두리가 맞고, 악명 줄은 악명이 있을 때만 보인다
+    # 상태판: 레벨과 경험치 테두리가 맞고, 악명 줄은 악명이 있을 때만 보인다. 같은 말은 겹쳐 뜨지 않는다
     r = await ev(pg, """start();const q=i=>document.getElementById(i),fr=()=>new Promise(r=>setTimeout(r,400)),o=[];
       P.xp=0;P.lv=7;g.addXp(g.xpNeed(7)/2);o.push(q('pfl').textContent,q('pfc').style.getPropertyValue('--x').startsWith('50'));
+      const n=()=>[...document.querySelectorAll('.ft')].filter(e=>e.textContent==='시험말').length;for(let i=0;i<4;i++)g.ftext(P.x+1,1.5,P.z,'시험말','sys');o.push(n()<2);
       return (async()=>{G.noto=0;await fr();o.push(q('nor').hidden);G.noto=30;await fr();o.push(q('nor').hidden);return o})()""")
-    return r == ['7', True, True, False], r
+    return r == ['7', True, True, True, False], r
 
 @test('gear_window')
 async def t_gw(pg):
