@@ -695,6 +695,14 @@ async def t_eq(pg):
       q('[data-gs="'+id+'"]').click();const b=q('[data-eq="'+id+'"]');b&&b.click();return [k0,k1,n(),P.eq.hat&&P.eq.hat.id===id]""")
     return r[1] == r[0] - 1 and r[2] == r[0] and r[3], r
 
+@test('hud_panel')
+async def t_hudp(pg):
+    # 상태판: 레벨과 경험치 테두리가 맞고, 악명 줄은 악명이 있을 때만 보인다
+    r = await ev(pg, """start();const q=i=>document.getElementById(i),fr=()=>new Promise(r=>setTimeout(r,400)),o=[];
+      P.xp=0;P.lv=7;g.addXp(g.xpNeed(7)/2);o.push(q('pfl').textContent,q('pfc').style.getPropertyValue('--x').startsWith('50'));
+      return (async()=>{G.noto=0;await fr();o.push(q('nor').hidden);G.noto=30;await fr();o.push(q('nor').hidden);return o})()""")
+    return r == ['7', True, True, False], r
+
 @test('gear_window')
 async def t_gw(pg):
     # 장비 창: 고른 장비를 지금 낀 것과 비교하고, 강화는 확인을 거치고, 분해하면 토큰을 받는다. 아이템 카드를 누르면 바로 쓴다. 도감은 여섯 부위 여섯 등급
