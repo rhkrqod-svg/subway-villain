@@ -41,7 +41,7 @@
 - 밸런스(2026-12-23 사용자 요청): Q 필살기 배율 `MUK` 2.5→2(두 주인공 공통), 빌런·보스 체력 `EHP` 1.344배(1.12×1.2), 경찰 체력 `EHPC` 1.2배. 같은 날 "여기서 20% 더" 요청 반영.
 - 외부 의존: three.js r128 (cdnjs), Google Fonts, Supabase(카카오 로그인·계정 저장).
 - 배포: `main`에 머지하면 GitHub Pages로 바로 공개됨. 작업은 브랜치와 PR로 하고, 머지는 사용자가 배포하라고 한 뒤에만 함.
-- 저장소의 다른 파일(`index.html`, `3d.html`, `assets.js` 등)은 예전 버전/자산입니다. 현재 개발은 `station.html`만 합니다.
+- 저장소의 다른 파일(`index.html`, `3d.html`, `assets.js` 등)은 예전 버전/자산입니다. 현재 개발은 `station.html`만 합니다. 짧은 주소(`/subway-villain/`)로 들어오면 `index.html`이 `station.html`로 보내고, 예전 2D 게임은 `?room`, `?vs`, `?old=1`이 붙은 주소로만 열립니다. 링크 소개 문구(`og:description`)는 두 파일을 같이 고칩니다.
 
 ## 2. 작업 규칙 (꼭 지킬 것)
 

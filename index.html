@@ -2,11 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<!-- 짧은 주소로 들어오면 지금 게임(station.html)으로 보낸다. 예전 2D 게임은 대결 초대 링크(?room, ?vs)나 ?old=1로만 열린다 -->
+<script>if(!/[?&](room|vs|old)=/.test(location.search))location.replace('station.html'+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>단소히어로</title>
-<meta name="description" content="7호선 열 칸의 빌런을 정리하는 2D 액션게임">
+<meta name="description" content="막차 빌런을 단소로 제압하던 밤, 서울이 감염됐다. 설치 없이 바로 하는 무료 3D 액션 게임">
 <meta property="og:title" content="단소히어로">
-<meta property="og:description" content="7호선 빌런 소탕 액션! 누구나 바로 플레이하고 TOP10 랭킹에 도전하세요">
+<meta property="og:description" content="막차 빌런을 단소로 제압하던 밤, 서울이 감염됐다. 설치 없이 바로 하는 무료 3D 액션 게임">
 <meta property="og:image" content="https://rhkrqod-svg.github.io/subway-villain/share-card.jpg?v=1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
