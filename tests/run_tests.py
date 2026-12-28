@@ -108,6 +108,20 @@ async def t_chief_runs(pg):
     r = await ev(pg, BIO + """g.bioSet(3);G.cs=null;G.quiet=1;P.x=53;P.z=0;G.chR=0;g.labOut();const a=G.chR;run(330);return [a,G.chR]""")
     return r == [1, 2], r
 
+@test('hard_score')
+async def t_hard_score(pg):
+    # 고수 모드는 점수가 두 배, 초보와 1:1 대결은 그대로
+    r = await ev(pg, """start();const S=n=>{const a=G.score;g.addScore(n);return G.score-a};P.S.score=0;G.mode='e';const a=S(100);G.mode='h';const b=S(100);G.mode='e';return [a,b]""")
+    return r == [100, 200], r
+
+@test('dash_attack')
+async def t_dash_attack(pg):
+    # 대시는 2.4~2.9m. 대시 공격은 허공이면 짧게 미끄러지고, 앞에 적이 있으면 뚫고 가지 않고 그 앞에서 멈춰 때린다
+    r = await ev(pg, """const go=(at,ex)=>{start();G.cs=null;P.x=20;P.z=0;P.ang=Math.PI/2;P.dashCd=0;P.sinceDash=9;let e=null,h=0;if(ex){e=boss('umb');e.boss=false;e.hp=e.max=1e6;e.gdCd=1e9;e.cd=99;e.x=20+ex;e.z=0;h=e.hp}P.db=G.t+.2;run(16);const d=P.x-20;if(at){P.buf=.3;P.bufT='d';run(80)}else run(30);return [+(P.x-20).toFixed(2),e?e.hp<h:0,e?P.x<e.x:0]};
+      return [go(0,0),go(1,0),go(1,5)]""")
+    a, b, c = r
+    return 2.3 < a[0] < 2.95 and 3 < b[0] < 5 and c[1] is True and c[2] is True, r
+
 @test('perfect_dodge')
 async def t_perfect_dodge(pg):
     # 맞기 직전 대시면 안 다치고 적의 시간이 느려지며, 다음 한 방만 1.6배. 늦게 피하면 보통 무적만
