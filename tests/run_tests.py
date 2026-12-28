@@ -695,6 +695,12 @@ async def t_eq(pg):
       q('[data-gs="'+id+'"]').click();const b=q('[data-eq="'+id+'"]');b&&b.click();return [k0,k1,n(),P.eq.hat&&P.eq.hat.id===id]""")
     return r[1] == r[0] - 1 and r[2] == r[0] and r[3], r
 
+@test('light_count')
+async def t_lightc(pg):
+    # 구역을 옮겨도 켜진 조명의 개수는 그대로다(개수가 바뀌면 모든 재질을 새로 만드느라 화면이 멈칫한다). 열차와 대합실에서는 밝기만 0
+    r = await ev(pg, """start();const o={};for(const z of['train','platform','hall','seoul','bus','lab','park']){g.setZone(z);let n=0;const v=q=>{if(q.visible===false)return;if(q.isPointLight||/PointLight/.test(q.type||''))n++;for(const c of q.children||[])v(c)};v(g.scene);o[z]=n}return o""")
+    return len(set(r.values())) == 1, r
+
 @test('hud_panel')
 async def t_hudp(pg):
     # 상태판: 레벨과 경험치 테두리가 맞고, 악명 줄은 악명이 있을 때만 보인다. 같은 말은 겹쳐 뜨지 않는다
