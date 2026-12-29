@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8"><meta name="build" content="20261228c">
+<meta charset="utf-8"><meta name="build" content="20261229a">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}body{overscroll-behavior:none}</style>
 <style>html{color-scheme:dark}body{margin:0;background:#050807}[hidden]{display:none!important}</style>
-<script>(function(){var cur="20261228c";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
+<script>(function(){var cur="20261229a";try{fetch(location.pathname+"?b="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/<meta name="build" content="([^"]+)"/);if(!m||m[1]===cur)return;var k=null;try{k=sessionStorage.getItem("bld")}catch(e){}if(k===m[1])return;try{sessionStorage.setItem("bld",m[1])}catch(e){}fetch(location.href,{cache:"reload"}).catch(function(){}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();
 (function(){try{var u=navigator.userAgent,h=location.href;if(/KAKAOTALK/i.test(u)){location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(h)}else if(/Android/i.test(u)&&/(Instagram|FBAN|FBAV|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\))/i.test(u)){location.href="intent://"+h.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;end"}}catch(e){}})()</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="단소히어로">
@@ -1225,7 +1225,7 @@ function rivalLook(){
 }
 function storyLook(key){return key==='rival'?rivalLook():LOOKS.find(l=>l.bk===key)}
 /* 체력 배율: 빌런·보스, 경찰 */
-/* 적 체력을 한꺼번에 조절한다(2026-12-27 요청으로 15%, 12-28 요청으로 15% 더 낮춤) */const EHK=.7225,EHP=1.344*EHK,EHPC=1.2*EHK;
+/* 적 체력을 한꺼번에 조절한다(2026-12-27 요청으로 15%, 12-28 요청으로 15% 더 낮춤) */const EHK=.7225,EHP=1.344*EHK,EHPC=1.2*EHK;/* 초보만 모든 적 체력을 10% 더 낮춘다(2026-12-29 요청) */const EHE=()=>G.mode==="h"?1:.9;
 /* 일반 몹과 중간 보스는 주인공이 자란 만큼 함께 강해진다 (보스·경찰·대결·무한 모드는 그대로).
    hr, pr: 이 구간에서 기대하는 주인공의 한 대 피해와 최대 체력. 그보다 강하면 몹도 강해지고, 약하면 표의 수치 그대로다 */
 function heroHit(){return strikeBase(16)*Math.min(1,.7+.03*((P.lv||1)-1))*(1+.07*SKL('a1'))*(1+(P.S&&P.S.atk||0))}
@@ -1263,7 +1263,7 @@ function mkEnemy(kind,x,z,look){
   if(!e.boss&&!L.sheriff&&!L.mon&&!L.robo&&!G.inf&&!DU.on&&kind!=='npc'&&G.state==='play'){const w=Math.min(4,Math.max(0,wv)),m=e.mid;growMob(e,HD?120:14+8*w,HD?1450:150+65*w,HD?1.1:m?(w?1.5:1.25):w?1.2:1,HD?(m&&e.dm<9?1.7:1):w?1.2:1)}
   if(e.boss&&!L.mon&&!L.sheriff){bossAtk(e,L.bk);growBoss(e,L.bk)}
   if(G.inf&&!L.sheriff&&!DU.on){const k=1+.12*Math.floor((G.infT||0)/60);e.hp=e.max=Math.round(e.max*k);e.dm*=k}
-  if(!DU.on&&kind!=='npc')e.hp=e.max=Math.round(e.max*(L.sheriff?EHPC:EHP));
+  if(!DU.on&&kind!=='npc')e.hp=e.max=Math.round(e.max*(L.sheriff?EHPC:EHP)*EHE());
   collide(e,.3);rig.root.position.set(e.x,0,e.z);rig.root.rotation.y=e.ang;enemies.push(e);return e;
 }
 const npcs=[];
@@ -2442,7 +2442,7 @@ function mkCore(x,z){const e=mkEnemy('brawler',x,z,LOOKS[0]);e.core=true;e.awake
   const cab=GC._mcab||(GC._mcab=toon(0x23262b)),scr=GC._mscr||(GC._mscr=new T.MeshBasicMaterial({color:0xff2a2a}));
   const add=(g,m,x0,y0,z0,ol=true)=>{const o=new T.Mesh(g,m);o.position.set(x0,y0,z0);if(ol)o.add(new T.Mesh(g,OUT));r.add(o);return o};
   add(gBox(.8,1.7,.55),cab,0,.85,0);for(const sd of[1,-1]){add(gBox(.6,.38,.02),scr,0,1.3,sd*.285,false);add(gBox(.5,.05,.02),scr,0,.75,sd*.285,false)}add(gBox(.05,.5,.05),cab,.25,1.95,0);add(gSph(.06),scr,.25,2.22,0,false);
-  e.hp=e.max=Math.round(1200*EHK*(1+.05*((G.wave||1)-1)));e.bar.visible=true;return e}
+  e.hp=e.max=Math.round(1200*EHK*EHE()*(1+.05*((G.wave||1)-1)));e.bar.visible=true;return e}
 function hazMesh(g,col,op){const m=new T.Mesh(g,new T.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));scene.add(m);return m}
 function updHaz(dt){for(let i=hazs.length-1;i>=0;i--){const h=hazs[i];h.t-=dt;
   if(!h.fired){h.m.material.opacity=.45+.3*Math.abs(sin(h.t*18));if(h.t<=0){h.fired=true;h.t=.22;
@@ -2497,7 +2497,7 @@ function robotStart(){G.aiWait=false;G.aiOn=true;hideParked();const b=robotBuild
   st(pp[0],0,-1.4,0,0,0,0);st(pp[1],0,.1,0,-PI/2,0,0);st(pp[2],0,1.2,0,0,0,0);st(pp[3],-9.5,1.6,0,0,0,PI/2);st(pp[4],-9.5,1.75,0,0,0,0);st(pp[5],9.5,1.6,0,0,0,-PI/2);st(pp[6],9.5,1.75,0,0,0,0);
   for(const p of pp){p.position.copy(p.userData.sp);p.rotation.copy(p.userData.sr)}
   const e=mkEnemy('brawler',RB.x,-ZZ+.6,LOOKS[0]);G.robX=RB.x;const r=e.rig.root;while(r.children.length)r.remove(r.children[0]);e.core=true;e.robo=true;e.boss=true;e.awake=true;e.look=Object.assign({},LOOKS[0],{name:'칠호 (변신 로봇)',bk:'robo',boss:true});
-  e.hp=e.max=Math.round(5355*EHP*(1+.06*((G.wave||1)-1+HO()))*(1+.06*(AL()-1))*(G.mode==='h'?1.2:.7));RB.fx=new T.Group();scene.add(RB.fx);RB.ubT=10.5;RB.ubHp=[.7,.4,.15];e.cx=RB.x;e.cz=RB.z+1.37*RS;e.cy=7;RB.hit=e;G.bossName=e.look.name;
+  e.hp=e.max=Math.round(5355*EHP*EHE()*(1+.06*((G.wave||1)-1+HO()))*(1+.06*(AL()-1))*(G.mode==='h'?1.2:.7));RB.fx=new T.Group();scene.add(RB.fx);RB.ubT=10.5;RB.ubHp=[.7,.4,.15];e.cx=RB.x;e.cz=RB.z+1.37*RS;e.cy=7;RB.hit=e;G.bossName=e.look.name;
   startMis([mkMis('boss',{g:1,text:'변신한 칠호 쓰러뜨리기 · 몸통과 바닥에 꽂힌 주먹을 공격'})]);G.ms[0].giver='칠호';
   hud()}
 const RTALK=['손상률 34%. 출력을 올립니다.','경고. 승객이… 너무… 끈질깁니다.'];
@@ -4445,7 +4445,7 @@ function virTick(dt){if(P.dead)return;if(G.bio===7||G.bio===8){/* 외계인은 �
 /* ---------- 괴물 만들기 ---------- */
 const MLK=k=>LOOKS.find(l=>l.mon===k),MBW={driver:.3,zero:.28,brute:.32,scream:.18,spider:.3};
 function monSpawn(k,x,z,o={}){const L=o.look||MLK(k),D=MST[k],H=G.mode==='h',ch=Math.max(1,G.bio|0),e=mkEnemy(L.kind,x,z,L),boss=!!L.boss;
-  e.hp=e.max=Math.round(EHK*(MBH[k]?MBH[k][H?1:0]:D[0]*(H?MHD[0]:1)*(1+.25*(ch-1))));e.dm=D[1]*(H?MHD[boss?2:1]*(k==='han'?.88:1):boss?EBD[ch-1]||1.45:1.15)*(1+.12*(ch-1));e.spd=D[2]*rnd(.93,1.07);{/* 초보: 같은 장의 무리에게 진 만큼 약해진다 */const n=H||boss?0:Math.min(4,BAID[LK(PCH)+'w'+ch]||0);if(n){e.hp=e.max=Math.round(e.max*(1-.1*n));e.dm*=1-.06*n;if(!o.still&&G.wAid!==ch*9+n){G.wAid=ch*9+n;ftext(P.x,2.7,P.z,'괴물들이 지쳐 보인다 · 체력 -'+n*10+'%','sys')}}}e.mid=MIDK.includes(k);e.boss=boss;if(!boss&&G.state==='play')growMob(e,H?150:62,H?1000:600,H?1.15:e.mid?1.45:1.35,1.5);e.gdCd=1e9;e.awake=true;if(k==='shell')e.shd=1;if(k==='cop'){e.shd=1;if(!o.still&&!G.copSaid&&!G.quiet){G.copSaid=1;bioSay(HN,'저건… 아까 그 기동대 아니오!');banner('감염된 기동대원','방패는 '+kiSkillName('guardBreak')+'나 3번째 공격으로 깨세요',3)}}e.cd=rnd(.5,1.5);e.cl=0;e.tkT=rnd(3,5);
+  e.hp=e.max=Math.round(EHK*EHE()*(MBH[k]?MBH[k][H?1:0]:D[0]*(H?MHD[0]:1)*(1+.25*(ch-1))));e.dm=D[1]*(H?MHD[boss?2:1]*(k==='han'?.88:1):boss?EBD[ch-1]||1.45:1.15)*(1+.12*(ch-1));e.spd=D[2]*rnd(.93,1.07);{/* 초보: 같은 장의 무리에게 진 만큼 약해진다 */const n=H||boss?0:Math.min(4,BAID[LK(PCH)+'w'+ch]||0);if(n){e.hp=e.max=Math.round(e.max*(1-.1*n));e.dm*=1-.06*n;if(!o.still&&G.wAid!==ch*9+n){G.wAid=ch*9+n;ftext(P.x,2.7,P.z,'괴물들이 지쳐 보인다 · 체력 -'+n*10+'%','sys')}}}e.mid=MIDK.includes(k);e.boss=boss;if(!boss&&G.state==='play')growMob(e,H?150:62,H?1000:600,H?1.15:e.mid?1.45:1.35,1.5);e.gdCd=1e9;e.awake=true;if(k==='shell')e.shd=1;if(k==='cop'){e.shd=1;if(!o.still&&!G.copSaid&&!G.quiet){G.copSaid=1;bioSay(HN,'저건… 아까 그 기동대 아니오!');banner('감염된 기동대원','방패는 '+kiSkillName('guardBreak')+'나 3번째 공격으로 깨세요',3)}}e.cd=rnd(.5,1.5);e.cl=0;e.tkT=rnd(3,5);
   /* 몸통 두께: 부딪힘과 맞는 범위가 커진 몸에 맞는다 */e.bw=MBW[k]||0;if(GI[k])gBuild(e);if(boss){e.bip=1;bossAtk(e,k)}
   if(!boss&&!o.still){e.st='down';e.stT=.75;e.anim='down';e.animT=1;dust(e.x,e.z,5);groan()}if(e.mid){ringFx(e.x,.3,e.z,0xff5ad0,3);banner('중간 보스 · '+L.name,L.desc.replace('중간 보스. ','').split('. ')[0],3);roar()}return e}
 /* 보스 버티기: 연달아 맞으면 잠시 경직되지 않고 바로 반격한다. 뒤에 나오는 보스일수록 빨리, 오래 버틴다 */
