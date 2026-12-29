@@ -536,6 +536,14 @@ async def t_level_100(pg):
     return (r['c49'] is False and r['lv50'] == 50 and r['c50'] == [True, True] and r['a1'] == 6 and r['n7'] is False and 'Lv.55' in r['txt'] and r['c55']
             and r['max'] == 100 and r['over'] == 0 and r['top'] == 15 and r['sv'] == 100), r
 
+@test('easy_foe_hp')
+async def t_easy_foe_hp(pg):
+    # 초보는 졸병, 보스, 괴물, 로봇 체력이 모두 0.9배. 고수는 그대로 (EHK .7225 기준)
+    r = await ev(pg, """const o={};for(const m of['e','h']){start();G.mode=m;G.wave=3;const v=o[m]=[];const jb=g.mkEnemy('brawler',10,0,g.LOOKS.find(l=>l.bk==='jb'));v.push(jb.max);G.bio=2;v.push(g.monSpawn('han',10,0,{still:1}).max);G.bio=6;v.push(g.monSpawn('chief',10,0,{still:1}).max);G.bio=0}
+      start();G.mode='e';g.robotStart();o.rb=g.RB.e?g.RB.e.max:Math.max(...g.enemies.map(e=>e.max));o.w=G.wave;return o""")
+    rb = round(5355 * 1.344 * .7225 * .9 * (1 + .06 * ((r['w'] or 1) - 1)) * .7)
+    return r['e'][1:] == [8128, 20808] and r['h'][1:] == [44795, 83088] and abs(r['rb'] - rb) <= 1, [r, rb]
+
 @test('mastery')
 async def t_mastery(pg):
     # 경지: 레벨 100 뒤에 오르고, 하나마다 공격력이나 체력을 0.5% 고른다. 저장·불러오기·합치기·랭킹에 이어지고, 50레벨 뒤로는 레벨업이 느리다
